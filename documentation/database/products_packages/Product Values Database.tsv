@@ -1,0 +1,206 @@
+product_type	country_code	product_value	shipment_required_value
+5panelhats	US	5	0
+5panelhats	others	5	0
+5panelhats	europe	5	58
+5panelhats	AU	5	48
+5panelhats	CA	5	12
+Activesneakers	US	12.1	0
+Activesneakers	others	5	0
+Activesneakers	europe	5	58
+Activesneakers	AU	5	48
+Activesneakers	CA	5	12
+Aquabarefootshoes	US	2.6	0
+Aquabarefootshoes	others	5	0
+Aquabarefootshoes	europe	5	58
+Aquabarefootshoes	AU	5	48
+Aquabarefootshoes	CA	5	12
+Beddings	US	15	0
+Beddings	others	5	0
+Beddings	europe	5	58
+Beddings	AU	5	48
+Beddings	CA	5	12
+Blankets	US	10	0
+Blankets	others	5	0
+Blankets	europe	5	58
+Blankets	AU	5	48
+Blankets	CA	5	12
+Boots	US	15	0
+Boots	others	5	0
+Boots	europe	5	58
+Boots	AU	5	48
+Boots	CA	5	12
+Carseatcovers	US	14	0
+Carseatcovers	others	5	0
+Carseatcovers	europe	5	58
+Carseatcovers	AU	5	48
+Carseatcovers	CA	5	12
+Casualshoes	US	12.05	0
+Casualshoes	others	5	0
+Casualshoes	europe	5	58
+Casualshoes	AU	5	48
+Casualshoes	CA	5	12
+Chunkysneakers	US	12.1	0
+Chunkysneakers	others	5	0
+Chunkysneakers	europe	5	58
+Chunkysneakers	AU	5	48
+Chunkysneakers	CA	5	12
+Classicboots	US	15	0
+Classicboots	others	5	0
+Classicboots	europe	5	58
+Classicboots	AU	5	48
+Classicboots	CA	5	12
+Classiccaps	US	5	0
+Classiccaps	others	5	0
+Classiccaps	europe	5	58
+Classiccaps	AU	5	48
+Classiccaps	CA	5	12
+Classicshoes	US	12.25	0
+Classicshoes	others	5	0
+Classicshoes	europe	5	58
+Classicshoes	AU	5	48
+Classicshoes	CA	5	12
+Comfyboots	US	15.5	0
+Comfyboots	others	5	0
+Comfyboots	europe	5	58
+Comfyboots	AU	5	48
+Comfyboots	CA	5	12
+Comfywinterboots	US	13	0
+Comfywinterboots	others	5	0
+Comfywinterboots	europe	5	58
+Comfywinterboots	AU	5	48
+Comfywinterboots	CA	5	12
+Flipflops	US	2.6	0
+Flipflops	others	5	0
+Flipflops	europe	5	58
+Flipflops	AU	5	48
+Flipflops	CA	5	12
+Gilliganhats	US	5	0
+Gilliganhats	others	5	0
+Gilliganhats	europe	5	58
+Gilliganhats	AU	5	48
+Gilliganhats	CA	5	12
+Heavy Blend Hoodie	US	8	0
+Heavy Blend Hoodie	others	5	0
+Heavy Blend Hoodie	europe	5	58
+Heavy Blend Hoodie	AU	5	48
+Heavy Blend Hoodie	CA	5	12
+Hightops	US	13	0
+Hightops	others	5	0
+Hightops	europe	5	58
+Hightops	AU	5	48
+Hightops	CA	5	12
+Hoodedblankets	US	10	0
+Hoodedblankets	others	5	0
+Hoodedblankets	europe	5	58
+Hoodedblankets	AU	5	48
+Hoodedblankets	CA	5	12
+Hoodiedresses	US	12	0
+Hoodiedresses	others	5	0
+Hoodiedresses	europe	5	58
+Hoodiedresses	AU	5	48
+Hoodiedresses	CA	5	12
+Kidslowtops	US	12.1	0
+Kidslowtops	others	5	0
+Kidslowtops	europe	5	58
+Kidslowtops	AU	5	48
+Kidslowtops	CA	5	12
+Kidssneakers	US	12.1	0
+Kidssneakers	others	5	0
+Kidssneakers	europe	5	58
+Kidssneakers	AU	5	48
+Kidssneakers	CA	5	12
+Leggings	US	8	0
+Leggings	others	5	0
+Leggings	europe	5	58
+Leggings	AU	5	48
+Leggings	CA	5	12
+Lowtops	US	12.25	0
+Lowtops	others	5	0
+Lowtops	europe	5	58
+Lowtops	AU	5	48
+Lowtops	CA	5	12
+Men's Tees	US	6	0
+Men's Tees	others	5	0
+Men's Tees	europe	5	58
+Men's Tees	AU	5	48
+Men's Tees	CA	5	12
+Meshcaps	US	5	0
+Meshcaps	others	5	0
+Meshcaps	europe	5	58
+Meshcaps	AU	5	48
+Meshcaps	CA	5	12
+Neatboots	US	13	0
+Neatboots	others	5	0
+Neatboots	europe	5	58
+Neatboots	AU	5	48
+Neatboots	CA	5	12
+Outdoorboots	US	15	0
+Outdoorboots	others	5	0
+Outdoorboots	europe	5	58
+Outdoorboots	AU	5	48
+Outdoorboots	CA	5	12
+Polarboots	US	14	0
+Polarboots	others	5	0
+Polarboots	europe	5	58
+Polarboots	AU	5	48
+Polarboots	CA	5	12
+Slipons	US	12.25	0
+Slipons	others	5	0
+Slipons	europe	5	58
+Slipons	AU	5	48
+Slipons	CA	5	12
+Snapbackcaps	US	5	0
+Snapbackcaps	others	5	0
+Snapbackcaps	europe	5	58
+Snapbackcaps	AU	5	48
+Snapbackcaps	CA	5	12
+Sneakers	US	12.1	0
+Sneakers	others	5	0
+Sneakers	europe	5	58
+Sneakers	AU	5	48
+Sneakers	CA	5	12
+Stringbags	US	3	0
+Stringbags	others	5	0
+Stringbags	europe	5	58
+Stringbags	AU	5	48
+Stringbags	CA	5	12
+Totebags	US	2	0
+Totebags	others	5	0
+Totebags	europe	5	58
+Totebags	AU	5	48
+Totebags	CA	5	12
+Trendysneakers	US	12.1	0
+Trendysneakers	others	5	0
+Trendysneakers	europe	5	58
+Trendysneakers	AU	5	48
+Trendysneakers	CA	5	12
+Truckerhats	US	5	0
+Truckerhats	others	5	0
+Truckerhats	europe	5	58
+Truckerhats	AU	5	48
+Truckerhats	CA	5	12
+Walltapestries	US	4	0
+Walltapestries	others	5	0
+Walltapestries	europe	5	58
+Walltapestries	AU	5	48
+Walltapestries	CA	5	12
+Wintercasualshoes	US	12.1	0
+Wintercasualshoes	others	5	0
+Wintercasualshoes	europe	5	58
+Wintercasualshoes	AU	5	48
+Wintercasualshoes	CA	5	12
+Wintersneakers	US	12.1	0
+Wintersneakers	others	5	0
+Wintersneakers	europe	5	58
+Wintersneakers	AU	5	48
+Wintersneakers	CA	5	12
+Women's Tank Tops	US	6	0
+Women's Tank Tops	others	5	0
+Women's Tank Tops	europe	5	58
+Women's Tank Tops	AU	5	48
+Women's Tank Tops	CA	5	12
+Women's Tees	US	6	0
+Women's Tees	others	5	0
+Women's Tees	europe	5	58
+Women's Tees	AU	5	48
+Women's Tees	CA	5	12

@@ -1,0 +1,7 @@
+product_type	size	weight
+Airbubblebags	small	0.033
+Airbubblebags	medium	0.04
+Airbubblebags	large	0.052
+stringbags	small	0.02
+stringbags	medium	0.027
+package insert	null	0.05
