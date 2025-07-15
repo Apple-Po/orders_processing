@@ -1,0 +1,282 @@
+[
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "AT,,e-packet,0.001,2,60,25,35,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "AU,,e-packet,0.001,2,60,19,25,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "BE,,e-packet,0.001,2,60,25,30,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "BR,,e-packet,0.05,2,80,25,55,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "CA,,e-packet,0.001,2,65,19,40,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "CH,,e-packet,0.001,2,60,25,30,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "DE,,e-packet,0.001,2,60,19,15,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "DK,,e-packet,0.001,2,60,25,30,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "ES,,e-packet,0.001,2,60,14,25,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "FI,,e-packet,0.001,2,65,25,30,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "FR,,e-packet,0.001,2,60,19,20,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "GB,,e-packet,0.001,0.499,55,18,20,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "GB,,e-packet,0.5,1.999,45,25,20,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "GB,,e-packet,2,5,45,35,20,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "GR,,e-packet,0.001,2,60,25,30,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "HK,,e-packet,0.001,2,30,17,0,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "HU,,e-packet,0.001,2,60,25,20,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "ID,,e-packet,0.001,2,45,14,0,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "IE,,e-packet,0.001,2,65,25,25,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "IL,,e-packet,0.001,5,60,17,30,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "IT,,e-packet,0.001,2,60,25,20,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "JP,,e-packet,0.05,2,50,15,0,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "KR,,e-packet,0.001,2,40,20,0,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "KZ,,e-packet,0.05,2,70,8,10,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "LU,,e-packet,0.001,2,60,25,30,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "MX,,e-packet,0.001,2,85,25,15,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "MY,,e-packet,0.001,2,40,15,0,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "NL,,e-packet,0.001,2,60,25,30,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "NO,,e-packet,0.001,2,65,19,15,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "NZ,,e-packet,0.05,2,70,9,20,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "PL,,e-packet,0.001,2,60,25,20,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "PT,,e-packet,0.001,2,65,19,15,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "RU,,e-packet,0.001,3,55,15,10,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "SA,,e-packet,0.001,2,50,26,0,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "SE,,e-packet,0.001,2,60,19,20,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "SG,,e-packet,0.001,2,40,15,0,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "TH,,e-packet,0.001,2,45,14,0,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "TR,,e-packet,0.001,2,60,25,15,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "UA,,e-packet,0.01,2,75,8,15,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  },
+  {
+    "country,states_province,shipping_method,min_weight,max_weight,shipping_cost,dealing_fee,extra_fee,po_box,district,postal_code,note_json": "VN,,e-packet,0.001,2,45,12,10,TRUE,,,",
+    "po_box": false,
+    "min_weight": 0,
+    "max_weight": 0,
+    "shipping_cost": 0
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "product_type_size_weight": "Airbubblebags\tsmall\t0.033"
+  },
+  {
+    "product_type_size_weight": "Airbubblebags\tmedium\t0.04"
+  },
+  {
+    "product_type_size_weight": "Airbubblebags\tlarge\t0.052"
+  },
+  {
+    "product_type_size_weight": "stringbags\tsmall\t0.02"
+  },
+  {
+    "product_type_size_weight": "stringbags\tmedium\t0.027"
+  },
+  {
+    "product_type_size_weight": "package insert\tnull\t0.05"
+  }
+]

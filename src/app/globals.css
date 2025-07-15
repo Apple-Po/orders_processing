@@ -29,6 +29,17 @@
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
     --radius: 0.5rem;
+    
+    /* Cyberpunk CSS Variables */
+    --cyber-blue: #00D9FF;
+    --cyber-magenta: #FF00FF;
+    --cyber-dark: #0A0A0A;
+    --cyber-surface: #141414;
+    --text-primary: #FFFFFF;
+    --text-secondary: #CCCCCC;
+    --text-muted: #666666;
+    --glow-blue: 0 0 30px rgba(0, 217, 255, 0.5);
+    --glow-magenta: 0 0 50px rgba(255, 0, 255, 0.8);
   }
 
   .dark {
@@ -63,7 +74,69 @@
   * {
     @apply border-border;
   }
+  
   body {
-    @apply bg-background text-foreground;
+    @apply bg-cyber-dark text-text-primary;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+  }
+  
+  /* Cyberpunk animated grid background */
+  .cyber-bg {
+    background: var(--cyber-dark);
+    background-image: 
+      linear-gradient(rgba(0, 217, 255, 0.1) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 217, 255, 0.1) 1px, transparent 1px);
+    background-size: 50px 50px;
+    animation: grid-move 20s linear infinite;
+  }
+  
+  /* Scrollbar styling for cyberpunk theme */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    background: var(--cyber-dark);
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    background: var(--cyber-blue);
+    border-radius: 4px;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--cyber-magenta);
+  }
+  
+  /* Selection styling */
+  ::selection {
+    background: rgba(0, 217, 255, 0.3);
+    color: var(--text-primary);
+  }
+  
+  ::-moz-selection {
+    background: rgba(0, 217, 255, 0.3);
+    color: var(--text-primary);
+  }
+}
+
+@layer components {
+  /* Cyber component styles */
+  .cyber-container {
+    @apply max-w-cyber mx-auto px-cyber-md;
+  }
+  
+  .cyber-section {
+    @apply py-cyber-lg;
+  }
+  
+  .cyber-grid {
+    @apply grid gap-cyber-md;
+  }
+  
+  /* Focus states for accessibility */
+  .cyber-focus {
+    @apply focus:outline-none focus:ring-2 focus:ring-cyber-blue focus:ring-opacity-50;
   }
 } 
