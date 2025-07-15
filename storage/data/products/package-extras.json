@@ -1,20 +1,32 @@
 [
   {
-    "product_type_size_weight": "Airbubblebags\tsmall\t0.033"
+    "product_type": "Airbubblebags",
+    "size": "small",
+    "weight": 0.033
   },
   {
-    "product_type_size_weight": "Airbubblebags\tmedium\t0.04"
+    "product_type": "Airbubblebags",
+    "size": "medium",
+    "weight": 0.04
   },
   {
-    "product_type_size_weight": "Airbubblebags\tlarge\t0.052"
+    "product_type": "Airbubblebags",
+    "size": "large",
+    "weight": 0.052
   },
   {
-    "product_type_size_weight": "stringbags\tsmall\t0.02"
+    "product_type": "stringbags",
+    "size": "small",
+    "weight": 0.02
   },
   {
-    "product_type_size_weight": "stringbags\tmedium\t0.027"
+    "product_type": "stringbags",
+    "size": "medium",
+    "weight": 0.027
   },
   {
-    "product_type_size_weight": "package insert\tnull\t0.05"
+    "product_type": "package insert",
+    "size": null,
+    "weight": 0.05
   }
 ]

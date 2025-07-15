@@ -45,8 +45,8 @@ const defaultNavItems: NavItem[] = [
     description: 'Upload and process orders'
   },
   {
-    href: '/data',
-    label: 'Data',
+    href: '/data-management',
+    label: 'Data Management',
     icon: <Database className="w-5 h-5" />,
     description: 'Manage product and carrier data'
   },

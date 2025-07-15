@@ -1,617 +1,1232 @@
 [
   {
-    "product_type_country_code_product_value_shipment_required_value": 5
+    "product_type": "5panelhats",
+    "country_code": "US",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": 5
+    "product_type": "5panelhats",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": 5
+    "product_type": "5panelhats",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": 5
+    "product_type": "5panelhats",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": 5
+    "product_type": "5panelhats",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Activesneakers\tUS\t12.1\t0"
+    "product_type": "Activesneakers",
+    "country_code": "US",
+    "product_value": 12.1,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Activesneakers\tothers\t5\t0"
+    "product_type": "Activesneakers",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Activesneakers\teurope\t5\t58"
+    "product_type": "Activesneakers",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Activesneakers\tAU\t5\t48"
+    "product_type": "Activesneakers",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Activesneakers\tCA\t5\t12"
+    "product_type": "Activesneakers",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Aquabarefootshoes\tUS\t2.6\t0"
+    "product_type": "Aquabarefootshoes",
+    "country_code": "US",
+    "product_value": 2.6,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Aquabarefootshoes\tothers\t5\t0"
+    "product_type": "Aquabarefootshoes",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Aquabarefootshoes\teurope\t5\t58"
+    "product_type": "Aquabarefootshoes",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Aquabarefootshoes\tAU\t5\t48"
+    "product_type": "Aquabarefootshoes",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Aquabarefootshoes\tCA\t5\t12"
+    "product_type": "Aquabarefootshoes",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Beddings\tUS\t15\t0"
+    "product_type": "Beddings",
+    "country_code": "US",
+    "product_value": 15,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Beddings\tothers\t5\t0"
+    "product_type": "Beddings",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Beddings\teurope\t5\t58"
+    "product_type": "Beddings",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Beddings\tAU\t5\t48"
+    "product_type": "Beddings",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Beddings\tCA\t5\t12"
+    "product_type": "Beddings",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Blankets\tUS\t10\t0"
+    "product_type": "Blankets",
+    "country_code": "US",
+    "product_value": 10,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Blankets\tothers\t5\t0"
+    "product_type": "Blankets",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Blankets\teurope\t5\t58"
+    "product_type": "Blankets",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Blankets\tAU\t5\t48"
+    "product_type": "Blankets",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Blankets\tCA\t5\t12"
+    "product_type": "Blankets",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Boots\tUS\t15\t0"
+    "product_type": "Boots",
+    "country_code": "US",
+    "product_value": 15,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Boots\tothers\t5\t0"
+    "product_type": "Boots",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Boots\teurope\t5\t58"
+    "product_type": "Boots",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Boots\tAU\t5\t48"
+    "product_type": "Boots",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Boots\tCA\t5\t12"
+    "product_type": "Boots",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Carseatcovers\tUS\t14\t0"
+    "product_type": "Carseatcovers",
+    "country_code": "US",
+    "product_value": 14,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Carseatcovers\tothers\t5\t0"
+    "product_type": "Carseatcovers",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Carseatcovers\teurope\t5\t58"
+    "product_type": "Carseatcovers",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Carseatcovers\tAU\t5\t48"
+    "product_type": "Carseatcovers",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Carseatcovers\tCA\t5\t12"
+    "product_type": "Carseatcovers",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Casualshoes\tUS\t12.05\t0"
+    "product_type": "Casualshoes",
+    "country_code": "US",
+    "product_value": 12.05,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Casualshoes\tothers\t5\t0"
+    "product_type": "Casualshoes",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Casualshoes\teurope\t5\t58"
+    "product_type": "Casualshoes",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Casualshoes\tAU\t5\t48"
+    "product_type": "Casualshoes",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Casualshoes\tCA\t5\t12"
+    "product_type": "Casualshoes",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Chunkysneakers\tUS\t12.1\t0"
+    "product_type": "Chunkysneakers",
+    "country_code": "US",
+    "product_value": 12.1,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Chunkysneakers\tothers\t5\t0"
+    "product_type": "Chunkysneakers",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Chunkysneakers\teurope\t5\t58"
+    "product_type": "Chunkysneakers",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Chunkysneakers\tAU\t5\t48"
+    "product_type": "Chunkysneakers",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Chunkysneakers\tCA\t5\t12"
+    "product_type": "Chunkysneakers",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Classicboots\tUS\t15\t0"
+    "product_type": "Classicboots",
+    "country_code": "US",
+    "product_value": 15,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Classicboots\tothers\t5\t0"
+    "product_type": "Classicboots",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Classicboots\teurope\t5\t58"
+    "product_type": "Classicboots",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Classicboots\tAU\t5\t48"
+    "product_type": "Classicboots",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Classicboots\tCA\t5\t12"
+    "product_type": "Classicboots",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Classiccaps\tUS\t5\t0"
+    "product_type": "Classiccaps",
+    "country_code": "US",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Classiccaps\tothers\t5\t0"
+    "product_type": "Classiccaps",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Classiccaps\teurope\t5\t58"
+    "product_type": "Classiccaps",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Classiccaps\tAU\t5\t48"
+    "product_type": "Classiccaps",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Classiccaps\tCA\t5\t12"
+    "product_type": "Classiccaps",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Classicshoes\tUS\t12.25\t0"
+    "product_type": "Classicshoes",
+    "country_code": "US",
+    "product_value": 12.25,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Classicshoes\tothers\t5\t0"
+    "product_type": "Classicshoes",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Classicshoes\teurope\t5\t58"
+    "product_type": "Classicshoes",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Classicshoes\tAU\t5\t48"
+    "product_type": "Classicshoes",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Classicshoes\tCA\t5\t12"
+    "product_type": "Classicshoes",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Comfyboots\tUS\t15.5\t0"
+    "product_type": "Comfyboots",
+    "country_code": "US",
+    "product_value": 15.5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Comfyboots\tothers\t5\t0"
+    "product_type": "Comfyboots",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Comfyboots\teurope\t5\t58"
+    "product_type": "Comfyboots",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Comfyboots\tAU\t5\t48"
+    "product_type": "Comfyboots",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Comfyboots\tCA\t5\t12"
+    "product_type": "Comfyboots",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Comfywinterboots\tUS\t13\t0"
+    "product_type": "Comfywinterboots",
+    "country_code": "US",
+    "product_value": 13,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Comfywinterboots\tothers\t5\t0"
+    "product_type": "Comfywinterboots",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Comfywinterboots\teurope\t5\t58"
+    "product_type": "Comfywinterboots",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Comfywinterboots\tAU\t5\t48"
+    "product_type": "Comfywinterboots",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Comfywinterboots\tCA\t5\t12"
+    "product_type": "Comfywinterboots",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Flipflops\tUS\t2.6\t0"
+    "product_type": "Flipflops",
+    "country_code": "US",
+    "product_value": 2.6,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Flipflops\tothers\t5\t0"
+    "product_type": "Flipflops",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Flipflops\teurope\t5\t58"
+    "product_type": "Flipflops",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Flipflops\tAU\t5\t48"
+    "product_type": "Flipflops",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Flipflops\tCA\t5\t12"
+    "product_type": "Flipflops",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Gilliganhats\tUS\t5\t0"
+    "product_type": "Gilliganhats",
+    "country_code": "US",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Gilliganhats\tothers\t5\t0"
+    "product_type": "Gilliganhats",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Gilliganhats\teurope\t5\t58"
+    "product_type": "Gilliganhats",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Gilliganhats\tAU\t5\t48"
+    "product_type": "Gilliganhats",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Gilliganhats\tCA\t5\t12"
+    "product_type": "Gilliganhats",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Heavy Blend Hoodie\tUS\t8\t0"
+    "product_type": "Heavy Blend Hoodie",
+    "country_code": "US",
+    "product_value": 8,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Heavy Blend Hoodie\tothers\t5\t0"
+    "product_type": "Heavy Blend Hoodie",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Heavy Blend Hoodie\teurope\t5\t58"
+    "product_type": "Heavy Blend Hoodie",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Heavy Blend Hoodie\tAU\t5\t48"
+    "product_type": "Heavy Blend Hoodie",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Heavy Blend Hoodie\tCA\t5\t12"
+    "product_type": "Heavy Blend Hoodie",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Hightops\tUS\t13\t0"
+    "product_type": "Hightops",
+    "country_code": "US",
+    "product_value": 13,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Hightops\tothers\t5\t0"
+    "product_type": "Hightops",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Hightops\teurope\t5\t58"
+    "product_type": "Hightops",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Hightops\tAU\t5\t48"
+    "product_type": "Hightops",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Hightops\tCA\t5\t12"
+    "product_type": "Hightops",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Hoodedblankets\tUS\t10\t0"
+    "product_type": "Hoodedblankets",
+    "country_code": "US",
+    "product_value": 10,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Hoodedblankets\tothers\t5\t0"
+    "product_type": "Hoodedblankets",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Hoodedblankets\teurope\t5\t58"
+    "product_type": "Hoodedblankets",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Hoodedblankets\tAU\t5\t48"
+    "product_type": "Hoodedblankets",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Hoodedblankets\tCA\t5\t12"
+    "product_type": "Hoodedblankets",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Hoodiedresses\tUS\t12\t0"
+    "product_type": "Hoodiedresses",
+    "country_code": "US",
+    "product_value": 12,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Hoodiedresses\tothers\t5\t0"
+    "product_type": "Hoodiedresses",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Hoodiedresses\teurope\t5\t58"
+    "product_type": "Hoodiedresses",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Hoodiedresses\tAU\t5\t48"
+    "product_type": "Hoodiedresses",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Hoodiedresses\tCA\t5\t12"
+    "product_type": "Hoodiedresses",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Kidslowtops\tUS\t12.1\t0"
+    "product_type": "Kidslowtops",
+    "country_code": "US",
+    "product_value": 12.1,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Kidslowtops\tothers\t5\t0"
+    "product_type": "Kidslowtops",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Kidslowtops\teurope\t5\t58"
+    "product_type": "Kidslowtops",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Kidslowtops\tAU\t5\t48"
+    "product_type": "Kidslowtops",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Kidslowtops\tCA\t5\t12"
+    "product_type": "Kidslowtops",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Kidssneakers\tUS\t12.1\t0"
+    "product_type": "Kidssneakers",
+    "country_code": "US",
+    "product_value": 12.1,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Kidssneakers\tothers\t5\t0"
+    "product_type": "Kidssneakers",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Kidssneakers\teurope\t5\t58"
+    "product_type": "Kidssneakers",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Kidssneakers\tAU\t5\t48"
+    "product_type": "Kidssneakers",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Kidssneakers\tCA\t5\t12"
+    "product_type": "Kidssneakers",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Leggings\tUS\t8\t0"
+    "product_type": "Leggings",
+    "country_code": "US",
+    "product_value": 8,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Leggings\tothers\t5\t0"
+    "product_type": "Leggings",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Leggings\teurope\t5\t58"
+    "product_type": "Leggings",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Leggings\tAU\t5\t48"
+    "product_type": "Leggings",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Leggings\tCA\t5\t12"
+    "product_type": "Leggings",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Lowtops\tUS\t12.25\t0"
+    "product_type": "Lowtops",
+    "country_code": "US",
+    "product_value": 12.25,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Lowtops\tothers\t5\t0"
+    "product_type": "Lowtops",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Lowtops\teurope\t5\t58"
+    "product_type": "Lowtops",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Lowtops\tAU\t5\t48"
+    "product_type": "Lowtops",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Lowtops\tCA\t5\t12"
+    "product_type": "Lowtops",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Men's Tees\tUS\t6\t0"
+    "product_type": "Men's Tees",
+    "country_code": "US",
+    "product_value": 6,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Men's Tees\tothers\t5\t0"
+    "product_type": "Men's Tees",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Men's Tees\teurope\t5\t58"
+    "product_type": "Men's Tees",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Men's Tees\tAU\t5\t48"
+    "product_type": "Men's Tees",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Men's Tees\tCA\t5\t12"
+    "product_type": "Men's Tees",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Meshcaps\tUS\t5\t0"
+    "product_type": "Meshcaps",
+    "country_code": "US",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Meshcaps\tothers\t5\t0"
+    "product_type": "Meshcaps",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Meshcaps\teurope\t5\t58"
+    "product_type": "Meshcaps",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Meshcaps\tAU\t5\t48"
+    "product_type": "Meshcaps",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Meshcaps\tCA\t5\t12"
+    "product_type": "Meshcaps",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Neatboots\tUS\t13\t0"
+    "product_type": "Neatboots",
+    "country_code": "US",
+    "product_value": 13,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Neatboots\tothers\t5\t0"
+    "product_type": "Neatboots",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Neatboots\teurope\t5\t58"
+    "product_type": "Neatboots",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Neatboots\tAU\t5\t48"
+    "product_type": "Neatboots",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Neatboots\tCA\t5\t12"
+    "product_type": "Neatboots",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Outdoorboots\tUS\t15\t0"
+    "product_type": "Outdoorboots",
+    "country_code": "US",
+    "product_value": 15,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Outdoorboots\tothers\t5\t0"
+    "product_type": "Outdoorboots",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Outdoorboots\teurope\t5\t58"
+    "product_type": "Outdoorboots",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Outdoorboots\tAU\t5\t48"
+    "product_type": "Outdoorboots",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Outdoorboots\tCA\t5\t12"
+    "product_type": "Outdoorboots",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Polarboots\tUS\t14\t0"
+    "product_type": "Polarboots",
+    "country_code": "US",
+    "product_value": 14,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Polarboots\tothers\t5\t0"
+    "product_type": "Polarboots",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Polarboots\teurope\t5\t58"
+    "product_type": "Polarboots",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Polarboots\tAU\t5\t48"
+    "product_type": "Polarboots",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Polarboots\tCA\t5\t12"
+    "product_type": "Polarboots",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Slipons\tUS\t12.25\t0"
+    "product_type": "Slipons",
+    "country_code": "US",
+    "product_value": 12.25,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Slipons\tothers\t5\t0"
+    "product_type": "Slipons",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Slipons\teurope\t5\t58"
+    "product_type": "Slipons",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Slipons\tAU\t5\t48"
+    "product_type": "Slipons",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Slipons\tCA\t5\t12"
+    "product_type": "Slipons",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Snapbackcaps\tUS\t5\t0"
+    "product_type": "Snapbackcaps",
+    "country_code": "US",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Snapbackcaps\tothers\t5\t0"
+    "product_type": "Snapbackcaps",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Snapbackcaps\teurope\t5\t58"
+    "product_type": "Snapbackcaps",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Snapbackcaps\tAU\t5\t48"
+    "product_type": "Snapbackcaps",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Snapbackcaps\tCA\t5\t12"
+    "product_type": "Snapbackcaps",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Sneakers\tUS\t12.1\t0"
+    "product_type": "Sneakers",
+    "country_code": "US",
+    "product_value": 12.1,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Sneakers\tothers\t5\t0"
+    "product_type": "Sneakers",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Sneakers\teurope\t5\t58"
+    "product_type": "Sneakers",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Sneakers\tAU\t5\t48"
+    "product_type": "Sneakers",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Sneakers\tCA\t5\t12"
+    "product_type": "Sneakers",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Stringbags\tUS\t3\t0"
+    "product_type": "Stringbags",
+    "country_code": "US",
+    "product_value": 3,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Stringbags\tothers\t5\t0"
+    "product_type": "Stringbags",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Stringbags\teurope\t5\t58"
+    "product_type": "Stringbags",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Stringbags\tAU\t5\t48"
+    "product_type": "Stringbags",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Stringbags\tCA\t5\t12"
+    "product_type": "Stringbags",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Totebags\tUS\t2\t0"
+    "product_type": "Totebags",
+    "country_code": "US",
+    "product_value": 2,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Totebags\tothers\t5\t0"
+    "product_type": "Totebags",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Totebags\teurope\t5\t58"
+    "product_type": "Totebags",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Totebags\tAU\t5\t48"
+    "product_type": "Totebags",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Totebags\tCA\t5\t12"
+    "product_type": "Totebags",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Trendysneakers\tUS\t12.1\t0"
+    "product_type": "Trendysneakers",
+    "country_code": "US",
+    "product_value": 12.1,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Trendysneakers\tothers\t5\t0"
+    "product_type": "Trendysneakers",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Trendysneakers\teurope\t5\t58"
+    "product_type": "Trendysneakers",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Trendysneakers\tAU\t5\t48"
+    "product_type": "Trendysneakers",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Trendysneakers\tCA\t5\t12"
+    "product_type": "Trendysneakers",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Truckerhats\tUS\t5\t0"
+    "product_type": "Truckerhats",
+    "country_code": "US",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Truckerhats\tothers\t5\t0"
+    "product_type": "Truckerhats",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Truckerhats\teurope\t5\t58"
+    "product_type": "Truckerhats",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Truckerhats\tAU\t5\t48"
+    "product_type": "Truckerhats",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Truckerhats\tCA\t5\t12"
+    "product_type": "Truckerhats",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Walltapestries\tUS\t4\t0"
+    "product_type": "Walltapestries",
+    "country_code": "US",
+    "product_value": 4,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Walltapestries\tothers\t5\t0"
+    "product_type": "Walltapestries",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Walltapestries\teurope\t5\t58"
+    "product_type": "Walltapestries",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Walltapestries\tAU\t5\t48"
+    "product_type": "Walltapestries",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Walltapestries\tCA\t5\t12"
+    "product_type": "Walltapestries",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Wintercasualshoes\tUS\t12.1\t0"
+    "product_type": "Wintercasualshoes",
+    "country_code": "US",
+    "product_value": 12.1,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Wintercasualshoes\tothers\t5\t0"
+    "product_type": "Wintercasualshoes",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Wintercasualshoes\teurope\t5\t58"
+    "product_type": "Wintercasualshoes",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Wintercasualshoes\tAU\t5\t48"
+    "product_type": "Wintercasualshoes",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Wintercasualshoes\tCA\t5\t12"
+    "product_type": "Wintercasualshoes",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Wintersneakers\tUS\t12.1\t0"
+    "product_type": "Wintersneakers",
+    "country_code": "US",
+    "product_value": 12.1,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Wintersneakers\tothers\t5\t0"
+    "product_type": "Wintersneakers",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Wintersneakers\teurope\t5\t58"
+    "product_type": "Wintersneakers",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Wintersneakers\tAU\t5\t48"
+    "product_type": "Wintersneakers",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Wintersneakers\tCA\t5\t12"
+    "product_type": "Wintersneakers",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Women's Tank Tops\tUS\t6\t0"
+    "product_type": "Women's Tank Tops",
+    "country_code": "US",
+    "product_value": 6,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Women's Tank Tops\tothers\t5\t0"
+    "product_type": "Women's Tank Tops",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Women's Tank Tops\teurope\t5\t58"
+    "product_type": "Women's Tank Tops",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Women's Tank Tops\tAU\t5\t48"
+    "product_type": "Women's Tank Tops",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Women's Tank Tops\tCA\t5\t12"
+    "product_type": "Women's Tank Tops",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Women's Tees\tUS\t6\t0"
+    "product_type": "Women's Tees",
+    "country_code": "US",
+    "product_value": 6,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Women's Tees\tothers\t5\t0"
+    "product_type": "Women's Tees",
+    "country_code": "others",
+    "product_value": 5,
+    "shipment_required_value": 0
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Women's Tees\teurope\t5\t58"
+    "product_type": "Women's Tees",
+    "country_code": "europe",
+    "product_value": 5,
+    "shipment_required_value": 58
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Women's Tees\tAU\t5\t48"
+    "product_type": "Women's Tees",
+    "country_code": "AU",
+    "product_value": 5,
+    "shipment_required_value": 48
   },
   {
-    "product_type_country_code_product_value_shipment_required_value": "Women's Tees\tCA\t5\t12"
+    "product_type": "Women's Tees",
+    "country_code": "CA",
+    "product_value": 5,
+    "shipment_required_value": 12
   }
 ]

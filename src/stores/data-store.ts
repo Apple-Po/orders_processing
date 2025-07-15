@@ -1,15 +1,12 @@
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
-import { dataLoader, type LoadingResult } from '../lib/storage/data-loader';
-import { productsService } from '../lib/storage/products';
-import { carriersService } from '../lib/storage/carriers';
-import { mappingsService } from '../lib/storage/mappings';
-import { type Product, type ProductValues, type CarrierPrice, type SellerAlias, type ColorCode } from '../lib/validations/schemas';
+import { loadAllData, loadProductData, loadCarrierData, loadMappingData } from '../lib/storage/data-loader';
+import { storage, STORES } from '../lib/storage/base-storage';
+import { type Product, type ProductValues, type CarrierPrice, type SellerAlias, type ColorCode, type PackageExtraItem } from '../lib/validations/schemas';
 
 interface DataState {
   // Loading state
   isLoading: boolean;
-  loadingResults: LoadingResult[];
   lastLoadTime: Date | null;
   
   // Data availability
@@ -21,10 +18,19 @@ interface DataState {
   
   // Products data
   products: Product[];
+  productValues: ProductValues[];
+  packageExtras: PackageExtraItem[];
   productTypes: string[];
   selectedProductType: string | null;
   
-  // Carriers data
+  // Carriers data - stored by source
+  carriers: {
+    all: CarrierPrice[];
+    'china-post': CarrierPrice[];
+    dhl: CarrierPrice[];
+    'sf-express': CarrierPrice[];
+    yun: CarrierPrice[];
+  };
   carrierNames: string[];
   supportedCountries: string[];
   
@@ -35,6 +41,7 @@ interface DataState {
   // Actions
   loadAllData: () => Promise<void>;
   refreshData: () => Promise<void>;
+  clearCacheAndRefresh: () => Promise<void>; // Add new function for clearing cache
   checkDataAvailability: () => Promise<void>;
   getDataStatistics: () => Promise<void>;
   
@@ -61,14 +68,22 @@ interface DataState {
 
 const initialState = {
   isLoading: false,
-  loadingResults: [],
   lastLoadTime: null,
   isDataAvailable: false,
   dataStatistics: {},
   error: null,
   products: [],
+  productValues: [],
+  packageExtras: [],
   productTypes: [],
   selectedProductType: null,
+  carriers: {
+    all: [],
+    'china-post': [],
+    dhl: [],
+    'sf-express': [],
+    yun: []
+  },
   carrierNames: [],
   supportedCountries: [],
   sellerAliases: [],
@@ -80,36 +95,32 @@ export const useDataStore = create<DataState>()(
     (set, get) => ({
       ...initialState,
 
-      // Load all data from storage
+      // Load all data from API
       loadAllData: async () => {
+        const currentState = get();
+        
+        // Don't load if already loading or if data is already available
+        if (currentState.isLoading || currentState.isDataAvailable) {
+          return;
+        }
+        
         set({ isLoading: true, error: null });
         
         try {
-          const results = await dataLoader.loadAllData();
+          // Load data from API endpoints and store in IndexedDB
+          await loadAllData();
           
-          // Check if any loading failed
-          const failedLoads = results.filter(r => !r.success);
-          if (failedLoads.length > 0) {
-            const errorMessages = failedLoads.map(r => 
-              `${r.dataType}: ${r.errors.join(', ')}`
-            ).join('; ');
-            set({ error: `Some data failed to load: ${errorMessages}` });
-          }
-          
-          set({ 
-            loadingResults: results, 
-            lastLoadTime: new Date() 
-          });
-          
-          // Load additional data
+          // Load data from storage into state (these functions just read from IndexedDB)
           await Promise.all([
             get().loadProducts(),
             get().loadCarriers(),
             get().loadMappings()
           ]);
           
-          await get().checkDataAvailability();
-          await get().getDataStatistics();
+          set({ 
+            lastLoadTime: new Date(),
+            isDataAvailable: true
+          });
           
         } catch (error) {
           const errorMessage = error instanceof Error ? error.message : 'Unknown error';
@@ -124,13 +135,48 @@ export const useDataStore = create<DataState>()(
         await get().loadAllData();
       },
 
+      // Clear cache and refresh
+      clearCacheAndRefresh: async () => {
+        try {
+          // Clear stored data flags
+          set({ 
+            ...initialState,
+            isLoading: true
+          });
+          
+          // Force reload data from API
+          await loadAllData();
+          
+          // Load data from storage into state
+          await Promise.all([
+            get().loadProducts(),
+            get().loadCarriers(),
+            get().loadMappings()
+          ]);
+          
+          set({ 
+            lastLoadTime: new Date(),
+            isDataAvailable: true,
+            isLoading: false
+          });
+        } catch (error) {
+          const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+          set({ error: `Failed to refresh data: ${errorMessage}`, isLoading: false });
+        }
+      },
+
       // Check data availability
       checkDataAvailability: async () => {
         try {
-          const isAvailable = await dataLoader.isDataAvailable();
+          // Initialize database first
+          await storage.init();
+          
+          // Check if we have data by looking at the stores
+          const hasProducts = await storage.has(STORES.PRODUCTS, 'database');
+          const hasCarriers = await storage.has(STORES.CARRIERS, 'all');
+          const isAvailable = hasProducts && hasCarriers;
           set({ isDataAvailable: isAvailable });
         } catch (error) {
-          console.error('Error checking data availability:', error);
           set({ isDataAvailable: false });
         }
       },
@@ -138,10 +184,35 @@ export const useDataStore = create<DataState>()(
       // Get data statistics
       getDataStatistics: async () => {
         try {
-          const stats = await dataLoader.getDataStatistics();
+          // Initialize database first
+          await storage.init();
+          
+          const [
+            productsData,
+            productValuesData,
+            packageExtrasData,
+            allCarriersData,
+            sellerAliasesData,
+            colorCodesData
+          ] = await Promise.all([
+            storage.get(STORES.PRODUCTS, 'database'),
+            storage.get(STORES.PRODUCT_VALUES, 'values'),
+            storage.get(STORES.PACKAGE_EXTRAS, 'extras'),
+            storage.get(STORES.CARRIERS, 'all'),
+            storage.get(STORES.SELLER_ALIASES, 'aliases'),
+            storage.get(STORES.COLOR_CODES, 'codes')
+          ]);
+          
+          const stats = {
+            products: Array.isArray(productsData) ? productsData.length : 0,
+            productValues: Array.isArray(productValuesData) ? productValuesData.length : 0,
+            packageExtras: Array.isArray(packageExtrasData) ? packageExtrasData.length : 0,
+            carriers: Array.isArray(allCarriersData) ? allCarriersData.length : 0,
+            sellerAliases: Array.isArray(sellerAliasesData) ? sellerAliasesData.length : 0,
+            colorCodes: Array.isArray(colorCodesData) ? colorCodesData.length : 0,
+          };
           set({ dataStatistics: stats });
         } catch (error) {
-          console.error('Error getting data statistics:', error);
           set({ dataStatistics: {} });
         }
       },
@@ -149,21 +220,32 @@ export const useDataStore = create<DataState>()(
       // Load products
       loadProducts: async () => {
         try {
-          const products = await productsService.getAllProducts();
-          set({ products });
+          // Initialize database first
+          await storage.init();
+          
+          const [productsData, productValuesData, packageExtrasData] = await Promise.all([
+            storage.get(STORES.PRODUCTS, 'database'),
+            storage.get(STORES.PRODUCT_VALUES, 'values'),
+            storage.get(STORES.PACKAGE_EXTRAS, 'extras')
+          ]);
+          
+          const products = Array.isArray(productsData) ? productsData : [];
+          const productValues = Array.isArray(productValuesData) ? productValuesData : [];
+          const packageExtras = Array.isArray(packageExtrasData) ? packageExtrasData : [];
+          
+          set({ products, productValues, packageExtras });
         } catch (error) {
-          console.error('Error loading products:', error);
-          set({ products: [] });
+          set({ products: [], productValues: [], packageExtras: [] });
         }
       },
 
       // Load product types
       loadProductTypes: async () => {
         try {
-          const types = await productsService.getProductTypes();
+          const products = get().products;
+          const types = Array.from(new Set(products.map(p => p.product_type))).filter(Boolean);
           set({ productTypes: types });
         } catch (error) {
-          console.error('Error loading product types:', error);
           set({ productTypes: [] });
         }
       },
@@ -176,9 +258,14 @@ export const useDataStore = create<DataState>()(
       // Search products
       searchProducts: async (query: string) => {
         try {
-          return await productsService.searchProducts(query);
+          const products = get().products;
+          const lowercaseQuery = query.toLowerCase();
+          return products.filter(product => 
+            product.chinese_name?.toLowerCase().includes(lowercaseQuery) ||
+            product.product_type?.toLowerCase().includes(lowercaseQuery) ||
+            product.id?.toLowerCase().includes(lowercaseQuery)
+          );
         } catch (error) {
-          console.error('Error searching products:', error);
           return [];
         }
       },
@@ -186,21 +273,47 @@ export const useDataStore = create<DataState>()(
       // Load carriers
       loadCarriers: async () => {
         try {
-          const carrierNames = carriersService.getCarrierNames();
-          set({ carrierNames });
+          // Initialize database first
+          await storage.init();
+          
+          const [allCarriers, chinaPostData, dhlData, sfExpressData, yunData] = await Promise.all([
+            storage.get(STORES.CARRIERS, 'all'),
+            storage.get(STORES.CARRIERS, 'china-post'),
+            storage.get(STORES.CARRIERS, 'dhl'),
+            storage.get(STORES.CARRIERS, 'sf-express'),
+            storage.get(STORES.CARRIERS, 'yun')
+          ]);
+          
+          set({ 
+            carriers: {
+              all: Array.isArray(allCarriers) ? allCarriers : [],
+              'china-post': Array.isArray(chinaPostData) ? chinaPostData : [],
+              dhl: Array.isArray(dhlData) ? dhlData : [],
+              'sf-express': Array.isArray(sfExpressData) ? sfExpressData : [],
+              yun: Array.isArray(yunData) ? yunData : []
+            }
+          });
         } catch (error) {
-          console.error('Error loading carriers:', error);
-          set({ carrierNames: [] });
+          set({ 
+            carriers: {
+              all: [],
+              'china-post': [],
+              dhl: [],
+              'sf-express': [],
+              yun: []
+            }
+          });
         }
       },
 
       // Load supported countries
       loadSupportedCountries: async () => {
         try {
-          const countries = await carriersService.getAllSupportedCountries();
+          const { carriers } = get();
+          const allCarriers = carriers.all || [];
+          const countries = Array.from(new Set(allCarriers.map(c => c.country))).filter(Boolean);
           set({ supportedCountries: countries });
         } catch (error) {
-          console.error('Error loading supported countries:', error);
           set({ supportedCountries: [] });
         }
       },
@@ -208,25 +321,28 @@ export const useDataStore = create<DataState>()(
       // Load mappings
       loadMappings: async () => {
         try {
-          const aliases = await mappingsService.getSellerAliases();
-          const codes = await mappingsService.getColorCodes();
+          // Initialize database first
+          await storage.init();
           
-          set({ 
-            sellerAliases: Object.values(aliases),
-            colorCodes: Object.values(codes)
-          });
+          const [sellerAliasesData, colorCodesData] = await Promise.all([
+            storage.get(STORES.SELLER_ALIASES, 'aliases'),
+            storage.get(STORES.COLOR_CODES, 'codes')
+          ]);
+          
+          const sellerAliases = Array.isArray(sellerAliasesData) ? sellerAliasesData : [];
+          const colorCodes = Array.isArray(colorCodesData) ? colorCodesData : [];
+          
+          set({ sellerAliases, colorCodes });
         } catch (error) {
-          console.error('Error loading mappings:', error);
           set({ sellerAliases: [], colorCodes: [] });
         }
       },
 
-      // Set error
+      // Error handling
       setError: (error: string | null) => {
         set({ error });
       },
 
-      // Clear error
       clearError: () => {
         set({ error: null });
       },
@@ -236,13 +352,6 @@ export const useDataStore = create<DataState>()(
         set(initialState);
       }
     }),
-    {
-      name: 'data-store',
-      partialize: (state: DataState) => ({
-        lastLoadTime: state.lastLoadTime,
-        isDataAvailable: state.isDataAvailable,
-        dataStatistics: state.dataStatistics
-      })
-    }
+    { name: 'data-store' }
   )
 ); 
