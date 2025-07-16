@@ -33,10 +33,40 @@ export default function ProcessingPanel({
   const [currentStep, setCurrentStep] = useState<number>(0)
   const [processingResult, setProcessingResult] = useState<POrderGenerationResult | null>(null)
   const [processingErrors, setProcessingErrors] = useState<string[]>([])
+  const [searchTerm, setSearchTerm] = useState<string>('')
+  const [statusFilter, setStatusFilter] = useState<'all' | 'generated' | 'skipped'>('all')
 
   const canProcess = useMemo(() => {
     return orders.length > 0 && selectedDate && !isProcessing
   }, [orders.length, selectedDate, isProcessing])
+
+  const filteredResults = useMemo(() => {
+    if (!processingResult) return []
+    
+    let filtered = processingResult.processedOrders
+    
+    // Filter by search term
+    if (searchTerm) {
+      filtered = filtered.filter(order => 
+        order.originalOrder['Order #'].toLowerCase().includes(searchTerm.toLowerCase()) ||
+        order.originalOrder.Seller.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        order.originalOrder.Supplier.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        order.originalOrder['Product Type'].toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (order.pOrderNumber && order.pOrderNumber.toLowerCase().includes(searchTerm.toLowerCase())) ||
+        order.originalOrder['Eu SIZE'].toLowerCase().includes(searchTerm.toLowerCase()) ||
+        order.originalOrder.Color.toLowerCase().includes(searchTerm.toLowerCase())
+      )
+    }
+    
+    // Filter by status
+    if (statusFilter === 'generated') {
+      filtered = filtered.filter(order => order.eligibleForPOrder)
+    } else if (statusFilter === 'skipped') {
+      filtered = filtered.filter(order => !order.eligibleForPOrder)
+    }
+    
+    return filtered
+  }, [processingResult, searchTerm, statusFilter])
 
   const initializeProcessingSteps = useCallback(() => {
     const steps: ProcessingStep[] = [
@@ -276,46 +306,6 @@ export default function ProcessingPanel({
         </div>
       </CyberCard>
 
-      {/* Processing Steps */}
-      {processingSteps.length > 0 && (
-        <CyberCard title="Processing Progress">
-          <div className="space-y-4">
-            {processingSteps.map((step, index) => (
-              <div key={step.id} className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="text-2xl">{getStepIcon(step.status)}</div>
-                    <div>
-                      <h4 className={`font-medium ${getStepStatusColor(step.status)}`}>
-                        {step.title}
-                      </h4>
-                      <p className="text-sm text-gray-400">{step.description}</p>
-                      {step.details && (
-                        <p className="text-xs text-gray-500 mt-1">{step.details}</p>
-                      )}
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <div className={`text-sm font-mono ${getStepStatusColor(step.status)}`}>
-                      {step.progress}%
-                    </div>
-                  </div>
-                </div>
-                
-                {step.status === 'in_progress' && (
-                  <div className="w-full bg-gray-800 rounded-full h-2">
-                    <div 
-                      className="bg-gradient-to-r from-cyber-blue to-cyber-magenta h-2 rounded-full transition-all duration-500"
-                      style={{ width: `${step.progress}%` }}
-                    />
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </CyberCard>
-      )}
-
       {/* Processing Results */}
       {processingResult && (
         <CyberCard title="Processing Results">
@@ -360,44 +350,142 @@ export default function ProcessingPanel({
               )}
             </div>
 
-            {/* Sample Results Table */}
+            {/* All Results Table */}
             <div>
-              <h4 className="text-lg font-semibold text-white mb-4">Sample Results (First 10)</h4>
+              <div className="flex items-center justify-between mb-4">
+                <h4 className="text-lg font-semibold text-white">
+                  Processing Results ({processingResult.processedOrders.length} orders)
+                </h4>
+                <div className="flex items-center gap-4 text-sm text-gray-400">
+                  <span>✅ {processingResult.processedOrders.filter(o => o.eligibleForPOrder).length} Generated</span>
+                  <span>❌ {processingResult.processedOrders.filter(o => !o.eligibleForPOrder).length} Skipped</span>
+                </div>
+              </div>
+              
+              {/* Search and Filter Controls */}
+              <div className="flex flex-col sm:flex-row gap-4 mb-4">
+                <div className="flex-1">
+                  <input
+                    type="text"
+                    placeholder="Search by Order #, Supplier, Seller, Product Type, P.Order#, Size, or Color..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full px-4 py-2 bg-gray-800 border border-gray-600 rounded-[12px] text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyber-blue"
+                  />
+                </div>
+                <div className="flex gap-2">
+                  <select
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value as 'all' | 'generated' | 'skipped')}
+                    className="px-4 py-2 bg-gray-800 border border-gray-600 rounded-[12px] text-white focus:outline-none focus:ring-2 focus:ring-cyber-blue"
+                  >
+                    <option value="all">All Orders</option>
+                    <option value="generated">Generated Only</option>
+                    <option value="skipped">Skipped Only</option>
+                  </select>
+                  <div className="flex items-center px-3 py-2 bg-gray-800 border border-gray-600 rounded-[12px] text-sm text-gray-400">
+                    Showing {filteredResults.length} of {processingResult.processedOrders.length}
+                  </div>
+                </div>
+              </div>
+              
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-gray-600">
-                      <th className="text-left p-2 text-gray-400">Order #</th>
-                      <th className="text-left p-2 text-gray-400">Seller</th>
-                      <th className="text-left p-2 text-gray-400">P.Order#</th>
-                      <th className="text-left p-2 text-gray-400">Size</th>
-                      <th className="text-left p-2 text-gray-400">Color</th>
-                      <th className="text-left p-2 text-gray-400">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {processingResult.processedOrders.slice(0, 10).map((order, index) => (
-                      <tr key={index} className="border-b border-gray-700/50">
-                        <td className="p-2 text-gray-300">{order.originalOrder['Order #']}</td>
-                        <td className="p-2 text-gray-300">{order.originalOrder.Seller}</td>
-                        <td className="p-2 font-mono text-cyber-blue">
-                          {order.pOrderNumber || '-'}
-                        </td>
-                        <td className="p-2 text-gray-300">{order.originalOrder['Eu SIZE']}</td>
-                        <td className="p-2 text-gray-300">{order.originalOrder.Color}</td>
-                        <td className="p-2">
-                          {order.eligibleForPOrder ? (
-                            <span className="text-green-400">✅ Generated</span>
-                          ) : (
-                            <span className="text-red-400">❌ Skipped</span>
-                          )}
-                        </td>
+                <div className="max-h-96 overflow-y-auto border border-gray-600 rounded-[12px]">
+                  <table className="w-full text-sm">
+                    <thead className="sticky top-0 bg-gray-800 border-b border-gray-600">
+                      <tr>
+                        <th className="text-left p-3 text-gray-400 font-medium">Order #</th>
+                        <th className="text-left p-3 text-gray-400 font-medium">Supplier</th>
+                        <th className="text-left p-3 text-gray-400 font-medium">Seller</th>
+                        <th className="text-left p-3 text-gray-400 font-medium">P.Order#</th>
+                        <th className="text-left p-3 text-gray-400 font-medium">Product Type</th>
+                        <th className="text-left p-3 text-gray-400 font-medium">Size</th>
+                        <th className="text-left p-3 text-gray-400 font-medium">Color</th>
+                        <th className="text-left p-3 text-gray-400 font-medium">Status</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {filteredResults.map((order, index) => (
+                        <tr key={index} className="border-b border-gray-700/50 hover:bg-gray-800/20">
+                          <td className="p-3 text-gray-300 font-mono text-xs">{order.originalOrder['Order #']}</td>
+                          <td className="p-3 text-gray-300">{order.originalOrder.Supplier}</td>
+                          <td className="p-3 text-gray-300">{order.originalOrder.Seller}</td>
+                          <td className="p-3 font-mono text-cyber-blue">
+                            {order.pOrderNumber || '-'}
+                          </td>
+                          <td className="p-3 text-gray-300">{order.originalOrder['Product Type']}</td>
+                          <td className="p-3 text-gray-300">{order.originalOrder['Eu SIZE']}</td>
+                          <td className="p-3 text-gray-300">{order.originalOrder.Color}</td>
+                          <td className="p-3">
+                            {order.eligibleForPOrder ? (
+                              <span className="text-green-400 text-xs">✅ Generated</span>
+                            ) : (
+                              <span className="text-red-400 text-xs">❌ Skipped</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                      {filteredResults.length === 0 && (
+                        <tr>
+                          <td colSpan={8} className="p-8 text-center text-gray-400">
+                            No orders match your search criteria
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
+          </div>
+        </CyberCard>
+      )}
+
+      {/* Processing Steps */}
+      {processingSteps.length > 0 && (
+        <CyberCard title="Processing Progress">
+          <div className="space-y-4">
+            {processingSteps.map((step, index) => (
+              <div key={step.id} className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="text-2xl">{getStepIcon(step.status)}</div>
+                    <div>
+                      <h4 className={`font-medium ${getStepStatusColor(step.status)}`}>
+                        {step.title}
+                      </h4>
+                      <p className="text-sm text-gray-400">{step.description}</p>
+                      {step.details && (
+                        <p className="text-xs text-gray-500 mt-1">{step.details}</p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className={`text-sm font-mono ${getStepStatusColor(step.status)}`}>
+                      {step.progress}%
+                    </div>
+                  </div>
+                </div>
+                
+                {step.status === 'in_progress' && (
+                  <div className="w-full bg-gray-800 rounded-full h-2">
+                    <div 
+                      className="bg-gradient-to-r from-cyber-blue to-cyber-magenta h-2 rounded-full transition-all duration-500"
+                      style={{ width: `${step.progress}%` }}
+                    />
+                  </div>
+                )}
+                
+                {step.status === 'completed' && (
+                  <div className="w-full bg-gray-800 rounded-full h-2">
+                    <div 
+                      className="bg-gradient-to-r from-green-500 to-green-400 h-2 rounded-full"
+                      style={{ width: '100%' }}
+                    />
+                  </div>
+                )}
+              </div>
+            ))}
           </div>
         </CyberCard>
       )}

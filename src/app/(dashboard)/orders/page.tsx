@@ -24,10 +24,27 @@ export default function OrdersPage() {
   const [isProcessing, setIsProcessing] = useState(false)
   const [currentStep, setCurrentStep] = useState<'upload' | 'date' | 'process' | 'optimize' | 'export' | 'results'>('upload')
   const [uploadFileName, setUploadFileName] = useState<string>('')
+  const [processingHistory, setProcessingHistory] = useState<Array<{
+    step: string
+    status: 'completed' | 'error'
+    timestamp: Date
+    details?: string
+  }>>([])
 
   const handleDataParsed = useCallback((data: OrderRow[], errors: any[]) => {
     setUploadedOrders(data)
     setValidationErrors(errors)
+    
+    // Add validation step to history
+    const validationStep = {
+      step: 'Data Validation',
+      status: errors.length === 0 ? 'completed' as const : 'error' as const,
+      timestamp: new Date(),
+      details: errors.length === 0 ? 
+        `✅ Validated ${data.length} orders successfully` : 
+        `❌ Found ${errors.length} validation errors`
+    }
+    setProcessingHistory(prev => [...prev, validationStep])
     
     if (data.length > 0) {
       setCurrentStep('date')
@@ -37,11 +54,31 @@ export default function OrdersPage() {
   const handleDateSelected = useCallback((date: Date, label: string) => {
     setSelectedDate(date)
     setSelectedDateLabel(label)
+    
+    // Add date selection to history
+    const dateStep = {
+      step: 'Date Selection',
+      status: 'completed' as const,
+      timestamp: new Date(),
+      details: `✅ Selected processing date: ${label}`
+    }
+    setProcessingHistory(prev => [...prev, dateStep])
+    
     setCurrentStep('process')
   }, [])
 
   const handleProcessingComplete = useCallback(async (result: POrderGenerationResult) => {
     setProcessingResult(result)
+    
+    // Add processing completion to history
+    const processingStep = {
+      step: 'P.Order# Generation',
+      status: 'completed' as const,
+      timestamp: new Date(),
+      details: `✅ Generated ${result.stats.generatedPOrders} P.Order# numbers from ${result.stats.totalOrders} orders`
+    }
+    setProcessingHistory(prev => [...prev, processingStep])
+    
     setCurrentStep('optimize')
     
     // Store in IndexedDB
@@ -61,6 +98,16 @@ export default function OrdersPage() {
 
   const handleOptimizationComplete = useCallback((results: OptimizationResult[]) => {
     setOptimizationResults(results)
+    
+    // Add optimization completion to history
+    const optimizationStep = {
+      step: 'Package Optimization',
+      status: 'completed' as const,
+      timestamp: new Date(),
+      details: `✅ Optimized ${results.length} orders for shipping`
+    }
+    setProcessingHistory(prev => [...prev, optimizationStep])
+    
     setCurrentStep('export')
   }, [])
 
@@ -82,6 +129,7 @@ export default function OrdersPage() {
     setIsProcessing(false)
     setCurrentStep('upload')
     setUploadFileName('')
+    setProcessingHistory([])
   }, [])
 
   const getStepStatus = (step: string) => {
@@ -231,7 +279,7 @@ export default function OrdersPage() {
       )}
 
       {/* Step 3: Process Orders */}
-      {currentStep === 'process' && (
+      {(currentStep === 'process' || (processingResult && ['optimize', 'export', 'results'].includes(currentStep))) && (
         <div className="space-y-6">
           <ProcessingPanel
             orders={uploadedOrders}
@@ -240,14 +288,16 @@ export default function OrdersPage() {
             isProcessing={isProcessing}
           />
           
-          <div className="flex justify-between">
-            <CyberButton
-              variant="outline"
-              onClick={() => setCurrentStep('date')}
-            >
-              ← Back to Date Selection
-            </CyberButton>
-          </div>
+          {currentStep === 'process' && (
+            <div className="flex justify-between">
+              <CyberButton
+                variant="outline"
+                onClick={() => setCurrentStep('date')}
+              >
+                ← Back to Date Selection
+              </CyberButton>
+            </div>
+          )}
         </div>
       )}
 
@@ -255,7 +305,7 @@ export default function OrdersPage() {
       {currentStep === 'optimize' && processingResult && (
         <div className="space-y-6">
           <OptimizationPanel
-            processedOrders={processingResult.validOrders.map(order => order.originalOrder)}
+            processedOrders={processingResult.validOrders.filter(order => order.eligibleForPOrder).map(order => order.originalOrder)}
             pOrderResult={processingResult}
             onOptimizationComplete={handleOptimizationComplete}
             isProcessing={isProcessing}
@@ -284,22 +334,25 @@ export default function OrdersPage() {
       {currentStep === 'export' && optimizationResults.length > 0 && (
         <div className="space-y-6">
           <ExportPanel
-            processedOrders={optimizationResults.map(result => ({
-              pOrderNumber: result.orderId,
-              originalData: result.originalOrders[0],
-              optimizedShipping: {
-                selectedCarrier: result.shippingResults[0]?.cheapestQuote?.carrier || 'Unknown',
-                totalCost: result.optimalShippingCost,
-                totalWeight: result.optimalConfiguration?.totalWeight || 0,
-                packageCount: result.optimalConfiguration?.packages.length || 1,
-                serviceName: result.shippingResults[0]?.cheapestQuote?.service || ''
-              },
-              processingStatus: result.errors.length > 0 ? 'failed' : 'success' as const,
-              appliedRules: result.appliedRules,
-              warnings: result.warnings,
-              errors: result.errors,
-              processingTime: result.processingTime
-            }))}
+            processedOrders={processingResult?.validOrders?.filter(order => order.eligibleForPOrder).map(order => {
+              const optimizationResult = optimizationResults.find(opt => opt.orderId === order.pOrderNumber)
+              return {
+                pOrderNumber: order.pOrderNumber || order.originalOrder['Order #'],
+                originalData: order.originalOrder,
+                optimizedShipping: optimizationResult ? {
+                  selectedCarrier: optimizationResult.shippingResults[0]?.cheapestQuote?.carrier || 'Unknown',
+                  totalCost: optimizationResult.optimalShippingCost || 0,
+                  totalWeight: optimizationResult.optimalConfiguration?.totalWeight || 0,
+                  packageCount: optimizationResult.optimalConfiguration?.packages.length || 1,
+                  serviceName: optimizationResult.shippingResults[0]?.cheapestQuote?.service || ''
+                } : undefined,
+                processingStatus: order.eligibleForPOrder ? 'success' : 'failed' as const,
+                appliedRules: optimizationResult?.appliedRules || [],
+                warnings: optimizationResult?.warnings || [],
+                errors: order.skipReason ? [order.skipReason] : [],
+                processingTime: Date.now()
+              }
+            }) || []}
             onClose={() => setCurrentStep('results')}
           />
           
@@ -314,44 +367,59 @@ export default function OrdersPage() {
             <CyberButton
               onClick={() => setCurrentStep('results')}
             >
-              Continue to Results →
+              View Results →
             </CyberButton>
           </div>
         </div>
       )}
 
-              {/* Step 6: Results */}
-      {currentStep === 'results' && optimizationResults.length > 0 && (
+      {/* Step 6: Results & Analytics */}
+      {currentStep === 'results' && (
         <div className="space-y-6">
-          <CyberCard title="Processing Complete!">
-            <div className="text-center space-y-4">
-              <div className="text-6xl animate-bounce">🎉</div>
-              <h3 className="text-2xl font-bold text-green-400">
-                Successfully processed {processingResult?.stats.totalOrders || 0} orders
-              </h3>
-              <p className="text-gray-400">
-                Generated {processingResult?.stats.generatedPOrders || 0} P.Order# numbers with {processingResult?.stats.skippedOrders || 0} skipped orders
-              </p>
+          <CyberCard title="Processing Complete">
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-cyber-blue">
+                    {processingResult?.stats.totalOrders || 0}
+                  </div>
+                  <div className="text-sm text-gray-400">Total Orders</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-green-400">
+                    {processingResult?.stats.eligibleOrders || 0}
+                  </div>
+                  <div className="text-sm text-gray-400">Eligible Orders</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-yellow-400">
+                    {processingResult?.stats.skippedOrders || 0}
+                  </div>
+                  <div className="text-sm text-gray-400">Skipped Orders</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-cyan-400">
+                    {processingResult?.stats.generatedPOrders || 0}
+                  </div>
+                  <div className="text-sm text-gray-400">Generated P.Orders</div>
+                </div>
+              </div>
+              
+              <div className="flex justify-center space-x-4">
+                <CyberButton
+                  variant="outline"
+                  onClick={() => setCurrentStep('upload')}
+                >
+                  Process New Orders
+                </CyberButton>
+                <CyberButton
+                  onClick={() => setCurrentStep('export')}
+                >
+                  ← Back to Export
+                </CyberButton>
+              </div>
             </div>
           </CyberCard>
-
-          <div className="flex justify-center gap-4">
-            <CyberButton
-              onClick={resetWorkflow}
-              variant="outline"
-            >
-              Process New Orders
-            </CyberButton>
-            
-            <CyberButton
-              onClick={() => {
-                // Navigate to reports or export functionality
-                window.location.href = '/reports'
-              }}
-            >
-              View Reports
-            </CyberButton>
-          </div>
         </div>
       )}
 
@@ -382,12 +450,89 @@ export default function OrdersPage() {
           </div>
 
           {validationErrors.length > 0 && (
-            <div className="mt-4 p-3 bg-red-900/20 border border-red-500/30 rounded-[12px]">
-              <p className="text-red-400 text-sm">
-                ⚠️ {validationErrors.length} validation errors found in uploaded data
-              </p>
+            <div className="mt-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <p className="text-red-400 font-medium">
+                  ⚠️ {validationErrors.length} Validation Error{validationErrors.length !== 1 ? 's' : ''} Found
+                </p>
+                <CyberButton 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => {
+                    const csvContent = validationErrors.map(error => 
+                      `${error.row},${error.field},${error.message},${error.value}`
+                    ).join('\n')
+                    const blob = new Blob([`Row,Field,Error,Value\n${csvContent}`], { type: 'text/csv' })
+                    const url = URL.createObjectURL(blob)
+                    const a = document.createElement('a')
+                    a.href = url
+                    a.download = 'validation_errors.csv'
+                    a.click()
+                    URL.revokeObjectURL(url)
+                  }}
+                >
+                  Export Errors
+                </CyberButton>
+              </div>
+              
+              <div className="max-h-60 overflow-y-auto space-y-2">
+                {validationErrors.slice(0, 10).map((error, index) => (
+                  <div key={index} className="bg-red-900/20 border border-red-500/30 rounded-[12px] p-3">
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="text-red-400 font-mono text-sm">Row {error.row}</span>
+                          <span className="text-gray-400">•</span>
+                          <span className="text-cyan-400 font-mono text-sm">{error.field}</span>
+                        </div>
+                        <p className="text-red-300 text-sm">{error.message}</p>
+                        {error.value && (
+                          <p className="text-gray-400 text-xs mt-1 font-mono">
+                            Value: "{error.value}"
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                {validationErrors.length > 10 && (
+                  <div className="text-center py-2 text-gray-400 text-sm">
+                    ... and {validationErrors.length - 10} more errors
+                  </div>
+                )}
+              </div>
             </div>
           )}
+        </CyberCard>
+      )}
+
+      {/* Processing History */}
+      {processingHistory.length > 0 && (
+        <CyberCard title="Processing History">
+          <div className="space-y-3">
+            {processingHistory.map((historyItem, index) => (
+              <div key={index} className="flex items-center justify-between p-3 bg-gray-800/30 rounded-[12px] border border-gray-600/30">
+                <div className="flex items-center gap-3">
+                  <div className="text-lg">
+                    {historyItem.status === 'completed' ? '✅' : '❌'}
+                  </div>
+                  <div>
+                    <div className={`font-medium ${historyItem.status === 'completed' ? 'text-green-400' : 'text-red-400'}`}>
+                      {historyItem.step}
+                    </div>
+                    {historyItem.details && (
+                      <div className="text-sm text-gray-400 mt-1">
+                        {historyItem.details}
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <div className="text-xs text-gray-500">
+                  {historyItem.timestamp.toLocaleTimeString()}
+                </div>
+              </div>
+            ))}
+          </div>
         </CyberCard>
       )}
     </div>

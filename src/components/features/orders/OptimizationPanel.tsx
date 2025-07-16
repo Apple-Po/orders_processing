@@ -17,14 +17,6 @@ interface OptimizationPanelProps {
   isProcessing?: boolean
 }
 
-interface OptimizationSettings {
-  packageSplitThreshold: number
-  enableRulesEngine: boolean
-  enableMixedProducts: boolean
-  dhlSurchargePercentage: number
-  prioritizeExpress: boolean
-}
-
 export default function OptimizationPanel({ 
   processedOrders, 
   pOrderResult, 
@@ -37,25 +29,18 @@ export default function OptimizationPanel({
   const [optimizationSummary, setOptimizationSummary] = useState<OptimizationSummary | null>(null)
   const [selectedConfiguration, setSelectedConfiguration] = useState<PackageConfiguration | null>(null)
   const [isOptimizing, setIsOptimizing] = useState(false)
-  const [settings, setSettings] = useState<OptimizationSettings>({
-    packageSplitThreshold: 20,
-    enableRulesEngine: true,
-    enableMixedProducts: true,
-    dhlSurchargePercentage: 0,
-    prioritizeExpress: false
-  })
 
-  // Initialize optimization engine
+  // Initialize optimization engine with fixed settings
   useEffect(() => {
     const initializeEngine = async () => {
       setIsInitializing(true)
       try {
         const engine = new CostOptimizationEngine({
-          packageSplitThreshold: settings.packageSplitThreshold / 100,
-          enableRulesEngine: settings.enableRulesEngine,
-          enableMixedProducts: settings.enableMixedProducts,
-          dhlSurchargePercentage: settings.dhlSurchargePercentage,
-          prioritizeExpress: settings.prioritizeExpress
+          packageSplitThreshold: 0.20, // Fixed 20%
+          enableRulesEngine: true,
+          enableMixedProducts: true,
+          dhlSurchargePercentage: 0, // Fixed 0%
+          prioritizeExpress: false
         })
         
         await engine.initialize()
@@ -68,7 +53,14 @@ export default function OptimizationPanel({
     }
 
     initializeEngine()
-  }, [settings])
+  }, []) // Remove settings dependency
+
+  // Show optimization is ready when engine is initialized
+  useEffect(() => {
+    if (optimizationEngine && processedOrders.length > 0) {
+      console.log('Optimization engine ready for', processedOrders.length, 'orders')
+    }
+  }, [optimizationEngine, processedOrders.length])
 
   // Group orders by original order number for optimization
   const groupOrdersByOriginalOrder = useCallback((orders: OrderRow[]): Map<string, OrderRow[]> => {
@@ -113,11 +105,6 @@ export default function OptimizationPanel({
     }
   }, [optimizationEngine, processedOrders, groupOrdersByOriginalOrder, onOptimizationComplete, isOptimizing])
 
-  // Update settings
-  const updateSettings = useCallback((newSettings: Partial<OptimizationSettings>) => {
-    setSettings(prev => ({ ...prev, ...newSettings }))
-  }, [])
-
   // Format currency
   const formatCurrency = (amount: number): string => {
     return `$${amount.toFixed(2)}`
@@ -146,76 +133,32 @@ export default function OptimizationPanel({
 
   return (
     <div className="space-y-6">
-      {/* Optimization Settings */}
-      <CyberCard title="Optimization Settings">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <label className="block text-sm font-medium text-gray-300 mb-2">
-              Package Split Threshold ({settings.packageSplitThreshold}%)
-            </label>
-            <input
-              type="range"
-              min="10"
-              max="50"
-              value={settings.packageSplitThreshold}
-              onChange={(e) => updateSettings({ packageSplitThreshold: parseInt(e.target.value) })}
-              className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
-            />
-            <div className="flex justify-between text-xs text-gray-400 mt-1">
-              <span>10%</span>
-              <span>50%</span>
+      {/* Optimization Control */}
+      <CyberCard title="Package Optimization">
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-lg font-semibold text-white">Ready to Optimize</h3>
+              <p className="text-gray-400">
+                {processedOrders.length} orders ready for package optimization
+              </p>
             </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-300 mb-2">
-              DHL Surcharge ({settings.dhlSurchargePercentage}%)
-            </label>
-            <input
-              type="range"
-              min="0"
-              max="20"
-              value={settings.dhlSurchargePercentage}
-              onChange={(e) => updateSettings({ dhlSurchargePercentage: parseInt(e.target.value) })}
-              className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
-            />
-            <div className="flex justify-between text-xs text-gray-400 mt-1">
-              <span>0%</span>
-              <span>20%</span>
-            </div>
-          </div>
-
-          <div className="flex items-center space-x-4">
-            <label className="flex items-center space-x-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={settings.enableRulesEngine}
-                onChange={(e) => updateSettings({ enableRulesEngine: e.target.checked })}
-                className="w-4 h-4 text-cyber-blue bg-gray-700 border-gray-600 rounded focus:ring-cyber-blue"
-              />
-              <span className="text-sm text-gray-300">Enable Rules Engine</span>
-            </label>
-
-            <label className="flex items-center space-x-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={settings.enableMixedProducts}
-                onChange={(e) => updateSettings({ enableMixedProducts: e.target.checked })}
-                className="w-4 h-4 text-cyber-blue bg-gray-700 border-gray-600 rounded focus:ring-cyber-blue"
-              />
-              <span className="text-sm text-gray-300">Mixed Products</span>
-            </label>
-          </div>
-
-          <div className="flex justify-end">
             <CyberButton
               onClick={runOptimization}
               disabled={!optimizationEngine || isOptimizing || isProcessing}
-              className="px-6 py-2"
+              className="px-8 py-3"
             >
               {isOptimizing ? 'Optimizing...' : 'Run Optimization'}
             </CyberButton>
           </div>
+
+          {(!optimizationEngine || isProcessing) && (
+            <div className="bg-yellow-900/20 border border-yellow-500/30 rounded-[12px] p-4">
+              <p className="text-yellow-400 text-sm">
+                {!optimizationEngine ? '⚠️ Optimization engine initializing...' : '⚠️ Processing in progress...'}
+              </p>
+            </div>
+          )}
         </div>
       </CyberCard>
 
@@ -254,12 +197,12 @@ export default function OptimizationPanel({
 
           {/* Carrier Distribution */}
           <div className="mt-6">
-            <h4 className="text-lg font-semibold text-white mb-3">Carrier Distribution</h4>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+            <h4 className="text-lg font-semibold text-white mb-4">Carrier Distribution</h4>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {Object.entries(optimizationSummary.carrierDistribution).map(([carrier, count]) => (
                 <div key={carrier} className="bg-gray-800/50 rounded-[8px] p-3 text-center">
                   <div className="text-lg font-bold text-cyan-400">{count}</div>
-                  <div className="text-xs text-gray-400">{carrier}</div>
+                  <div className="text-sm text-gray-400">{carrier}</div>
                 </div>
               ))}
             </div>
@@ -301,28 +244,31 @@ export default function OptimizationPanel({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-3">
-                  <div className="text-center">
-                    <div className="text-xl font-bold text-white">
-                      {result.originalOrders.length}
+                {/* Shipping Methods */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                  <div className="bg-gray-800/50 rounded-[8px] p-3">
+                    <h5 className="text-sm font-medium text-cyan-400 mb-2">Optimal Carrier</h5>
+                    <div className="text-white font-mono">
+                      {result.shippingResults[0]?.cheapestQuote?.carrier || 'N/A'}
                     </div>
-                    <div className="text-sm text-gray-400">Items</div>
+                    <div className="text-sm text-gray-400 mt-1">
+                      {formatCurrency(result.optimalShippingCost)}
+                    </div>
                   </div>
-                  <div className="text-center">
-                    <div className="text-xl font-bold text-white">
-                      {result.optimalConfiguration?.packages.length || 0}
+                  <div className="bg-gray-800/50 rounded-[8px] p-3">
+                    <h5 className="text-sm font-medium text-orange-400 mb-2">Alternative Options</h5>
+                    <div className="space-y-1">
+                      {result.shippingResults[0]?.quotes.slice(0, 2).map((quote, idx) => (
+                        <div key={idx} className="flex justify-between text-sm">
+                          <span className="text-gray-300">{quote.carrier}</span>
+                          <span className="text-gray-400">{formatCurrency(quote.totalCost)}</span>
+                        </div>
+                      ))}
                     </div>
-                    <div className="text-sm text-gray-400">Packages</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-xl font-bold text-white">
-                      {result.recommendedSplit === 'multi' ? 'Multi' : 'Single'}
-                    </div>
-                    <div className="text-sm text-gray-400">Split</div>
                   </div>
                 </div>
 
-                {/* Configuration Details */}
+                {/* Package Configuration */}
                 {result.optimalConfiguration && (
                   <div className="mt-4">
                     <h5 className="text-md font-semibold text-white mb-2">Package Configuration</h5>
@@ -362,53 +308,24 @@ export default function OptimizationPanel({
 
                 {/* Warnings and Errors */}
                 {(result.warnings.length > 0 || result.errors.length > 0) && (
-                  <div className="mt-4 space-y-2">
-                    {result.warnings.length > 0 && (
-                      <div className="bg-yellow-900/20 border border-yellow-500/30 rounded-[8px] p-3">
-                        <h6 className="text-sm font-medium text-yellow-400 mb-1">Warnings</h6>
-                        <ul className="text-xs text-yellow-300 space-y-1">
-                          {result.warnings.map((warning, wIndex) => (
-                            <li key={wIndex}>• {warning}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                    
-                    {result.errors.length > 0 && (
-                      <div className="bg-red-900/20 border border-red-500/30 rounded-[8px] p-3">
-                        <h6 className="text-sm font-medium text-red-400 mb-1">Errors</h6>
-                        <ul className="text-xs text-red-300 space-y-1">
-                          {result.errors.map((error, eIndex) => (
-                            <li key={eIndex}>• {error}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
+                  <div className="mt-4">
+                    <h5 className="text-md font-semibold text-white mb-2">Issues</h5>
+                    <div className="space-y-2">
+                      {result.warnings.map((warning, idx) => (
+                        <div key={idx} className="bg-yellow-900/20 border border-yellow-500/30 rounded-[8px] p-2">
+                          <p className="text-yellow-400 text-sm">⚠️ {warning}</p>
+                        </div>
+                      ))}
+                      {result.errors.map((error, idx) => (
+                        <div key={idx} className="bg-red-900/20 border border-red-500/30 rounded-[8px] p-2">
+                          <p className="text-red-400 text-sm">❌ {error}</p>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
             ))}
-          </div>
-
-          {/* Export Results */}
-          <div className="mt-6 flex justify-end">
-            <CyberButton
-              onClick={() => {
-                if (optimizationEngine) {
-                  const csvContent = optimizationEngine.exportResultsToCSV(optimizationResults)
-                  const blob = new Blob([csvContent], { type: 'text/csv' })
-                  const url = URL.createObjectURL(blob)
-                  const a = document.createElement('a')
-                  a.href = url
-                  a.download = `optimization-results-${new Date().toISOString().split('T')[0]}.csv`
-                  a.click()
-                  URL.revokeObjectURL(url)
-                }
-              }}
-              variant="outline"
-            >
-              Export Results CSV
-            </CyberButton>
           </div>
         </CyberCard>
       )}

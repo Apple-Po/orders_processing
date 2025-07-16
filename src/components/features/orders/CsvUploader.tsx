@@ -71,7 +71,7 @@ export default function CsvUploader({ onDataParsed, onUploadStart, onUploadCompl
         if (error instanceof z.ZodError) {
           error.errors.forEach(err => {
             errors.push({
-              row: index + 1,
+              row: index + 2, // +2 to account for header row and 0-based index
               field: err.path.join('.'),
               message: err.message,
               value: String((row as any)[err.path[0]] || '')

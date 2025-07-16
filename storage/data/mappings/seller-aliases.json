@@ -18,5 +18,10 @@
     "seller_name": "SKT",
     "seller_alias": "SK",
     "has_package_insert": false
+  },
+  {
+    "seller_name": "PPR",
+    "seller_alias": "S",
+    "has_package_insert": false
   }
 ]
