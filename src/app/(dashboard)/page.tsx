@@ -35,10 +35,9 @@ export default function DashboardPage() {
 
       {/* Date Selection - Prominent Step */}
       <CyberCard title="Step 1: Select Processing Date" glow>
-        <CyberDateSelector
-          onDateSelect={handleDateSelect}
-          showCustomDate={true}
-        />
+                  <CyberDateSelector
+            onDateSelected={handleDateSelect}
+          />
       </CyberCard>
 
       {/* Upload Section */}
