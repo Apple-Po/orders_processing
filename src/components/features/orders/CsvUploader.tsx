@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { CyberCard } from '@/components/ui/cyber-card'
 import { CyberButton } from '@/components/ui/cyber-button'
 import { CyberSpinner } from '@/components/ui/cyber-loading'
+import { isCountryValidForShippingMethod, getShippingValidationError } from '@/config/shipping-countries'
 
 // Zod schema for OD export validation
 const OrderRowSchema = z.object({
@@ -35,7 +36,13 @@ const OrderRowSchema = z.object({
   'Email Address': z.string().email('Invalid email format').optional(),
   'EU Country': z.string().optional(),
   'Old Tracking Numbers': z.string().optional()
-})
+}).refine((data) => {
+  // Cross-field validation: shipping method + country combination
+  return isCountryValidForShippingMethod(data['shipping method'], data['Shipping Country'])
+}, (data) => ({
+  message: getShippingValidationError(data['shipping method'], data['Shipping Country']),
+  path: ['shipping method'] // This will show the error on the shipping method field
+}))
 
 export type OrderRow = z.infer<typeof OrderRowSchema>
 
@@ -277,8 +284,8 @@ export default function CsvUploader({ onDataParsed, onUploadStart, onUploadCompl
               </CyberButton>
             </div>
             
-            <div className="max-h-96 overflow-y-auto space-y-2">
-              {parseErrors.slice(0, 50).map((error, index) => (
+            <div className="max-h-96 overflow-y-auto space-y-2 pr-2">
+              {parseErrors.map((error, index) => (
                 <div key={index} className="bg-red-900/20 border border-red-500/30 rounded-[12px] p-3">
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
@@ -297,11 +304,6 @@ export default function CsvUploader({ onDataParsed, onUploadStart, onUploadCompl
                   </div>
                 </div>
               ))}
-              {parseErrors.length > 50 && (
-                <div className="text-center py-4 text-gray-400">
-                  ... and {parseErrors.length - 50} more errors
-                </div>
-              )}
             </div>
           </div>
         </CyberCard>

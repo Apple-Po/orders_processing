@@ -38,7 +38,7 @@ export default function Home() {
             {/* Header */}
             <div className="text-center space-y-4">
               <h1 className="text-cyber-3xl font-bold text-gradient-cyber">
-                Order Processing Dashboard
+                Yes We Fulfill Dashboard
               </h1>
               <p className="text-cyber-lg text-text-secondary">
                 Transform OrderDesk exports into optimized Dianxiaomi imports

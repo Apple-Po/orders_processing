@@ -475,8 +475,8 @@ export default function OrdersPage() {
                 </CyberButton>
               </div>
               
-              <div className="max-h-60 overflow-y-auto space-y-2">
-                {validationErrors.slice(0, 10).map((error, index) => (
+              <div className="max-h-80 overflow-y-auto space-y-2 pr-2">
+                {validationErrors.map((error, index) => (
                   <div key={index} className="bg-red-900/20 border border-red-500/30 rounded-[12px] p-3">
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
@@ -495,11 +495,6 @@ export default function OrdersPage() {
                     </div>
                   </div>
                 ))}
-                {validationErrors.length > 10 && (
-                  <div className="text-center py-2 text-gray-400 text-sm">
-                    ... and {validationErrors.length - 10} more errors
-                  </div>
-                )}
               </div>
             </div>
           )}

@@ -25,9 +25,9 @@ export default function DashboardPage() {
     <div className="cyber-section space-y-8">
       {/* Header */}
       <div className="text-center space-y-4">
-        <h1 className="text-cyber-3xl font-bold text-gradient-cyber">
-          Order Processing Dashboard
-        </h1>
+                      <h1 className="text-cyber-3xl font-bold text-gradient-cyber">
+                Yes We Fulfill Dashboard
+              </h1>
         <p className="text-cyber-lg text-text-secondary">
           Transform OrderDesk exports into optimized Dianxiaomi imports
         </p>

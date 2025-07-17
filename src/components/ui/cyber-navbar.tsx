@@ -100,16 +100,29 @@ export const CyberNavbar = React.forwardRef<HTMLDivElement, CyberNavbarProps>(
         <div className="max-w-cyber mx-auto px-cyber-md">
           <div className="flex items-center justify-between h-16">
             {/* Logo/Title */}
-            <Link href="/" className="flex items-center space-x-3 group">
-              <div className="relative">
-                <div className="w-8 h-8 bg-gradient-cyber rounded-lg flex items-center justify-center animate-float">
-                  <Zap className="w-5 h-5 text-white" />
-                </div>
-                <div className="absolute inset-0 bg-gradient-cyber rounded-lg animate-pulse-glow opacity-50" />
+            <Link href="/" className="flex items-center group">
+              <div className="relative h-8 group-hover:text-glow transition-all duration-300">
+                <img 
+                  src="/Yes-We-Fulfill-Logo-White.png" 
+                  alt="Yes We Fulfill Logo"
+                  className="h-full object-contain opacity-0"
+                />
+                <div 
+                  className="absolute inset-0"
+                  style={{
+                    background: 'linear-gradient(135deg, #00D9FF 0%, #FF00FF 100%)',
+                    maskImage: 'url(/Yes-We-Fulfill-Logo-White.png)',
+                    WebkitMaskImage: 'url(/Yes-We-Fulfill-Logo-White.png)',
+                    maskSize: 'contain',
+                    WebkitMaskSize: 'contain',
+                    maskRepeat: 'no-repeat',
+                    WebkitMaskRepeat: 'no-repeat',
+                    maskPosition: 'center left',
+                    WebkitMaskPosition: 'center left',
+                    filter: 'drop-shadow(0 0 8px rgba(0, 217, 255, 0.4))'
+                  }}
+                />
               </div>
-              <span className="text-cyber-xl font-bold text-gradient-cyber group-hover:text-glow transition-all duration-300">
-                {title}
-              </span>
             </Link>
 
             {/* Desktop Navigation */}

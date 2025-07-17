@@ -35,10 +35,36 @@ export default function ProcessingPanel({
   const [processingErrors, setProcessingErrors] = useState<string[]>([])
   const [searchTerm, setSearchTerm] = useState<string>('')
   const [statusFilter, setStatusFilter] = useState<'all' | 'generated' | 'skipped'>('all')
+  const [tableHeight, setTableHeight] = useState<number>(460) // Default height increased by 20% (384 * 1.2 = 460)
+  const [isResizing, setIsResizing] = useState<boolean>(false)
 
   const canProcess = useMemo(() => {
     return orders.length > 0 && selectedDate && !isProcessing
   }, [orders.length, selectedDate, isProcessing])
+
+  // Resize functionality
+  const handleMouseDown = useCallback((e: React.MouseEvent) => {
+    e.preventDefault()
+    setIsResizing(true)
+    
+    const startY = e.clientY
+    const startHeight = tableHeight
+    
+    const handleMouseMove = (e: MouseEvent) => {
+      const deltaY = e.clientY - startY
+      const newHeight = Math.max(200, Math.min(800, startHeight + deltaY)) // Min 200px, max 800px
+      setTableHeight(newHeight)
+    }
+    
+    const handleMouseUp = () => {
+      setIsResizing(false)
+      document.removeEventListener('mousemove', handleMouseMove)
+      document.removeEventListener('mouseup', handleMouseUp)
+    }
+    
+    document.addEventListener('mousemove', handleMouseMove)
+    document.addEventListener('mouseup', handleMouseUp)
+  }, [tableHeight])
 
   const filteredResults = useMemo(() => {
     if (!processingResult) return []
@@ -390,50 +416,66 @@ export default function ProcessingPanel({
               </div>
               
               <div className="overflow-x-auto">
-                <div className="max-h-96 overflow-y-auto border border-gray-600 rounded-[12px]">
-                  <table className="w-full text-sm">
-                    <thead className="sticky top-0 bg-gray-800 border-b border-gray-600">
-                      <tr>
-                        <th className="text-left p-3 text-gray-400 font-medium">Order #</th>
-                        <th className="text-left p-3 text-gray-400 font-medium">Supplier</th>
-                        <th className="text-left p-3 text-gray-400 font-medium">Seller</th>
-                        <th className="text-left p-3 text-gray-400 font-medium">P.Order#</th>
-                        <th className="text-left p-3 text-gray-400 font-medium">Product Type</th>
-                        <th className="text-left p-3 text-gray-400 font-medium">Size</th>
-                        <th className="text-left p-3 text-gray-400 font-medium">Color</th>
-                        <th className="text-left p-3 text-gray-400 font-medium">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filteredResults.map((order, index) => (
-                        <tr key={index} className="border-b border-gray-700/50 hover:bg-gray-800/20">
-                          <td className="p-3 text-gray-300 font-mono text-xs">{order.originalOrder['Order #']}</td>
-                          <td className="p-3 text-gray-300">{order.originalOrder.Supplier}</td>
-                          <td className="p-3 text-gray-300">{order.originalOrder.Seller}</td>
-                          <td className="p-3 font-mono text-cyber-blue">
-                            {order.pOrderNumber || '-'}
-                          </td>
-                          <td className="p-3 text-gray-300">{order.originalOrder['Product Type']}</td>
-                          <td className="p-3 text-gray-300">{order.originalOrder['Eu SIZE']}</td>
-                          <td className="p-3 text-gray-300">{order.originalOrder.Color}</td>
-                          <td className="p-3">
-                            {order.eligibleForPOrder ? (
-                              <span className="text-green-400 text-xs">✅ Generated</span>
-                            ) : (
-                              <span className="text-red-400 text-xs">❌ Skipped</span>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                      {filteredResults.length === 0 && (
+                <div className="relative">
+                  <div 
+                    className="overflow-y-auto border border-gray-600 rounded-[12px]"
+                    style={{ height: `${tableHeight}px` }}
+                  >
+                    <table className="w-full text-sm">
+                      <thead className="sticky top-0 bg-gray-800 border-b border-gray-600">
                         <tr>
-                          <td colSpan={8} className="p-8 text-center text-gray-400">
-                            No orders match your search criteria
-                          </td>
+                          <th className="text-left p-3 text-gray-400 font-medium">Order #</th>
+                          <th className="text-left p-3 text-gray-400 font-medium">Supplier</th>
+                          <th className="text-left p-3 text-gray-400 font-medium">Seller</th>
+                          <th className="text-left p-3 text-gray-400 font-medium">P.Order#</th>
+                          <th className="text-left p-3 text-gray-400 font-medium">Product Type</th>
+                          <th className="text-left p-3 text-gray-400 font-medium">Size</th>
+                          <th className="text-left p-3 text-gray-400 font-medium">Color</th>
+                          <th className="text-left p-3 text-gray-400 font-medium">Status</th>
                         </tr>
-                      )}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {filteredResults.map((order, index) => (
+                          <tr key={index} className="border-b border-gray-700/50 hover:bg-gray-800/20">
+                            <td className="p-3 text-gray-300 font-mono text-xs">{order.originalOrder['Order #']}</td>
+                            <td className="p-3 text-gray-300">{order.originalOrder.Supplier}</td>
+                            <td className="p-3 text-gray-300">{order.originalOrder.Seller}</td>
+                            <td className="p-3 font-mono text-cyber-blue">
+                              {order.pOrderNumber || '-'}
+                            </td>
+                            <td className="p-3 text-gray-300">{order.originalOrder['Product Type']}</td>
+                            <td className="p-3 text-gray-300">{order.originalOrder['Eu SIZE']}</td>
+                            <td className="p-3 text-gray-300">{order.originalOrder.Color}</td>
+                            <td className="p-3">
+                              {order.eligibleForPOrder ? (
+                                <span className="text-green-400 text-xs">✅ Generated</span>
+                              ) : (
+                                <span className="text-red-400 text-xs">❌ Skipped</span>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                        {filteredResults.length === 0 && (
+                          <tr>
+                            <td colSpan={8} className="p-8 text-center text-gray-400">
+                              No orders match your search criteria
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                  
+                  {/* Resize Handle */}
+                  <div 
+                    className={`absolute bottom-0 right-0 w-4 h-4 cursor-ns-resize bg-cyber-blue/20 hover:bg-cyber-blue/40 rounded-tl-lg border-l-2 border-t-2 border-cyber-blue/50 transition-colors ${isResizing ? 'bg-cyber-blue/60' : ''}`}
+                    onMouseDown={handleMouseDown}
+                    title="Drag to resize table height"
+                  >
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="w-2 h-2 border-r-2 border-b-2 border-cyber-blue/70 transform rotate-45"></div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -444,9 +486,9 @@ export default function ProcessingPanel({
       {/* Processing Steps */}
       {processingSteps.length > 0 && (
         <CyberCard title="Processing Progress">
-          <div className="space-y-4">
+          <div className="space-y-10">
             {processingSteps.map((step, index) => (
-              <div key={step.id} className="space-y-2">
+              <div key={step.id} className="space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="text-2xl">{getStepIcon(step.status)}</div>
@@ -461,7 +503,7 @@ export default function ProcessingPanel({
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className={`text-sm font-mono ${getStepStatusColor(step.status)}`}>
+                    <div className="text-sm font-mono text-cyber-blue">
                       {step.progress}%
                     </div>
                   </div>
@@ -470,7 +512,7 @@ export default function ProcessingPanel({
                 {step.status === 'in_progress' && (
                   <div className="w-full bg-gray-800 rounded-full h-2">
                     <div 
-                      className="bg-gradient-to-r from-cyber-blue to-cyber-magenta h-2 rounded-full transition-all duration-500"
+                      className="bg-gradient-to-r from-cyan-400 via-blue-500 via-purple-500 to-green-400 h-2 rounded-full transition-all duration-500 animate-pulse"
                       style={{ width: `${step.progress}%` }}
                     />
                   </div>
@@ -479,7 +521,7 @@ export default function ProcessingPanel({
                 {step.status === 'completed' && (
                   <div className="w-full bg-gray-800 rounded-full h-2">
                     <div 
-                      className="bg-gradient-to-r from-green-500 to-green-400 h-2 rounded-full"
+                      className="bg-gradient-to-r from-emerald-400 via-cyan-500 via-blue-500 to-purple-500 h-2 rounded-full"
                       style={{ width: '100%' }}
                     />
                   </div>

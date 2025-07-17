@@ -5,8 +5,8 @@ import './globals.css'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'Order Processing System',
-  description: 'A comprehensive order processing and shipping management system',
+  title: 'Yes We Fulfill - Order Processing System',
+  description: 'A comprehensive order processing and shipping management system by Yes We Fulfill',
 }
 
 export default function RootLayout({
