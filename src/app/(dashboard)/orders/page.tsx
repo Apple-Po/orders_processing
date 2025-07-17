@@ -108,7 +108,8 @@ export default function OrdersPage() {
     }
     setProcessingHistory(prev => [...prev, optimizationStep])
     
-    setCurrentStep('export')
+    // Don't auto-navigate - let user manually click "Continue to Export"
+    // setCurrentStep('export')
   }, [])
 
   const handleUploadStart = useCallback(() => {
@@ -335,7 +336,8 @@ export default function OrdersPage() {
         <div className="space-y-6">
           <ExportPanel
             processedOrders={processingResult?.validOrders?.filter(order => order.eligibleForPOrder).map(order => {
-              const optimizationResult = optimizationResults.find(opt => opt.orderId === order.pOrderNumber)
+              const originalOrderNumber = order.originalOrder['Order #'].replace(/-S\d+.*$/, '')
+              const optimizationResult = optimizationResults.find(opt => opt.orderId === originalOrderNumber)
               return {
                 pOrderNumber: order.pOrderNumber || order.originalOrder['Order #'],
                 originalData: order.originalOrder,
@@ -448,6 +450,91 @@ export default function OrdersPage() {
               <div className="text-sm text-gray-400">P.Order#s Generated</div>
             </div>
           </div>
+
+          {/* Optimization Errors Section */}
+          {optimizationResults.length > 0 && (() => {
+            const optimizationErrors = optimizationResults.flatMap(result => 
+              result.errors.map(error => ({
+                orderId: result.orderId.replace(/-S\d+.*$/, ''),
+                error,
+                type: 'Optimization Error'
+              }))
+            ).concat(
+              optimizationResults.flatMap(result => 
+                result.warnings.map(warning => ({
+                  orderId: result.orderId.replace(/-S\d+.*$/, ''),
+                  error: warning,
+                  type: 'Warning'
+                }))
+              )
+            )
+            
+            return optimizationErrors.length > 0 ? (
+              <div className="mt-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <p className="text-orange-400 font-medium">
+                    ⚠️ {optimizationErrors.filter(e => e.type === 'Optimization Error').length} Optimization Error{optimizationErrors.filter(e => e.type === 'Optimization Error').length !== 1 ? 's' : ''} Found
+                    {optimizationErrors.filter(e => e.type === 'Warning').length > 0 && 
+                      `, ${optimizationErrors.filter(e => e.type === 'Warning').length} Warning${optimizationErrors.filter(e => e.type === 'Warning').length !== 1 ? 's' : ''}`
+                    }
+                  </p>
+                  <CyberButton 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => {
+                      const csvContent = optimizationErrors.map(error => 
+                        `${error.orderId},${error.type},${error.error}`
+                      ).join('\n')
+                      const blob = new Blob([`Order #,Type,Issue\n${csvContent}`], { type: 'text/csv' })
+                      const url = URL.createObjectURL(blob)
+                      const a = document.createElement('a')
+                      a.href = url
+                      a.download = 'optimization_errors.csv'
+                      a.click()
+                      URL.revokeObjectURL(url)
+                    }}
+                  >
+                    Export Issues
+                  </CyberButton>
+                </div>
+                
+                <div className="max-h-60 overflow-y-auto space-y-2 pr-2">
+                  {optimizationErrors.map((error, index) => (
+                    <div key={index} className={`border rounded-[12px] p-3 ${
+                      error.type === 'Optimization Error' 
+                        ? 'bg-red-900/20 border-red-500/30' 
+                        : 'bg-yellow-900/20 border-yellow-500/30'
+                    }`}>
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className={`font-mono text-sm ${
+                              error.type === 'Optimization Error' ? 'text-red-400' : 'text-yellow-400'
+                            }`}>
+                              Order {error.orderId}
+                            </span>
+                            <span className="text-gray-400">•</span>
+                            <span className={`text-xs px-2 py-1 rounded ${
+                              error.type === 'Optimization Error' 
+                                ? 'bg-red-900/30 text-red-400' 
+                                : 'bg-yellow-900/30 text-yellow-400'
+                            }`}>
+                              {error.type}
+                            </span>
+                          </div>
+                          <p className={`text-sm ${
+                            error.type === 'Optimization Error' ? 'text-red-300' : 'text-yellow-300'
+                          }`}>
+                            {error.error}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null
+          })()}
 
           {validationErrors.length > 0 && (
             <div className="mt-4 space-y-3">

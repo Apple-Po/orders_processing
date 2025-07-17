@@ -3,12 +3,14 @@
 import { useState, useCallback, useEffect } from 'react'
 import { OrderRow } from './CsvUploader'
 import { POrderGenerationResult } from '@/lib/porder-generator'
-import { CostOptimizationEngine, OptimizationResult, OptimizationSummary } from '@/lib/cost-optimization-engine'
+import { CostOptimizationEngine, OptimizationResult, OptimizationSummary, OptimizationProgress as OptimizationProgressType } from '@/lib/cost-optimization-engine'
 import { PackageConfiguration } from '@/lib/package-configuration-generator'
-import { ShippingCalculationResult } from '@/lib/shipping-cost-calculator'
 import { CyberCard } from '@/components/ui/cyber-card'
 import { CyberButton } from '@/components/ui/cyber-button'
 import { CyberSpinner } from '@/components/ui/cyber-loading'
+import OptimizationProgress from './OptimizationProgress'
+import OptimizationResultsTable from './OptimizationResultsTable'
+import { OptimizationStep } from './OptimizationProgress'
 
 interface OptimizationPanelProps {
   processedOrders: OrderRow[]
@@ -16,6 +18,44 @@ interface OptimizationPanelProps {
   onOptimizationComplete: (results: OptimizationResult[]) => void
   isProcessing?: boolean
 }
+
+const OPTIMIZATION_STEPS: OptimizationStep[] = [
+  { 
+    id: 'validation', 
+    title: 'Order Validation', 
+    description: 'Validating order data and applying business rules',
+    status: 'pending',
+    progress: 0
+  },
+  { 
+    id: 'configs', 
+    title: 'Package Configuration', 
+    description: 'Generating all possible package combinations',
+    status: 'pending',
+    progress: 0
+  },
+  { 
+    id: 'shipping', 
+    title: 'Shipping Cost Calculation', 
+    description: 'Calculating shipping costs for each carrier',
+    status: 'pending',
+    progress: 0
+  },
+  { 
+    id: 'selection', 
+    title: 'Optimal Selection', 
+    description: 'Selecting best configuration based on cost savings',
+    status: 'pending',
+    progress: 0
+  },
+  { 
+    id: 'finalization', 
+    title: 'Results Finalization', 
+    description: 'Preparing final optimization results',
+    status: 'pending',
+    progress: 0
+  }
+]
 
 export default function OptimizationPanel({ 
   processedOrders, 
@@ -25,21 +65,22 @@ export default function OptimizationPanel({
 }: OptimizationPanelProps) {
   const [optimizationEngine, setOptimizationEngine] = useState<CostOptimizationEngine | null>(null)
   const [isInitializing, setIsInitializing] = useState(false)
+  const [isOptimizing, setIsOptimizing] = useState(false)
   const [optimizationResults, setOptimizationResults] = useState<OptimizationResult[]>([])
   const [optimizationSummary, setOptimizationSummary] = useState<OptimizationSummary | null>(null)
-  const [selectedConfiguration, setSelectedConfiguration] = useState<PackageConfiguration | null>(null)
-  const [isOptimizing, setIsOptimizing] = useState(false)
+  const [optimizationSteps, setOptimizationSteps] = useState<OptimizationStep[]>(OPTIMIZATION_STEPS)
+  const [hasRun, setHasRun] = useState(false)
 
-  // Initialize optimization engine with fixed settings
+  // Initialize optimization engine
   useEffect(() => {
     const initializeEngine = async () => {
       setIsInitializing(true)
       try {
         const engine = new CostOptimizationEngine({
-          packageSplitThreshold: 0.20, // Fixed 20%
+          packageSplitThreshold: 0.20, // 20% threshold
           enableRulesEngine: true,
           enableMixedProducts: true,
-          dhlSurchargePercentage: 0, // Fixed 0%
+          dhlSurchargePercentage: 0,
           prioritizeExpress: false
         })
         
@@ -47,28 +88,22 @@ export default function OptimizationPanel({
         setOptimizationEngine(engine)
       } catch (error) {
         console.error('Failed to initialize optimization engine:', error)
+        setOptimizationSteps(prev => prev.map(step => ({ ...step, status: 'error' })))
       } finally {
         setIsInitializing(false)
       }
     }
 
     initializeEngine()
-  }, []) // Remove settings dependency
-
-  // Show optimization is ready when engine is initialized
-  useEffect(() => {
-    if (optimizationEngine && processedOrders.length > 0) {
-      console.log('Optimization engine ready for', processedOrders.length, 'orders')
-    }
-  }, [optimizationEngine, processedOrders.length])
+  }, [])
 
   // Group orders by original order number for optimization
   const groupOrdersByOriginalOrder = useCallback((orders: OrderRow[]): Map<string, OrderRow[]> => {
     const groups = new Map<string, OrderRow[]>()
     
     orders.forEach(order => {
-      // Extract original order number (remove P.Order# suffixes)
-      const originalOrderNumber = order['Order #'].replace(/-\d+-\d+-\d+.*$/, '')
+      // Extract original order number (remove -S1, -S2, etc. suffixes from OrderDesk)
+      const originalOrderNumber = order['Order #'].replace(/-S\d+.*$/, '')
       
       if (!groups.has(originalOrderNumber)) {
         groups.set(originalOrderNumber, [])
@@ -79,17 +114,44 @@ export default function OptimizationPanel({
     return groups
   }, [])
 
+  // Update optimization progress
+  const updateOptimizationProgress = useCallback((progress: OptimizationProgressType) => {
+    setOptimizationSteps(prev => prev.map(step => {
+      if (step.id === progress.currentStep) {
+        return {
+          ...step,
+          status: progress.progress === 100 ? 'completed' : 'in_progress',
+          progress: progress.progress,
+          details: progress.details
+        }
+      }
+      return step
+    }))
+  }, [])
+
   // Run optimization
   const runOptimization = useCallback(async () => {
     if (!optimizationEngine || isOptimizing) return
 
     setIsOptimizing(true)
+    setHasRun(true)
+    
+    // Reset steps
+    setOptimizationSteps(OPTIMIZATION_STEPS.map(step => ({ ...step, status: 'pending', progress: 0 })))
+    
     try {
       // Group orders by original order number
       const orderGroups = groupOrdersByOriginalOrder(processedOrders)
       
-      // Run optimization for each group
-      const results = await optimizationEngine.optimizeOrders(orderGroups)
+      // Run optimization for each group with progress tracking
+      const results = await optimizationEngine.optimizeOrders(
+        orderGroups, 
+        'Standard',
+        updateOptimizationProgress
+      )
+      
+      // Mark all steps as completed
+      setOptimizationSteps(prev => prev.map(step => ({ ...step, status: 'completed', progress: 100 })))
       
       // Generate summary
       const summary = optimizationEngine.generateSummary(results)
@@ -100,30 +162,24 @@ export default function OptimizationPanel({
       
     } catch (error) {
       console.error('Optimization failed:', error)
+      setOptimizationSteps(prev => prev.map(step => ({ 
+        ...step, 
+        status: step.status === 'in_progress' ? 'error' : step.status 
+      })))
     } finally {
       setIsOptimizing(false)
     }
-  }, [optimizationEngine, processedOrders, groupOrdersByOriginalOrder, onOptimizationComplete, isOptimizing])
+  }, [optimizationEngine, processedOrders, groupOrdersByOriginalOrder, onOptimizationComplete, updateOptimizationProgress, isOptimizing])
 
   // Format currency
   const formatCurrency = (amount: number): string => {
     return `$${amount.toFixed(2)}`
   }
 
-  // Get status color
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'optimal': return 'text-green-400'
-      case 'warning': return 'text-yellow-400'
-      case 'error': return 'text-red-400'
-      default: return 'text-gray-400'
-    }
-  }
-
   if (isInitializing) {
     return (
       <CyberCard title="Package Optimization">
-        <div className="flex items-center justify-center space-x-3">
+        <div className="flex items-center justify-center space-x-3 py-8">
           <CyberSpinner size="lg" />
           <span className="text-cyber-blue">Initializing optimization engine...</span>
         </div>
@@ -146,9 +202,9 @@ export default function OptimizationPanel({
             <CyberButton
               onClick={runOptimization}
               disabled={!optimizationEngine || isOptimizing || isProcessing}
-              className="px-8 py-3"
+              className="px-8 py-3 text-lg font-semibold"
             >
-              {isOptimizing ? 'Optimizing...' : 'Run Optimization'}
+              {isOptimizing ? 'OPTIMIZING...' : 'RUN OPTIMIZATION'}
             </CyberButton>
           </div>
 
@@ -161,6 +217,14 @@ export default function OptimizationPanel({
           )}
         </div>
       </CyberCard>
+
+      {/* Optimization Progress */}
+      {(isOptimizing || hasRun) && (
+        <OptimizationProgress 
+          steps={optimizationSteps}
+          isActive={isOptimizing}
+        />
+      )}
 
       {/* Optimization Summary */}
       {optimizationSummary && (
@@ -210,125 +274,13 @@ export default function OptimizationPanel({
         </CyberCard>
       )}
 
-      {/* Optimization Results */}
+      {/* Optimization Results Table */}
       {optimizationResults.length > 0 && (
-        <CyberCard title="Optimization Results">
-          <div className="space-y-4">
-            {optimizationResults.map((result, index) => (
-              <div key={result.orderId} className="bg-cyber-dark/30 rounded-[12px] p-4">
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center space-x-3">
-                    <h4 className="text-lg font-semibold text-white">
-                      Order {result.orderId}
-                    </h4>
-                    <span className={`px-2 py-1 rounded-full text-xs ${
-                      result.errors.length > 0 
-                        ? 'bg-red-900/30 text-red-400' 
-                        : result.totalSavings > 0 
-                          ? 'bg-green-900/30 text-green-400'
-                          : 'bg-gray-900/30 text-gray-400'
-                    }`}>
-                      {result.errors.length > 0 ? 'Error' : 
-                       result.totalSavings > 0 ? 'Optimized' : 'Standard'}
-                    </span>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-lg font-bold text-cyber-blue">
-                      {formatCurrency(result.optimalShippingCost)}
-                    </div>
-                    {result.totalSavings > 0 && (
-                      <div className="text-sm text-green-400">
-                        Saved {formatCurrency(result.totalSavings)} ({result.savingsPercentage.toFixed(1)}%)
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Shipping Methods */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                  <div className="bg-gray-800/50 rounded-[8px] p-3">
-                    <h5 className="text-sm font-medium text-cyan-400 mb-2">Optimal Carrier</h5>
-                    <div className="text-white font-mono">
-                      {result.shippingResults[0]?.cheapestQuote?.carrier || 'N/A'}
-                    </div>
-                    <div className="text-sm text-gray-400 mt-1">
-                      {formatCurrency(result.optimalShippingCost)}
-                    </div>
-                  </div>
-                  <div className="bg-gray-800/50 rounded-[8px] p-3">
-                    <h5 className="text-sm font-medium text-orange-400 mb-2">Alternative Options</h5>
-                    <div className="space-y-1">
-                      {result.shippingResults[0]?.quotes.slice(0, 2).map((quote, idx) => (
-                        <div key={idx} className="flex justify-between text-sm">
-                          <span className="text-gray-300">{quote.carrier}</span>
-                          <span className="text-gray-400">{formatCurrency(quote.totalCost)}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Package Configuration */}
-                {result.optimalConfiguration && (
-                  <div className="mt-4">
-                    <h5 className="text-md font-semibold text-white mb-2">Package Configuration</h5>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      {result.optimalConfiguration.packages.map((pkg, pkgIndex) => (
-                        <div key={pkg.id} className="bg-gray-800/50 rounded-[8px] p-3">
-                          <div className="flex justify-between items-center mb-2">
-                            <span className="text-sm font-medium text-cyan-400">
-                              Package {pkgIndex + 1}
-                            </span>
-                            <span className="text-sm text-gray-400">
-                              {pkg.weight.totalWeight.toFixed(2)}kg
-                            </span>
-                          </div>
-                          <div className="text-xs text-gray-400">
-                            {pkg.items.length} items • {pkg.weight.breakdown.items.length} types
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Applied Rules */}
-                {result.appliedRules.length > 0 && (
-                  <div className="mt-4">
-                    <h5 className="text-md font-semibold text-white mb-2">Applied Rules</h5>
-                    <div className="flex flex-wrap gap-2">
-                      {result.appliedRules.map((rule, ruleIndex) => (
-                        <span key={ruleIndex} className="px-2 py-1 bg-blue-900/30 text-blue-400 rounded text-xs">
-                          {rule}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Warnings and Errors */}
-                {(result.warnings.length > 0 || result.errors.length > 0) && (
-                  <div className="mt-4">
-                    <h5 className="text-md font-semibold text-white mb-2">Issues</h5>
-                    <div className="space-y-2">
-                      {result.warnings.map((warning, idx) => (
-                        <div key={idx} className="bg-yellow-900/20 border border-yellow-500/30 rounded-[8px] p-2">
-                          <p className="text-yellow-400 text-sm">⚠️ {warning}</p>
-                        </div>
-                      ))}
-                      {result.errors.map((error, idx) => (
-                        <div key={idx} className="bg-red-900/20 border border-red-500/30 rounded-[8px] p-2">
-                          <p className="text-red-400 text-sm">❌ {error}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </CyberCard>
+        <OptimizationResultsTable 
+          results={optimizationResults}
+          showDetails={true}
+        />
       )}
     </div>
   )
-} 
+}
