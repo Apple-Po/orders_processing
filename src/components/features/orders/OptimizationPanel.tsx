@@ -17,6 +17,17 @@ interface OptimizationPanelProps {
   pOrderResult: POrderGenerationResult
   onOptimizationComplete: (results: OptimizationResult[]) => void
   isProcessing?: boolean
+  // Processing Summary data
+  uploadedOrders: OrderRow[]
+  selectedDate: Date | null
+  selectedDateLabel: string
+  processingHistory: Array<{
+    step: string
+    status: 'completed' | 'error'
+    timestamp: Date
+    details?: string
+  }>
+  validationErrors: any[]
 }
 
 const OPTIMIZATION_STEPS: OptimizationStep[] = [
@@ -57,11 +68,16 @@ const OPTIMIZATION_STEPS: OptimizationStep[] = [
   }
 ]
 
-export default function OptimizationPanel({ 
-  processedOrders, 
-  pOrderResult, 
+export default function OptimizationPanel({
+  processedOrders,
+  pOrderResult,
   onOptimizationComplete,
-  isProcessing = false 
+  isProcessing = false,
+  uploadedOrders,
+  selectedDate,
+  selectedDateLabel,
+  processingHistory,
+  validationErrors
 }: OptimizationPanelProps) {
   const [optimizationEngine, setOptimizationEngine] = useState<CostOptimizationEngine | null>(null)
   const [isInitializing, setIsInitializing] = useState(false)
@@ -70,6 +86,14 @@ export default function OptimizationPanel({
   const [optimizationSummary, setOptimizationSummary] = useState<OptimizationSummary | null>(null)
   const [optimizationSteps, setOptimizationSteps] = useState<OptimizationStep[]>(OPTIMIZATION_STEPS)
   const [hasRun, setHasRun] = useState(false)
+  
+  // Error section resize state
+  const [optimizationErrorsHeight, setOptimizationErrorsHeight] = useState<number>(240) // 15rem = 240px
+  const [validationErrorsHeight, setValidationErrorsHeight] = useState<number>(320) // 20rem = 320px
+  const [isResizingOptErrors, setIsResizingOptErrors] = useState<boolean>(false)
+  const [isResizingValErrors, setIsResizingValErrors] = useState<boolean>(false)
+  const [showOptErrorsResize, setShowOptErrorsResize] = useState<boolean>(false)
+  const [showValErrorsResize, setShowValErrorsResize] = useState<boolean>(false)
 
   // Initialize optimization engine
   useEffect(() => {
@@ -129,6 +153,121 @@ export default function OptimizationPanel({
     }))
   }, [])
 
+  // Drag-to-resize handlers for error sections
+  const handleOptimizationErrorsResize = useCallback((e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    
+    setIsResizingOptErrors(true)
+    
+    const startY = e.clientY
+    const startHeight = optimizationErrorsHeight
+    
+    // Disable text selection during drag
+    document.body.style.userSelect = 'none'
+    document.body.style.cursor = 'ns-resize'
+    
+    const handleMouseMove = (e: MouseEvent) => {
+      e.preventDefault()
+      const deltaY = e.clientY - startY
+      const newHeight = Math.max(120, Math.min(600, startHeight + deltaY)) // Min 120px, max 600px
+      
+      // Use requestAnimationFrame for smoother updates
+      requestAnimationFrame(() => {
+        setOptimizationErrorsHeight(newHeight)
+      })
+    }
+    
+    const handleMouseUp = () => {
+      setIsResizingOptErrors(false)
+      
+      // Restore default cursor and text selection
+      document.body.style.userSelect = ''
+      document.body.style.cursor = ''
+      
+      document.removeEventListener('mousemove', handleMouseMove, { capture: true })
+      document.removeEventListener('mouseup', handleMouseUp, { capture: true })
+    }
+    
+    // Use capture: true for better event handling
+    document.addEventListener('mousemove', handleMouseMove, { capture: true })
+    document.addEventListener('mouseup', handleMouseUp, { capture: true })
+  }, [optimizationErrorsHeight])
+
+  const handleValidationErrorsResize = useCallback((e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    
+    setIsResizingValErrors(true)
+    
+    const startY = e.clientY
+    const startHeight = validationErrorsHeight
+    
+    // Disable text selection during drag
+    document.body.style.userSelect = 'none'
+    document.body.style.cursor = 'ns-resize'
+    
+    const handleMouseMove = (e: MouseEvent) => {
+      e.preventDefault()
+      const deltaY = e.clientY - startY
+      const newHeight = Math.max(120, Math.min(600, startHeight + deltaY)) // Min 120px, max 600px
+      
+      // Use requestAnimationFrame for smoother updates
+      requestAnimationFrame(() => {
+        setValidationErrorsHeight(newHeight)
+      })
+    }
+    
+    const handleMouseUp = () => {
+      setIsResizingValErrors(false)
+      
+      // Restore default cursor and text selection
+      document.body.style.userSelect = ''
+      document.body.style.cursor = ''
+      
+      document.removeEventListener('mousemove', handleMouseMove, { capture: true })
+      document.removeEventListener('mouseup', handleMouseUp, { capture: true })
+    }
+    
+    // Use capture: true for better event handling
+    document.addEventListener('mousemove', handleMouseMove, { capture: true })
+    document.addEventListener('mouseup', handleMouseUp, { capture: true })
+  }, [validationErrorsHeight])
+
+  // Check if scrollbars are needed for error sections
+  useEffect(() => {
+    const checkOptErrorsScrollbar = () => {
+      const optimizationErrors = optimizationResults.flatMap(result => 
+        result.errors.map(error => ({
+          orderId: result.orderId.replace(/-S\d+.*$/, ''),
+          error,
+          type: 'Optimization Error'
+        }))
+      ).concat(
+        optimizationResults.flatMap(result => 
+          result.warnings.map(warning => ({
+            orderId: result.orderId.replace(/-S\d+.*$/, ''),
+            error: warning,
+            type: 'Warning'
+          }))
+        )
+      )
+      
+      // Estimate content height (each error item is roughly 80px with spacing)
+      const estimatedHeight = optimizationErrors.length * 85
+      setShowOptErrorsResize(estimatedHeight > optimizationErrorsHeight)
+    }
+
+    const checkValErrorsScrollbar = () => {
+      // Estimate content height (each validation error item is roughly 90px with spacing)
+      const estimatedHeight = validationErrors.length * 95
+      setShowValErrorsResize(estimatedHeight > validationErrorsHeight)
+    }
+
+    checkOptErrorsScrollbar()
+    checkValErrorsScrollbar()
+  }, [optimizationResults, validationErrors, optimizationErrorsHeight, validationErrorsHeight])
+
   // Run optimization
   const runOptimization = useCallback(async () => {
     if (!optimizationEngine || isOptimizing) return
@@ -140,8 +279,16 @@ export default function OptimizationPanel({
     setOptimizationSteps(OPTIMIZATION_STEPS.map(step => ({ ...step, status: 'pending', progress: 0 })))
     
     try {
+      // Use processed orders with P.Order# numbers from pOrderResult
+      const ordersWithPOrderNumbers = pOrderResult.validOrders
+        .filter(order => order.eligibleForPOrder)
+        .map(order => ({
+          ...order.originalOrder,
+          'P. Order #': order.pOrderNumber
+        }))
+      
       // Group orders by original order number
-      const orderGroups = groupOrdersByOriginalOrder(processedOrders)
+      const orderGroups = groupOrdersByOriginalOrder(ordersWithPOrderNumbers)
       
       // Run optimization for each group with progress tracking
       const results = await optimizationEngine.optimizeOrders(
@@ -178,7 +325,7 @@ export default function OptimizationPanel({
 
   if (isInitializing) {
     return (
-      <CyberCard title="Package Optimization">
+      <CyberCard title="Packages & Shipping Optimization">
         <div className="flex items-center justify-center space-x-3 py-8">
           <CyberSpinner size="lg" />
           <span className="text-cyber-blue">Initializing optimization engine...</span>
@@ -189,8 +336,16 @@ export default function OptimizationPanel({
 
   return (
     <div className="space-y-6">
+      {/* Optimization Results Table */}
+      {optimizationResults.length > 0 && (
+        <OptimizationResultsTable 
+          results={optimizationResults}
+          showDetails={true}
+        />
+      )}
+
       {/* Optimization Control */}
-      <CyberCard title="Package Optimization">
+      <CyberCard title="Packages & Shipping Optimization">
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
@@ -218,67 +373,396 @@ export default function OptimizationPanel({
         </div>
       </CyberCard>
 
-      {/* Optimization Progress */}
-      {(isOptimizing || hasRun) && (
-        <OptimizationProgress 
-          steps={optimizationSteps}
-          isActive={isOptimizing}
-        />
-      )}
+      {/* Processing Summary */}
+      {(uploadedOrders.length > 0 || processingHistory.length > 0) && (
+        <CyberCard title="Processing Summary">
+          {/* Session Stats with Optimization Metrics */}
+          {uploadedOrders.length > 0 && (() => {
+            // Calculate optimization metrics
+            const totalSavings = optimizationResults.reduce((sum, result) => sum + result.totalSavings, 0)
+            const totalOriginalCost = optimizationResults.reduce((sum, result) => sum + result.originalShippingCost, 0)
+            const averageSavingsPercentage = totalOriginalCost > 0 ? (totalSavings / totalOriginalCost) * 100 : 0
+            
+            // Calculate carrier distribution
+            const carrierDistribution: { [key: string]: number } = {}
+            optimizationResults.forEach(result => {
+              if (result.optimalConfiguration?.carrierBreakdown) {
+                result.optimalConfiguration.carrierBreakdown.forEach(breakdown => {
+                  carrierDistribution[breakdown.carrier] = (carrierDistribution[breakdown.carrier] || 0) + 1
+                })
+              }
+            })
 
-      {/* Optimization Summary */}
-      {optimizationSummary && (
-        <CyberCard title="Optimization Summary">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="bg-cyber-dark/30 rounded-[12px] p-4 text-center">
-              <div className="text-2xl font-bold text-cyber-blue">
-                {optimizationSummary.totalOrders}
+            return (
+              <div className="mb-6">
+                {/* Main Stats Row - Reordered */}
+                <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+                  {/* Total Orders - First */}
+                  {optimizationResults.length > 0 && (
+                    <div className="text-center">
+                      <div className="text-2xl font-bold text-cyber-blue">
+                        {optimizationResults.length}
+                      </div>
+                      <div className="text-sm text-gray-400">Total Orders</div>
+                    </div>
+                  )}
+
+                  {/* Items Loaded - Second */}
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-cyber-blue">
+                      {uploadedOrders.length}
+                    </div>
+                    <div className="text-sm text-gray-400">Items Loaded</div>
+                  </div>
+                  
+                  {/* Processing Date - Third */}
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-cyber-magenta">
+                      {selectedDate ? selectedDateLabel : 'No Date'}
+                    </div>
+                    <div className="text-sm text-gray-400">Processing Date</div>
+                  </div>
+                  
+                  {/* P.Order#s Generated - Fourth */}
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-green-400">
+                      {pOrderResult ? pOrderResult.stats.generatedPOrders : 0}
+                    </div>
+                    <div className="text-sm text-gray-400">P.Order#s Generated</div>
+                  </div>
+
+                  {/* Total Savings $ - Fifth */}
+                  {optimizationResults.length > 0 && (
+                    <div className="text-center">
+                      <div className="text-2xl font-bold text-green-400">
+                        ${totalSavings.toFixed(2)}
+                      </div>
+                      <div className="text-sm text-gray-400">Total Savings</div>
+                    </div>
+                  )}
+
+                  {/* Avg Savings % - Sixth */}
+                  {optimizationResults.length > 0 && (
+                    <div className="text-center">
+                      <div className="text-2xl font-bold text-cyber-magenta">
+                        {averageSavingsPercentage.toFixed(1)}%
+                      </div>
+                      <div className="text-sm text-gray-400">Avg Savings</div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Carrier Distribution - Second Row */}
+                {optimizationResults.length > 0 && Object.keys(carrierDistribution).length > 0 && (
+                  <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-6">
+                    {Object.entries(carrierDistribution).map(([carrier, count]) => (
+                      <div key={carrier} className="bg-gray-800/50 rounded-[8px] p-3 text-center">
+                        <div className="text-lg font-bold text-cyan-400">{count}</div>
+                        <div className="text-sm text-gray-400">{carrier}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-              <div className="text-sm text-gray-400">Total Orders</div>
-            </div>
+            )
+          })()}
 
-            <div className="bg-cyber-dark/30 rounded-[12px] p-4 text-center">
-              <div className="text-2xl font-bold text-green-400">
-                {formatCurrency(optimizationSummary.totalSavings)}
-              </div>
-              <div className="text-sm text-gray-400">Total Savings</div>
-            </div>
-
-            <div className="bg-cyber-dark/30 rounded-[12px] p-4 text-center">
-              <div className="text-2xl font-bold text-cyber-magenta">
-                {optimizationSummary.averageSavingsPercentage.toFixed(1)}%
-              </div>
-              <div className="text-sm text-gray-400">Avg Savings</div>
-            </div>
-
-            <div className="bg-cyber-dark/30 rounded-[12px] p-4 text-center">
-              <div className="text-2xl font-bold text-yellow-400">
-                {optimizationSummary.optimalConfigurations}
-              </div>
-              <div className="text-sm text-gray-400">Optimal Configs</div>
-            </div>
-          </div>
-
-          {/* Carrier Distribution */}
-          <div className="mt-6">
-            <h4 className="text-lg font-semibold text-white mb-4">Carrier Distribution</h4>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {Object.entries(optimizationSummary.carrierDistribution).map(([carrier, count]) => (
-                <div key={carrier} className="bg-gray-800/50 rounded-[8px] p-3 text-center">
-                  <div className="text-lg font-bold text-cyan-400">{count}</div>
-                  <div className="text-sm text-gray-400">{carrier}</div>
+          {/* Processing History */}
+          {processingHistory.length > 0 && (
+            <div className="space-y-3 mb-6">
+              {processingHistory.map((historyItem, index) => (
+                <div key={index} className="flex items-center justify-between p-3 bg-gray-800/30 rounded-[12px] border border-gray-600/30">
+                  <div className="flex items-center gap-3">
+                    <div>
+                      <div className={`font-medium ${historyItem.status === 'completed' ? 'text-green-400' : 'text-red-400'}`}>
+                        {historyItem.step}
+                      </div>
+                      {historyItem.details && (
+                        <div className="text-sm text-gray-400 mt-1">
+                          {historyItem.details}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <div className="text-xs text-gray-500">
+                    {historyItem.timestamp.toLocaleTimeString()}
+                  </div>
                 </div>
               ))}
+            </div>
+          )}
+
+          {/* Optimization Errors Section */}
+          {optimizationResults.length > 0 && (() => {
+            const optimizationErrors = optimizationResults.flatMap(result => 
+              result.errors.map(error => ({
+                orderId: result.orderId.replace(/-S\d+.*$/, ''),
+                error,
+                type: 'Optimization Error'
+              }))
+            ).concat(
+              optimizationResults.flatMap(result => 
+                result.warnings.map(warning => ({
+                  orderId: result.orderId.replace(/-S\d+.*$/, ''),
+                  error: warning,
+                  type: 'Warning'
+                }))
+              )
+            )
+            
+            return optimizationErrors.length > 0 ? (
+              <div className="mt-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <p className="text-orange-400 font-medium">
+                    ⚠️ {optimizationErrors.filter(e => e.type === 'Optimization Error').length} Optimization Error{optimizationErrors.filter(e => e.type === 'Optimization Error').length !== 1 ? 's' : ''} Found
+                    {optimizationErrors.filter(e => e.type === 'Warning').length > 0 && 
+                      `, ${optimizationErrors.filter(e => e.type === 'Warning').length} Warning${optimizationErrors.filter(e => e.type === 'Warning').length !== 1 ? 's' : ''}`
+                    }
+                  </p>
+                </div>
+                
+                <div className="relative">
+                  <div 
+                    className={`overflow-y-auto space-y-2 pr-2 ${
+                      isResizingOptErrors ? '' : 'transition-all duration-200'
+                    }`}
+                    style={{ 
+                      height: `${optimizationErrorsHeight}px`,
+                      maxHeight: `${optimizationErrorsHeight}px`
+                    }}
+                  >
+                  {optimizationErrors.map((error, index) => (
+                    <div key={index} className={`border rounded-[12px] p-3 ${
+                      error.type === 'Optimization Error' 
+                        ? 'bg-red-900/20 border-red-500/30' 
+                        : 'bg-yellow-900/20 border-yellow-500/30'
+                    }`}>
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className={`font-mono text-sm ${
+                              error.type === 'Optimization Error' ? 'text-red-400' : 'text-yellow-400'
+                            }`}>
+                              Order {error.orderId}
+                            </span>
+                            <span className="text-gray-400">•</span>
+                            <span className={`text-xs px-2 py-1 rounded ${
+                              error.type === 'Optimization Error' 
+                                ? 'bg-red-900/30 text-red-400' 
+                                : 'bg-yellow-900/30 text-yellow-400'
+                            }`}>
+                              {error.type}
+                            </span>
+                          </div>
+                          <p className={`text-sm ${
+                            error.type === 'Optimization Error' ? 'text-red-300' : 'text-yellow-300'
+                          }`}>
+                            {error.error}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                  </div>
+                  
+                  {/* Drag Resize Handle - Only show when scrollbar is present */}
+                  {showOptErrorsResize && (
+                    <div 
+                      className={`absolute bottom-0 right-0 w-4 h-4 cursor-ns-resize bg-cyan-500/20 hover:bg-cyan-500/40 rounded-tl-lg border-l-2 border-t-2 border-cyan-500/50 transition-colors ${isResizingOptErrors ? 'bg-cyan-500/60' : ''}`}
+                      onMouseDown={handleOptimizationErrorsResize}
+                      title="Drag to resize error section height"
+                    >
+                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <div className="w-2 h-2 border-r-2 border-b-2 border-cyan-500/70 transform rotate-45"></div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : null
+          })()}
+
+          {validationErrors.length > 0 && (
+            <div className="mt-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <p className="text-red-400 font-medium">
+                  ⚠️ {validationErrors.length} Validation Error{validationErrors.length !== 1 ? 's' : ''} Found
+                </p>
+              </div>
+              
+              <div className="relative">
+                <div 
+                  className={`overflow-y-auto space-y-2 pr-2 ${
+                    isResizingValErrors ? '' : 'transition-all duration-200'
+                  }`}
+                  style={{ 
+                    height: `${validationErrorsHeight}px`,
+                    maxHeight: `${validationErrorsHeight}px`
+                  }}
+                >
+                {validationErrors.map((error, index) => (
+                  <div key={index} className="bg-red-900/20 border border-red-500/30 rounded-[12px] p-3">
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="text-red-400 font-mono text-sm">Row {error.row}</span>
+                          <span className="text-gray-400">•</span>
+                          <span className="text-cyan-400 font-mono text-sm">{error.field}</span>
+                        </div>
+                        <p className="text-red-300 text-sm">{error.message}</p>
+                        {error.value && (
+                          <p className="text-gray-400 text-xs mt-1 font-mono">
+                            Value: "{error.value}"
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                                  ))}
+                </div>
+                
+                {/* Drag Resize Handle - Only show when scrollbar is present */}
+                {showValErrorsResize && (
+                  <div 
+                    className={`absolute bottom-0 right-0 w-4 h-4 cursor-ns-resize bg-cyan-500/20 hover:bg-cyan-500/40 rounded-tl-lg border-l-2 border-t-2 border-cyan-500/50 transition-colors ${isResizingValErrors ? 'bg-cyan-500/60' : ''}`}
+                    onMouseDown={handleValidationErrorsResize}
+                    title="Drag to resize error section height"
+                  >
+                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                      <div className="w-2 h-2 border-r-2 border-b-2 border-cyan-500/70 transform rotate-45"></div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </CyberCard>
+      )}
+
+      {/* P.Order# Progress - Processing Steps */}
+      {pOrderResult && (
+        <CyberCard title="P.Order# Progress">
+          <div className="space-y-10">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="text-2xl">✅</div>
+                  <div>
+                    <h4 className="font-medium text-green-400">Data Validation</h4>
+                    <p className="text-sm text-gray-400">Validating uploaded order data structure and required fields</p>
+                    <p className="text-xs text-gray-500 mt-1">Validated {pOrderResult.stats.totalOrders} orders</p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="text-sm font-mono text-cyber-blue">100%</div>
+                </div>
+              </div>
+              <div className="w-full bg-gray-800 rounded-full h-2">
+                <div className="bg-gradient-to-r from-emerald-400 via-cyan-500 via-blue-500 to-purple-500 h-2 rounded-full" style={{ width: '100%' }} />
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="text-2xl">✅</div>
+                  <div>
+                    <h4 className="font-medium text-green-400">Supplier Filtering</h4>
+                    <p className="text-sm text-gray-400">Filtering orders by eligible suppliers (HFCH and PECH)</p>
+                    <p className="text-xs text-gray-500 mt-1">Found {pOrderResult.stats.eligibleOrders} eligible orders from {pOrderResult.stats.totalOrders} total</p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="text-sm font-mono text-cyber-blue">100%</div>
+                </div>
+              </div>
+              <div className="w-full bg-gray-800 rounded-full h-2">
+                <div className="bg-gradient-to-r from-emerald-400 via-cyan-500 via-blue-500 to-purple-500 h-2 rounded-full" style={{ width: '100%' }} />
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="text-2xl">✅</div>
+                  <div>
+                    <h4 className="font-medium text-green-400">Order Grouping</h4>
+                    <p className="text-sm text-gray-400">Grouping orders by seller and original order number</p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="text-sm font-mono text-cyber-blue">100%</div>
+                </div>
+              </div>
+              <div className="w-full bg-gray-800 rounded-full h-2">
+                <div className="bg-gradient-to-r from-emerald-400 via-cyan-500 via-blue-500 to-purple-500 h-2 rounded-full" style={{ width: '100%' }} />
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="text-2xl">✅</div>
+                  <div>
+                    <h4 className="font-medium text-green-400">Sequential Counting</h4>
+                    <p className="text-sm text-gray-400">Assigning global order counts and item counts</p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="text-sm font-mono text-cyber-blue">100%</div>
+                </div>
+              </div>
+              <div className="w-full bg-gray-800 rounded-full h-2">
+                <div className="bg-gradient-to-r from-emerald-400 via-cyan-500 via-blue-500 to-purple-500 h-2 rounded-full" style={{ width: '100%' }} />
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="text-2xl">✅</div>
+                  <div>
+                    <h4 className="font-medium text-green-400">P.Order# Generation</h4>
+                    <p className="text-sm text-gray-400">Generating P.Order# numbers with proper formatting</p>
+                    <p className="text-xs text-gray-500 mt-1">Generated {pOrderResult.stats.generatedPOrders} P.Order# numbers</p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="text-sm font-mono text-cyber-blue">100%</div>
+                </div>
+              </div>
+              <div className="w-full bg-gray-800 rounded-full h-2">
+                <div className="bg-gradient-to-r from-emerald-400 via-cyan-500 via-blue-500 to-purple-500 h-2 rounded-full" style={{ width: '100%' }} />
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="text-2xl">✅</div>
+                  <div>
+                    <h4 className="font-medium text-green-400">Results Finalization</h4>
+                    <p className="text-sm text-gray-400">Preparing final results and error reporting</p>
+                    <p className="text-xs text-gray-500 mt-1">Processing complete with 0 errors</p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="text-sm font-mono text-cyber-blue">100%</div>
+                </div>
+              </div>
+              <div className="w-full bg-gray-800 rounded-full h-2">
+                <div className="bg-gradient-to-r from-emerald-400 via-cyan-500 via-blue-500 to-purple-500 h-2 rounded-full" style={{ width: '100%' }} />
+              </div>
             </div>
           </div>
         </CyberCard>
       )}
 
-      {/* Optimization Results Table */}
-      {optimizationResults.length > 0 && (
-        <OptimizationResultsTable 
-          results={optimizationResults}
-          showDetails={true}
+      {/* Optimization Progress */}
+      {(isOptimizing || hasRun) && (
+        <OptimizationProgress 
+          steps={optimizationSteps}
+          isActive={isOptimizing}
         />
       )}
     </div>

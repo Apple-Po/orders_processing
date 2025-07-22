@@ -5,12 +5,14 @@ import { OrderRow } from './CsvUploader'
 import { POrderGenerator, POrderGenerationResult } from '@/lib/porder-generator'
 import { CyberCard } from '@/components/ui/cyber-card'
 import { CyberButton } from '@/components/ui/cyber-button'
+import CyberLoader from '@/components/ui/CyberLoader'
 
 
 interface ProcessingPanelProps {
   orders: OrderRow[]
   selectedDate: Date | null
   onProcessingComplete: (result: POrderGenerationResult) => void
+  onProcessingStart?: () => void
   isProcessing?: boolean
 }
 
@@ -27,6 +29,7 @@ export default function ProcessingPanel({
   orders, 
   selectedDate, 
   onProcessingComplete,
+  onProcessingStart,
   isProcessing = false 
 }: ProcessingPanelProps) {
   const [processingSteps, setProcessingSteps] = useState<ProcessingStep[]>([])
@@ -157,6 +160,12 @@ export default function ProcessingPanel({
   const processOrdersBatch = useCallback(async () => {
     if (!canProcess || !selectedDate) return
 
+    // Notify parent that processing is starting
+    onProcessingStart?.()
+    
+    // Small delay to ensure loader is visible
+    await new Promise(resolve => setTimeout(resolve, 100))
+    
     initializeProcessingSteps()
     
     try {
@@ -304,7 +313,7 @@ export default function ProcessingPanel({
   return (
     <div className="space-y-6">
       {/* Processing Controls */}
-      <CyberCard title="Order Processing Control">
+              <CyberCard title="P.Order# Processing">
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
@@ -318,7 +327,7 @@ export default function ProcessingPanel({
               disabled={!canProcess}
               className="px-8 py-3"
             >
-              {isProcessing ? 'Processing...' : 'Start Processing'}
+              {isProcessing ? 'Processing...' : 'P.Order# Processing'}
             </CyberButton>
           </div>
 
@@ -332,9 +341,17 @@ export default function ProcessingPanel({
         </div>
       </CyberCard>
 
+      {/* Cyberpunk Loader - Show while processing */}
+      {isProcessing && !processingResult && (
+        <CyberLoader 
+          title="Processing P.Order#"
+          subtitle="Generating order numbers and validating data..."
+        />
+      )}
+
       {/* Processing Results */}
       {processingResult && (
-        <CyberCard title="Processing Results">
+        <CyberCard title="P.Order# Results">
           <div className="space-y-6">
             {/* Statistics */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -380,7 +397,7 @@ export default function ProcessingPanel({
             <div>
               <div className="flex items-center justify-between mb-4">
                 <h4 className="text-lg font-semibold text-white">
-                  Processing Results ({processingResult.processedOrders.length} orders)
+                  P.Order# Results ({processingResult.processedOrders.length} orders)
                 </h4>
                 <div className="flex items-center gap-4 text-sm text-gray-400">
                   <span>✅ {processingResult.processedOrders.filter(o => o.eligibleForPOrder).length} Generated</span>
@@ -483,54 +500,7 @@ export default function ProcessingPanel({
         </CyberCard>
       )}
 
-      {/* Processing Steps */}
-      {processingSteps.length > 0 && (
-        <CyberCard title="Processing Progress">
-          <div className="space-y-10">
-            {processingSteps.map((step, index) => (
-              <div key={step.id} className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="text-2xl">{getStepIcon(step.status)}</div>
-                    <div>
-                      <h4 className={`font-medium ${getStepStatusColor(step.status)}`}>
-                        {step.title}
-                      </h4>
-                      <p className="text-sm text-gray-400">{step.description}</p>
-                      {step.details && (
-                        <p className="text-xs text-gray-500 mt-1">{step.details}</p>
-                      )}
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-sm font-mono text-cyber-blue">
-                      {step.progress}%
-                    </div>
-                  </div>
-                </div>
-                
-                {step.status === 'in_progress' && (
-                  <div className="w-full bg-gray-800 rounded-full h-2">
-                    <div 
-                      className="bg-gradient-to-r from-cyan-400 via-blue-500 via-purple-500 to-green-400 h-2 rounded-full transition-all duration-500 animate-pulse"
-                      style={{ width: `${step.progress}%` }}
-                    />
-                  </div>
-                )}
-                
-                {step.status === 'completed' && (
-                  <div className="w-full bg-gray-800 rounded-full h-2">
-                    <div 
-                      className="bg-gradient-to-r from-emerald-400 via-cyan-500 via-blue-500 to-purple-500 h-2 rounded-full"
-                      style={{ width: '100%' }}
-                    />
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </CyberCard>
-      )}
+
 
       {/* Error Display */}
       {processingErrors.length > 0 && (

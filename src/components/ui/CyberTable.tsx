@@ -37,9 +37,11 @@ export default function CyberTable({
             <span className="text-gray-300">
               {isExpanded ? 'Collapse' : 'Expand'}
             </span>
-            <span className="text-cyan-400">
-              {isExpanded ? '⬇️' : '⬆️'}
-            </span>
+            <div className="flex items-center justify-center w-4 h-4">
+              <div className={`w-2 h-2 border-r-2 border-b-2 border-cyan-400 transition-transform ${
+                isExpanded ? 'transform rotate-225' : 'transform rotate-45'
+              }`}></div>
+            </div>
           </button>
         )}
       </div>

@@ -69,6 +69,7 @@ export default function OrdersPage() {
 
   const handleProcessingComplete = useCallback(async (result: POrderGenerationResult) => {
     setProcessingResult(result)
+    setIsProcessing(false) // Stop the loader
     
     // Add processing completion to history
     const processingStep = {
@@ -286,6 +287,7 @@ export default function OrdersPage() {
             orders={uploadedOrders}
             selectedDate={selectedDate}
             onProcessingComplete={handleProcessingComplete}
+            onProcessingStart={() => setIsProcessing(true)}
             isProcessing={isProcessing}
           />
           
@@ -310,6 +312,11 @@ export default function OrdersPage() {
             pOrderResult={processingResult}
             onOptimizationComplete={handleOptimizationComplete}
             isProcessing={isProcessing}
+            uploadedOrders={uploadedOrders}
+            selectedDate={selectedDate}
+            selectedDateLabel={selectedDateLabel}
+            processingHistory={processingHistory}
+            validationErrors={validationErrors}
           />
           
           <div className="flex justify-between">
@@ -342,11 +349,11 @@ export default function OrdersPage() {
                 pOrderNumber: order.pOrderNumber || order.originalOrder['Order #'],
                 originalData: order.originalOrder,
                 optimizedShipping: optimizationResult ? {
-                  selectedCarrier: optimizationResult.shippingResults[0]?.cheapestQuote?.carrier || 'Unknown',
+                  selectedCarrier: optimizationResult.optimalConfiguration?.carrierBreakdown?.[0]?.carrier || 'Unknown',
                   totalCost: optimizationResult.optimalShippingCost || 0,
                   totalWeight: optimizationResult.optimalConfiguration?.totalWeight || 0,
                   packageCount: optimizationResult.optimalConfiguration?.packages.length || 1,
-                  serviceName: optimizationResult.shippingResults[0]?.cheapestQuote?.service || ''
+                  serviceName: optimizationResult.optimalConfiguration?.carrierBreakdown?.[0]?.method || ''
                 } : undefined,
                 processingStatus: order.eligibleForPOrder ? 'success' : 'failed' as const,
                 appliedRules: optimizationResult?.appliedRules || [],
@@ -425,198 +432,8 @@ export default function OrdersPage() {
         </div>
       )}
 
-      {/* Summary Card (Always visible when data is present) */}
-      {uploadedOrders.length > 0 && (
-        <CyberCard title="Current Session Summary">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="text-center">
-              <div className="text-2xl font-bold text-cyber-blue">
-                {uploadedOrders.length}
-              </div>
-              <div className="text-sm text-gray-400">Orders Loaded</div>
-            </div>
-            
-            <div className="text-center">
-              <div className="text-2xl font-bold text-cyber-magenta">
-                {selectedDate ? selectedDateLabel : 'No Date'}
-              </div>
-              <div className="text-sm text-gray-400">Processing Date</div>
-            </div>
-            
-            <div className="text-center">
-              <div className="text-2xl font-bold text-green-400">
-                {processingResult ? processingResult.stats.generatedPOrders : 0}
-              </div>
-              <div className="text-sm text-gray-400">P.Order#s Generated</div>
-            </div>
-          </div>
 
-          {/* Optimization Errors Section */}
-          {optimizationResults.length > 0 && (() => {
-            const optimizationErrors = optimizationResults.flatMap(result => 
-              result.errors.map(error => ({
-                orderId: result.orderId.replace(/-S\d+.*$/, ''),
-                error,
-                type: 'Optimization Error'
-              }))
-            ).concat(
-              optimizationResults.flatMap(result => 
-                result.warnings.map(warning => ({
-                  orderId: result.orderId.replace(/-S\d+.*$/, ''),
-                  error: warning,
-                  type: 'Warning'
-                }))
-              )
-            )
-            
-            return optimizationErrors.length > 0 ? (
-              <div className="mt-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <p className="text-orange-400 font-medium">
-                    ⚠️ {optimizationErrors.filter(e => e.type === 'Optimization Error').length} Optimization Error{optimizationErrors.filter(e => e.type === 'Optimization Error').length !== 1 ? 's' : ''} Found
-                    {optimizationErrors.filter(e => e.type === 'Warning').length > 0 && 
-                      `, ${optimizationErrors.filter(e => e.type === 'Warning').length} Warning${optimizationErrors.filter(e => e.type === 'Warning').length !== 1 ? 's' : ''}`
-                    }
-                  </p>
-                  <CyberButton 
-                    variant="outline" 
-                    size="sm"
-                    onClick={() => {
-                      const csvContent = optimizationErrors.map(error => 
-                        `${error.orderId},${error.type},${error.error}`
-                      ).join('\n')
-                      const blob = new Blob([`Order #,Type,Issue\n${csvContent}`], { type: 'text/csv' })
-                      const url = URL.createObjectURL(blob)
-                      const a = document.createElement('a')
-                      a.href = url
-                      a.download = 'optimization_errors.csv'
-                      a.click()
-                      URL.revokeObjectURL(url)
-                    }}
-                  >
-                    Export Issues
-                  </CyberButton>
-                </div>
-                
-                <div className="max-h-60 overflow-y-auto space-y-2 pr-2">
-                  {optimizationErrors.map((error, index) => (
-                    <div key={index} className={`border rounded-[12px] p-3 ${
-                      error.type === 'Optimization Error' 
-                        ? 'bg-red-900/20 border-red-500/30' 
-                        : 'bg-yellow-900/20 border-yellow-500/30'
-                    }`}>
-                      <div className="flex items-start justify-between">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
-                            <span className={`font-mono text-sm ${
-                              error.type === 'Optimization Error' ? 'text-red-400' : 'text-yellow-400'
-                            }`}>
-                              Order {error.orderId}
-                            </span>
-                            <span className="text-gray-400">•</span>
-                            <span className={`text-xs px-2 py-1 rounded ${
-                              error.type === 'Optimization Error' 
-                                ? 'bg-red-900/30 text-red-400' 
-                                : 'bg-yellow-900/30 text-yellow-400'
-                            }`}>
-                              {error.type}
-                            </span>
-                          </div>
-                          <p className={`text-sm ${
-                            error.type === 'Optimization Error' ? 'text-red-300' : 'text-yellow-300'
-                          }`}>
-                            {error.error}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ) : null
-          })()}
 
-          {validationErrors.length > 0 && (
-            <div className="mt-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <p className="text-red-400 font-medium">
-                  ⚠️ {validationErrors.length} Validation Error{validationErrors.length !== 1 ? 's' : ''} Found
-                </p>
-                <CyberButton 
-                  variant="outline" 
-                  size="sm"
-                  onClick={() => {
-                    const csvContent = validationErrors.map(error => 
-                      `${error.row},${error.field},${error.message},${error.value}`
-                    ).join('\n')
-                    const blob = new Blob([`Row,Field,Error,Value\n${csvContent}`], { type: 'text/csv' })
-                    const url = URL.createObjectURL(blob)
-                    const a = document.createElement('a')
-                    a.href = url
-                    a.download = 'validation_errors.csv'
-                    a.click()
-                    URL.revokeObjectURL(url)
-                  }}
-                >
-                  Export Errors
-                </CyberButton>
-              </div>
-              
-              <div className="max-h-80 overflow-y-auto space-y-2 pr-2">
-                {validationErrors.map((error, index) => (
-                  <div key={index} className="bg-red-900/20 border border-red-500/30 rounded-[12px] p-3">
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="text-red-400 font-mono text-sm">Row {error.row}</span>
-                          <span className="text-gray-400">•</span>
-                          <span className="text-cyan-400 font-mono text-sm">{error.field}</span>
-                        </div>
-                        <p className="text-red-300 text-sm">{error.message}</p>
-                        {error.value && (
-                          <p className="text-gray-400 text-xs mt-1 font-mono">
-                            Value: "{error.value}"
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </CyberCard>
-      )}
-
-      {/* Processing History */}
-      {processingHistory.length > 0 && (
-        <CyberCard title="Processing History">
-          <div className="space-y-3">
-            {processingHistory.map((historyItem, index) => (
-              <div key={index} className="flex items-center justify-between p-3 bg-gray-800/30 rounded-[12px] border border-gray-600/30">
-                <div className="flex items-center gap-3">
-                  <div className="text-lg">
-                    {historyItem.status === 'completed' ? '✅' : '❌'}
-                  </div>
-                  <div>
-                    <div className={`font-medium ${historyItem.status === 'completed' ? 'text-green-400' : 'text-red-400'}`}>
-                      {historyItem.step}
-                    </div>
-                    {historyItem.details && (
-                      <div className="text-sm text-gray-400 mt-1">
-                        {historyItem.details}
-                      </div>
-                    )}
-                  </div>
-                </div>
-                <div className="text-xs text-gray-500">
-                  {historyItem.timestamp.toLocaleTimeString()}
-                </div>
-              </div>
-            ))}
-          </div>
-        </CyberCard>
-      )}
     </div>
   )
 } 

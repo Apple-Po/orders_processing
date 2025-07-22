@@ -1,9 +1,9 @@
 'use client'
 
 import { useState, useMemo, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import { CyberCard } from '@/components/ui/cyber-card'
 import { OptimizationResult } from '@/lib/cost-optimization-engine'
-import { ShippingQuote } from '@/lib/shipping-cost-calculator'
 import SmartTooltip from '@/components/ui/SmartTooltip'
 import RevolutionaryActionDropdown from './RevolutionaryActionDropdown'
 
@@ -22,7 +22,8 @@ export default function OptimizationResultsTable({
   const [statusFilter, setStatusFilter] = useState<'all' | 'optimized' | 'standard' | 'error'>('all')
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set())
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null)
-  const [isTableExpanded, setIsTableExpanded] = useState(false)
+  const [tableHeight, setTableHeight] = useState<number>(460) // Default height to match P.Order# Results table
+  const [isResizing, setIsResizing] = useState<boolean>(false)
 
   const filteredResults = useMemo(() => {
     let filtered = results
@@ -65,6 +66,47 @@ export default function OptimizationResultsTable({
     })
   }, [])
 
+  // Drag-to-resize functionality
+  const handleMouseDown = useCallback((e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    
+    setIsResizing(true)
+    
+    const startY = e.clientY
+    const startHeight = tableHeight
+    
+    // Disable text selection during drag
+    document.body.style.userSelect = 'none'
+    document.body.style.cursor = 'ns-resize'
+    
+    const handleMouseMove = (e: MouseEvent) => {
+      e.preventDefault()
+      const deltaY = e.clientY - startY
+      const newHeight = Math.max(200, Math.min(800, startHeight + deltaY)) // Min 200px, max 800px
+      
+      // Use requestAnimationFrame for smoother updates
+      requestAnimationFrame(() => {
+        setTableHeight(newHeight)
+      })
+    }
+    
+    const handleMouseUp = () => {
+      setIsResizing(false)
+      
+      // Restore default cursor and text selection
+      document.body.style.userSelect = ''
+      document.body.style.cursor = ''
+      
+      document.removeEventListener('mousemove', handleMouseMove, { capture: true })
+      document.removeEventListener('mouseup', handleMouseUp, { capture: true })
+    }
+    
+    // Use capture: true for better event handling
+    document.addEventListener('mousemove', handleMouseMove, { capture: true })
+    document.addEventListener('mouseup', handleMouseUp, { capture: true })
+  }, [tableHeight])
+
   const formatCurrency = (amount: number): string => {
     return `$${amount.toFixed(2)}`
   }
@@ -80,11 +122,29 @@ export default function OptimizationResultsTable({
   }
 
   const getOptimalCarrier = (result: OptimizationResult): string => {
-    return result.shippingResults[0]?.cheapestQuote?.carrier || 'N/A'
+    // Get carrier from the optimal configuration's carrier breakdown
+    if (result.optimalConfiguration?.carrierBreakdown && result.optimalConfiguration.carrierBreakdown.length > 0) {
+      return result.optimalConfiguration.carrierBreakdown[0]?.carrier || 'N/A'
+    }
+    return 'N/A'
   }
 
-  const getAlternativeCarriers = (result: OptimizationResult): ShippingQuote[] => {
-    return result.shippingResults[0]?.quotes.slice(1, 3) || []
+  const getAlternativeCarriers = (result: OptimizationResult): any[] => {
+    // Get alternative carriers from other configurations
+    if (!result.optimalConfiguration?.carrierBreakdown) {
+      return []
+    }
+    
+    // Get unique carriers from the optimal configuration's carrier breakdown
+    const carriers = result.optimalConfiguration.carrierBreakdown
+      .slice(0, 3) // Take up to 3 carriers
+      .map(breakdown => ({
+        carrier: breakdown.carrier,
+        method: breakdown.method,
+        cost: breakdown.cost
+      }))
+    
+    return carriers
   }
 
   // Helper function to get product type summary
@@ -98,19 +158,31 @@ export default function OptimizationResultsTable({
     }, {} as Record<string, number>)
 
     const summary = Object.entries(productCounts)
-      .map(([type, count]) => count > 1 ? `${count} ${type}` : type)
+      .map(([type, count]: [string, number]) => count > 1 ? `${count} ${type}` : type)
       .join(', ')
 
     return summary
   }
 
-  // Helper function to get ALL P.Order#s from original orders
-  const getAllPOrderNumbers = (orders: any[]): string => {
-    const pOrders = orders
-      .map(order => order['P. Order #'])
+  // Helper function to get ALL P.Order#s from processed orders
+  const getAllPOrderNumbers = (result: OptimizationResult): string => {
+    // Try to get from processedOrders first (which should have pOrderNumber)
+    const processedPOrders = result.processedOrders
+      ?.map(order => order.pOrderNumber)
       .filter(pOrder => pOrder && pOrder.trim() !== '')
       .filter((pOrder, index, self) => self.indexOf(pOrder) === index) // Remove duplicates
-    return pOrders.length > 0 ? pOrders.join(', ') : 'N/A'
+    
+    if (processedPOrders && processedPOrders.length > 0) {
+      return processedPOrders.join('\n')
+    }
+    
+    // Fallback to originalOrders if processedOrders don't have P.Order#
+    const originalPOrders = result.originalOrders
+      .map(order => order.pOrderNumber || order['P. Order #'])
+      .filter(pOrder => pOrder && pOrder.trim() !== '')
+      .filter((pOrder, index, self) => self.indexOf(pOrder) === index) // Remove duplicates
+    
+    return originalPOrders.length > 0 ? originalPOrders.join('\n') : 'N/A'
   }
 
   // Helper function to clean order number (remove -S1, -S2 suffixes)
@@ -119,9 +191,9 @@ export default function OptimizationResultsTable({
   }
 
   return (
-    <CyberCard title="Optimization Results">
+    <CyberCard title="Packages & Shipping Results">
       <div className="space-y-4">
-        {/* Header with Expand Button */}
+        {/* Header with Search and Filter */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
             <input
@@ -142,113 +214,121 @@ export default function OptimizationResultsTable({
               <option value="error">Errors</option>
             </select>
           </div>
-          <div className="flex items-center gap-4">
-            <div className="flex items-center px-3 py-2 bg-gray-800 border border-gray-600 rounded-[12px] text-sm text-gray-400">
-              Showing {filteredResults.length} of {results.length}
-            </div>
-            <button
-              onClick={() => setIsTableExpanded(!isTableExpanded)}
-              className="flex items-center gap-2 px-3 py-1 text-xs bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors"
-              title={isTableExpanded ? 'Collapse table' : 'Expand table'}
-            >
-              <span className="text-gray-300">
-                {isTableExpanded ? 'Collapse' : 'Expand'}
-              </span>
-              <span className="text-cyan-400">
-                {isTableExpanded ? '⬇️' : '⬆️'}
-              </span>
-            </button>
+          <div className="flex items-center px-3 py-2 bg-gray-800 border border-gray-600 rounded-[12px] text-sm text-gray-400">
+            Showing {filteredResults.length} of {results.length}
           </div>
         </div>
 
         {/* Results Table */}
         <div className="overflow-x-auto">
-          <div className={`border border-gray-600 rounded-[12px] overflow-y-auto transition-all duration-300 ${
-            isTableExpanded ? 'max-h-screen' : 'max-h-96'
-          }`}>
-            <table className="w-full text-sm">
-              <thead className="sticky top-0 bg-gray-800 border-b border-gray-600">
-                <tr>
-                  <th className="text-left p-3 text-gray-400 font-medium">Order #</th>
-                  <th className="text-left p-3 text-gray-400 font-medium">P.Order#</th>
-                  <th className="text-left p-3 text-gray-400 font-medium">Items</th>
-                  <th className="text-left p-3 text-gray-400 font-medium">Product Type</th>
-                  <th className="text-left p-3 text-gray-400 font-medium">Optimal Carrier</th>
-                  <th className="text-left p-3 text-gray-400 font-medium">Cost</th>
-                  <th className="text-left p-3 text-gray-400 font-medium">Status</th>
-                  <th className="text-left p-3 text-gray-400 font-medium">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredResults.map((result) => (
-                  <tr 
-                    key={result.orderId} 
-                    className="border-b border-gray-700/50 hover:bg-gray-800/20 cursor-pointer"
-                    onClick={() => toggleRowExpansion(result.orderId)}
-                  >
-                    <td className="p-3 text-gray-300 font-mono text-xs">{getCleanOrderNumber(result.orderId)}</td>
-                    <td className="p-3 text-cyan-400 font-mono text-xs">
-                      <SmartTooltip 
-                        text={getAllPOrderNumbers(result.originalOrders)}
-                        maxWidth="150px"
-                        className="text-cyan-400 font-mono text-xs"
-                      />
-                    </td>
-                    <td className="p-3 text-gray-300">{result.originalOrders.length}</td>
-                    <td className="p-3">
-                      <SmartTooltip 
-                        text={getProductTypeSummary(result.originalOrders)}
-                        maxWidth="120px"
-                        className="text-gray-300 text-xs"
-                      />
-                    </td>
-                    <td className="p-3 text-cyan-400 font-medium">
-                      {result.errors.length > 0 ? (
-                        <span className="text-red-400">Error</span>
-                      ) : (
-                        getOptimalCarrier(result)
-                      )}
-                    </td>
-                    <td className="p-3 text-white font-mono">
-                      {result.errors.length > 0 ? (
-                        <span className="text-red-400">$0.00</span>
-                      ) : (
-                        formatCurrency(result.optimalShippingCost)
-                      )}
-                    </td>
-                    <td className="p-3">{getStatusBadge(result)}</td>
-                    <td className="p-3">
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          setActiveDropdown(result.orderId)
-                        }}
-                        className="px-3 py-1 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white text-xs rounded-lg transition-colors font-medium"
-                      >
-                        Analyze
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-                {filteredResults.length === 0 && (
+          <div className="relative">
+            <div 
+              className={`border border-gray-600 rounded-[12px] overflow-y-auto ${
+                isResizing ? '' : 'transition-all duration-200'
+              }`}
+              style={{ 
+                height: `${tableHeight}px`,
+                maxHeight: `${tableHeight}px`
+              }}
+            >
+              <table className="w-full text-sm">
+                <thead className="sticky top-0 bg-gray-800 border-b border-gray-600 z-10">
                   <tr>
-                    <td colSpan={8} className="p-8 text-center text-gray-400">
-                      No optimization results match your search criteria
-                    </td>
+                    <th className="text-left p-3 text-gray-400 font-medium">Order #</th>
+                    <th className="text-left p-3 text-gray-400 font-medium">Country</th>
+                    <th className="text-left p-3 text-gray-400 font-medium">P.Order#</th>
+                    <th className="text-left p-3 text-gray-400 font-medium">Items</th>
+                    <th className="text-left p-3 text-gray-400 font-medium">Product Type</th>
+                    <th className="text-left p-3 text-gray-400 font-medium">Optimal Carrier</th>
+                    <th className="text-left p-3 text-gray-400 font-medium">Cost</th>
+                    <th className="text-left p-3 text-gray-400 font-medium">Status</th>
+                    <th className="text-left p-3 text-gray-400 font-medium">Actions</th>
                   </tr>
-                )}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {filteredResults.map((result) => (
+                    <tr 
+                      key={result.orderId} 
+                      className="border-b border-gray-700/50 hover:bg-gray-800/20 cursor-pointer"
+                      onClick={() => toggleRowExpansion(result.orderId)}
+                    >
+                      <td className="p-3 text-gray-300 font-mono text-xs">{getCleanOrderNumber(result.orderId)}</td>
+                      <td className="p-3 text-gray-300 font-mono text-xs">{result.originalOrders[0]?.['Shipping Country'] || 'N/A'}</td>
+                      <td className="p-3">
+                        <SmartTooltip 
+                          text={getAllPOrderNumbers(result)}
+                          maxWidth="150px"
+                          className="text-gray-300 text-xs"
+                        />
+                      </td>
+                      <td className="p-3 text-gray-300">{result.originalOrders.length}</td>
+                      <td className="p-3">
+                        <SmartTooltip 
+                          text={getProductTypeSummary(result.originalOrders)}
+                          maxWidth="120px"
+                          className="text-gray-300 text-xs"
+                        />
+                      </td>
+                      <td className="p-3 text-cyan-400 font-medium">
+                        {result.errors.length > 0 ? (
+                          <span className="text-red-400">Error</span>
+                        ) : (
+                          getOptimalCarrier(result)
+                        )}
+                      </td>
+                      <td className="p-3 text-white font-mono">
+                        {result.errors.length > 0 ? (
+                          <span className="text-red-400">$0.00</span>
+                        ) : (
+                          formatCurrency(result.optimalShippingCost)
+                        )}
+                      </td>
+                      <td className="p-3">{getStatusBadge(result)}</td>
+                      <td className="p-3">
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            setActiveDropdown(result.orderId)
+                          }}
+                          className="px-3 py-1 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white text-xs rounded-lg transition-colors font-medium"
+                        >
+                          Analyze
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                  {filteredResults.length === 0 && (
+                    <tr>
+                      <td colSpan={8} className="p-8 text-center text-gray-400">
+                        No optimization results match your search criteria
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+            
+            {/* Drag Resize Handle */}
+            <div 
+              className={`absolute bottom-0 right-0 w-4 h-4 cursor-ns-resize bg-cyan-500/20 hover:bg-cyan-500/40 rounded-tl-lg border-l-2 border-t-2 border-cyan-500/50 transition-colors ${isResizing ? 'bg-cyan-500/60' : ''}`}
+              onMouseDown={handleMouseDown}
+              title="Drag to resize table height"
+            >
+              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <div className="w-2 h-2 border-r-2 border-b-2 border-cyan-500/70 transform rotate-45"></div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Revolutionary Action Dropdown */}
-      {activeDropdown && (
+      {/* Revolutionary Action Dropdown - Rendered as Portal */}
+      {activeDropdown && typeof window !== 'undefined' && createPortal(
         <RevolutionaryActionDropdown
           result={results.find(r => r.orderId === activeDropdown)!}
           onClose={() => setActiveDropdown(null)}
-        />
+        />,
+        document.body
       )}
     </CyberCard>
   )

@@ -139,4 +139,9 @@
   .cyber-focus {
     @apply focus:outline-none focus:ring-2 focus:ring-cyber-blue focus:ring-opacity-50;
   }
+  
+  /* Custom rotation utilities */
+  .rotate-225 {
+    transform: rotate(225deg);
+  }
 } 

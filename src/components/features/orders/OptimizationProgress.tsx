@@ -45,7 +45,7 @@ export default function OptimizationProgress({ steps, isActive = false }: Optimi
   }
 
   return (
-    <CyberCard title="Optimization Progress">
+    <CyberCard title="Packages & Shipping Progress">
       <div className="space-y-10">
         {activeSteps.map((step, index) => (
           <div key={step.id} className="space-y-3">

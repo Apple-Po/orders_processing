@@ -18,6 +18,7 @@ export default function SmartTooltip({
   const [isOverflowing, setIsOverflowing] = useState(false)
   const [showTooltip, setShowTooltip] = useState(false)
   const textRef = useRef<HTMLDivElement>(null)
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null)
 
   useEffect(() => {
     const checkOverflow = () => {
@@ -29,16 +30,40 @@ export default function SmartTooltip({
 
     checkOverflow()
     window.addEventListener('resize', checkOverflow)
-    return () => window.removeEventListener('resize', checkOverflow)
+    return () => {
+      window.removeEventListener('resize', checkOverflow)
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current)
+      }
+    }
   }, [text])
 
   const handleMouseEnter = () => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current)
+      timeoutRef.current = null
+    }
     if (isOverflowing) {
       setShowTooltip(true)
     }
   }
 
   const handleMouseLeave = () => {
+    // Add a delay before hiding to allow hovering over tooltip
+    timeoutRef.current = setTimeout(() => {
+      setShowTooltip(false)
+    }, 200)
+  }
+
+  const handleTooltipMouseEnter = () => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current)
+      timeoutRef.current = null
+    }
+    setShowTooltip(true)
+  }
+
+  const handleTooltipMouseLeave = () => {
     setShowTooltip(false)
   }
 
@@ -56,11 +81,15 @@ export default function SmartTooltip({
       </div>
       
       {showTooltip && isOverflowing && (
-        <div className="absolute z-50 px-3 py-2 text-sm text-white bg-gray-900 border border-gray-600 rounded-lg shadow-lg bottom-full left-0 mb-2 whitespace-normal break-words max-w-xs">
+        <div 
+          className="absolute z-50 px-3 py-2 text-sm text-black bg-cyan-400 border border-cyan-300 rounded-lg shadow-lg bottom-full left-0 mb-2 whitespace-pre-line break-words max-w-xs select-text cursor-text"
+          onMouseEnter={handleTooltipMouseEnter}
+          onMouseLeave={handleTooltipMouseLeave}
+        >
           <div className="relative">
             {text}
             {/* Tooltip arrow */}
-            <div className="absolute top-full left-4 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-900"></div>
+            <div className="absolute top-full left-4 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-cyan-400"></div>
           </div>
         </div>
       )}

@@ -8,6 +8,8 @@ export interface ProcessedOrder {
     totalWeight: number
     packageCount: number
     serviceName?: string
+    carrierBreakdown?: { carrier: string, method: string, cost: number, packageId: string }[]
+    individualPackageCosts?: number[]
   }
   processingStatus: 'success' | 'failed' | 'warning'
   appliedRules: string[]
@@ -47,6 +49,52 @@ export interface ProcessingStatistics {
   averageProcessingTime: number
   carrierDistribution: Record<string, number>
   errorSummary: Record<string, number>
+}
+
+// Enhanced shipping analysis types for UI compatibility
+export interface ShippingAnalysis {
+  combination: {
+    id: string
+    description: string
+    packages: Array<{
+      id: string
+      items: any[]
+      weight: {
+        totalWeight: number
+        breakdown: any
+      }
+    }>
+    totalWeight: number
+    totalItems: number
+    isSinglePackage: boolean
+    totalShippingCost: number
+    individualPackageCosts?: number[]
+    carrierBreakdown?: { carrier: string, method: string, cost: number, packageId: string }[]
+  }
+  totalCost: number
+  carrierName: string
+  serviceName: string
+  isSelected?: boolean
+  savings?: number
+  savingsPercentage?: number
+}
+
+// Dynamic shipping engine types
+export interface ShippingOption {
+  carrier: string
+  method: string
+  cost: number
+  dealingFee: number
+  extraFee: number
+  totalCost: number
+  weight: number
+  country: string
+  isEligible: boolean
+  estimatedDays?: string
+  // Weight bracket information
+  minWeight?: number
+  maxWeight?: number
+  weightBracket?: string // Human-readable format like "0.5kg - 2.0kg"
 }
 
 export interface ReportData {

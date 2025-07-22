@@ -23,15 +23,22 @@ export function CyberDateSelector({ onDateSelected, selectedDate, className = ''
   }, [])
 
   const getDateOptions = () => {
-    const today = new Date()
-    const yesterday = new Date(today)
-    yesterday.setDate(today.getDate() - 1)
-    const tomorrow = new Date(today)
-    tomorrow.setDate(today.getDate() + 1)
+    // Get current date in Philippine timezone
+    const nowInPHT = new Date()
+    
+    // Create a proper PHT date by getting the current PHT time components
+    const phtTime = new Date().toLocaleString("en-CA", {timeZone: "Asia/Manila"}) // en-CA gives YYYY-MM-DD format
+    const [datePart] = phtTime.split(', ')
+    const [year, month, day] = datePart.split('-').map(Number)
+    
+    // Create dates based on PHT
+    const today = new Date(year, month - 1, day) // month is 0-indexed in Date constructor
+    const yesterday = new Date(year, month - 1, day - 1)
+    const tomorrow = new Date(year, month - 1, day + 1)
 
-    // Convert to Philippine Time (PHT)
+    // Helper function to format dates consistently
     const formatToPHT = (date: Date) => {
-      return new Date(date.toLocaleString("en-US", {timeZone: "Asia/Manila"}))
+      return date
     }
 
     return [
@@ -119,7 +126,8 @@ export function CyberDateSelector({ onDateSelected, selectedDate, className = ''
             month: 'long',
             day: 'numeric',
             hour: '2-digit',
-            minute: '2-digit'
+            minute: '2-digit',
+            hour12: true
           })}
         </div>
       </div>
