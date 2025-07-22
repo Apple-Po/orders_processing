@@ -14,8 +14,6 @@ interface SettingsPanelProps {
 export const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose }) => {
   const store = useSettingsStore();
   const { 
-    package_split_threshold, 
-    dhl_surcharge_percentage, 
     default_contact_number, 
     processing_date_preference, 
     export_preferences,
@@ -25,8 +23,6 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose })
   } = store;
   
   const currentSettings = {
-    package_split_threshold,
-    dhl_surcharge_percentage,
     default_contact_number,
     processing_date_preference,
     export_preferences,
@@ -36,16 +32,12 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose })
     enableInlineEdit: true,
     autoBackup: true,
     backupFrequency: 'daily',
-    preferredCarrierOrder: 'dhl,sf,china_post,yun',
-    defaultPackageValueLimit: 100,
   };
   
   const [tempSettings, setTempSettings] = useState(currentSettings);
 
   const handleSave = async () => {
     // Update core settings
-    await updateSetting('package_split_threshold', tempSettings.package_split_threshold);
-    await updateSetting('dhl_surcharge_percentage', tempSettings.dhl_surcharge_percentage);
     await updateSetting('default_contact_number', tempSettings.default_contact_number);
     await updateSetting('processing_date_preference', tempSettings.processing_date_preference);
     await updateSetting('export_preferences', tempSettings.export_preferences);
@@ -57,8 +49,6 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose })
       enableInlineEdit: tempSettings.enableInlineEdit,
       autoBackup: tempSettings.autoBackup,
       backupFrequency: tempSettings.backupFrequency,
-      preferredCarrierOrder: tempSettings.preferredCarrierOrder,
-      defaultPackageValueLimit: tempSettings.defaultPackageValueLimit,
     }));
     
     onClose();
@@ -114,98 +104,20 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose })
 
           {/* Settings Sections */}
           <div className="space-y-8">
-            {/* Package Processing */}
-            <div>
-              <h3 className="text-lg font-semibold text-cyan-100 mb-4">Package Processing</h3>
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-cyan-300 mb-2">
-                    Package Split Threshold (%)
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    max="100"
-                    value={tempSettings.package_split_threshold || 20}
-                    onChange={(e) => setTempSettings({
-                      ...tempSettings,
-                      package_split_threshold: Number(e.target.value)
-                    })}
-                    className="w-full px-3 py-2 bg-gray-900/50 border border-cyan-500/30 rounded-md text-cyan-100 focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
-                  />
-                  <p className="text-xs text-cyan-400/70 mt-1">
-                    Threshold for splitting packages when value exceeds limit
-                  </p>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-cyan-300 mb-2">
-                    Default Package Value Limit ($)
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={tempSettings.defaultPackageValueLimit || 100}
-                    onChange={(e) => setTempSettings({
-                      ...tempSettings,
-                      defaultPackageValueLimit: Number(e.target.value)
-                    })}
-                    className="w-full px-3 py-2 bg-gray-900/50 border border-cyan-500/30 rounded-md text-cyan-100 focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
-                  />
-                  <p className="text-xs text-cyan-400/70 mt-1">
-                    Default value limit for package declarations
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Carrier Settings */}
-            <div>
-              <h3 className="text-lg font-semibold text-cyan-100 mb-4">Carrier Settings</h3>
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-cyan-300 mb-2">
-                    DHL Surcharge Percentage (%)
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    max="100"
-                    step="0.1"
-                    value={tempSettings.dhl_surcharge_percentage || 5}
-                    onChange={(e) => setTempSettings({
-                      ...tempSettings,
-                      dhl_surcharge_percentage: Number(e.target.value)
-                    })}
-                    className="w-full px-3 py-2 bg-gray-900/50 border border-cyan-500/30 rounded-md text-cyan-100 focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
-                  />
-                  <p className="text-xs text-cyan-400/70 mt-1">
-                    Additional surcharge percentage for DHL shipments
-                  </p>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-cyan-300 mb-2">
-                    Preferred Carrier Order
-                  </label>
-                  <select
-                    value={tempSettings.preferredCarrierOrder || 'dhl,sf,china_post,yun'}
-                    onChange={(e) => setTempSettings({
-                      ...tempSettings,
-                      preferredCarrierOrder: e.target.value
-                    })}
-                    className="w-full px-3 py-2 bg-gray-900/50 border border-cyan-500/30 rounded-md text-cyan-100 focus:outline-none focus:ring-2 focus:ring-cyan-500/50"
-                  >
-                    <option value="dhl,sf,china_post,yun">DHL → SF → China Post → YUN</option>
-                    <option value="sf,dhl,china_post,yun">SF → DHL → China Post → YUN</option>
-                    <option value="china_post,sf,dhl,yun">China Post → SF → DHL → YUN</option>
-                    <option value="yun,sf,dhl,china_post">YUN → SF → DHL → China Post</option>
-                  </select>
-                  <p className="text-xs text-cyan-400/70 mt-1">
-                    Preferred order for carrier selection
-                  </p>
-                </div>
-              </div>
+            {/* Carrier & Package Settings */}
+            <div className="p-4 bg-blue-900/20 border border-blue-500/50 rounded-lg">
+              <h4 className="text-blue-400 font-medium mb-2">Package & Carrier Settings</h4>
+              <p className="text-blue-300 text-sm mb-3">
+                Configure DHL surcharge, package split threshold, state restrictions, and carrier rules.
+              </p>
+              <a 
+                href="/settings/carriers" 
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded transition-colors"
+              >
+                Manage Carrier Settings →
+              </a>
             </div>
 
             {/* UI Preferences */}

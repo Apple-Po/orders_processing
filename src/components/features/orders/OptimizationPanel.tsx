@@ -100,11 +100,36 @@ export default function OptimizationPanel({
     const initializeEngine = async () => {
       setIsInitializing(true)
       try {
+        // Load configurable rules values
+        let dhlSurcharge = 0
+        let packageSplitThreshold = 0.20
+        
+        try {
+          const configResponse = await fetch('/api/configurable-rules')
+          if (configResponse.ok) {
+            const configRules = await configResponse.json()
+            const dhlRule = configRules.find((rule: any) => rule.id === 'dhl_fuel_surcharge')
+            const packageRule = configRules.find((rule: any) => rule.id === 'package_split_threshold')
+            
+            if (dhlRule) {
+              dhlSurcharge = dhlRule.value
+              console.log(`Using DHL fuel surcharge: ${dhlSurcharge}%`)
+            }
+            
+            if (packageRule) {
+              packageSplitThreshold = packageRule.value / 100 // Convert % to decimal (e.g., 20% -> 0.20)
+              console.log(`Using package split threshold: ${packageRule.value}% cost savings required`)
+            }
+          }
+        } catch (error) {
+          console.warn('Failed to load configurable rules, using defaults:', error)
+        }
+
         const engine = new CostOptimizationEngine({
-          packageSplitThreshold: 0.20, // 20% threshold
+          packageSplitThreshold: packageSplitThreshold,
           enableRulesEngine: true,
           enableMixedProducts: true,
-          dhlSurchargePercentage: 0,
+          dhlSurchargePercentage: dhlSurcharge,
           prioritizeExpress: false
         })
         
@@ -268,6 +293,24 @@ export default function OptimizationPanel({
     checkValErrorsScrollbar()
   }, [optimizationResults, validationErrors, optimizationErrorsHeight, validationErrorsHeight])
 
+  // Helper function to determine shipping method from order group
+  const determineShippingMethod = useCallback((orderGroup: OrderRow[]): 'Express' | 'Standard' => {
+    // Extract shipping methods from all orders in the group
+    const shippingMethods = orderGroup
+      .map(order => order['shipping method'])
+      .filter(method => method) // Filter out undefined/null methods
+    
+    const uniqueMethods = Array.from(new Set(shippingMethods))
+    
+    // If mixed methods in group, prioritize Express (as per business rules)
+    if (uniqueMethods.includes('Express')) {
+      return 'Express'
+    }
+    
+    // Default to Standard if no Express found
+    return 'Standard'
+  }, [])
+
   // Run optimization
   const runOptimization = useCallback(async () => {
     if (!optimizationEngine || isOptimizing) return
@@ -290,22 +333,47 @@ export default function OptimizationPanel({
       // Group orders by original order number
       const orderGroups = groupOrdersByOriginalOrder(ordersWithPOrderNumbers)
       
-      // Run optimization for each group with progress tracking
-      const results = await optimizationEngine.optimizeOrders(
-        orderGroups, 
-        'Standard',
-        updateOptimizationProgress
-      )
+      // Process each order group with its appropriate shipping method
+      const allResults: any[] = []
+      const totalGroups = Array.from(orderGroups.entries()).length
+      let processedGroups = 0
+      
+      for (const [destination, orderGroup] of Array.from(orderGroups.entries())) {
+        // Determine the shipping method for this specific group
+        const shippingMethod = determineShippingMethod(orderGroup)
+        
+        console.log(`Processing group ${destination}: ${shippingMethod} shipping (${orderGroup.length} orders)`)
+        
+        // Create a single-group map for this iteration
+        const singleGroupMap = new Map([[destination, orderGroup]])
+        
+        // Run optimization for this specific group with its shipping method
+        const groupResults = await optimizationEngine.optimizeOrders(
+          singleGroupMap,
+          shippingMethod, // ✅ Use actual method from orders instead of hardcoded 'Standard'
+          (progress) => {
+            // Update progress based on current group + overall progress
+            const overallProgress = {
+              ...progress,
+              details: `${progress.details} (Group ${processedGroups + 1}/${totalGroups} - ${shippingMethod})`
+            }
+            updateOptimizationProgress(overallProgress)
+          }
+        )
+        
+        allResults.push(...groupResults)
+        processedGroups++
+      }
       
       // Mark all steps as completed
       setOptimizationSteps(prev => prev.map(step => ({ ...step, status: 'completed', progress: 100 })))
       
-      // Generate summary
-      const summary = optimizationEngine.generateSummary(results)
+      // Generate summary from all results
+      const summary = optimizationEngine.generateSummary(allResults)
       
-      setOptimizationResults(results)
+      setOptimizationResults(allResults)
       setOptimizationSummary(summary)
-      onOptimizationComplete(results)
+      onOptimizationComplete(allResults)
       
     } catch (error) {
       console.error('Optimization failed:', error)
@@ -316,7 +384,7 @@ export default function OptimizationPanel({
     } finally {
       setIsOptimizing(false)
     }
-  }, [optimizationEngine, processedOrders, groupOrdersByOriginalOrder, onOptimizationComplete, updateOptimizationProgress, isOptimizing])
+  }, [optimizationEngine, processedOrders, groupOrdersByOriginalOrder, determineShippingMethod, onOptimizationComplete, updateOptimizationProgress, isOptimizing])
 
   // Format currency
   const formatCurrency = (amount: number): string => {
@@ -380,7 +448,7 @@ export default function OptimizationPanel({
           {uploadedOrders.length > 0 && (() => {
             // Calculate optimization metrics
             const totalSavings = optimizationResults.reduce((sum, result) => sum + result.totalSavings, 0)
-            const totalOriginalCost = optimizationResults.reduce((sum, result) => sum + result.originalShippingCost, 0)
+            const totalOriginalCost = optimizationResults.reduce((sum, result) => sum + result.optimalShippingCost, 0)
             const averageSavingsPercentage = totalOriginalCost > 0 ? (totalSavings / totalOriginalCost) * 100 : 0
             
             // Calculate carrier distribution

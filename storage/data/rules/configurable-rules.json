@@ -1,0 +1,67 @@
+[
+  {
+    "id": "dhl_fuel_surcharge",
+    "name": "DHL Fuel Surcharge",
+    "description": "Additional surcharge percentage applied to all DHL shipments",
+    "active": true,
+    "type": "surcharge_modifier",
+    "category": "configurable",
+    "icon": "🛢️",
+    "value": 27,
+    "unit": "%",
+    "min": 0,
+    "max": 50,
+    "step": 0.1,
+    "conditions": {
+      "carriers": [
+        "DHL"
+      ]
+    },
+    "action": {
+      "type": "surcharge"
+    },
+    "updatedAt": "2025-07-22T17:32:49.397Z"
+  },
+  {
+    "id": "package_split_threshold",
+    "name": "Package Split Threshold",
+    "description": "Minimum cost savings percentage required to split an order into multiple packages vs shipping as single package",
+    "active": true,
+    "type": "package_optimization",
+    "category": "configurable",
+    "icon": "📦",
+    "value": 20,
+    "unit": "%",
+    "min": 5,
+    "max": 50,
+    "step": 1,
+    "conditions": {},
+    "action": {
+      "type": "split_package"
+    },
+    "updatedAt": "2025-07-22T17:12:34.778Z"
+  },
+  {
+    "id": "dhl_bracket_pricing",
+    "name": "DHL Bracket Pricing",
+    "description": "Use DHL's flat bracket pricing instead of per-kg calculation (reflects real DHL pricing structure)",
+    "active": true,
+    "type": "pricing_method",
+    "category": "configurable",
+    "icon": "🎯",
+    "value": 1,
+    "unit": "",
+    "min": 0,
+    "max": 1,
+    "step": 1,
+    "conditions": {
+      "carriers": [
+        "DHL"
+      ]
+    },
+    "action": {
+      "type": "bracket_pricing"
+    },
+    "updatedAt": "2025-07-22T17:25:03.674Z"
+  }
+]

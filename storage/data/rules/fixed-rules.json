@@ -4,20 +4,15 @@
     "name": "Address Character Limit",
     "description": "30 character limit for each address line",
     "active": true,
-    "type": "address_formatting"
+    "type": "address_formatting",
+    "category": "fixed"
   },
   {
-    "id": "contact_substitution",
+    "id": "contact_substitution", 
     "name": "Contact Number Substitution",
     "description": "Use Derrick's number (18305944019) if contact missing",
     "active": true,
-    "type": "contact_handling"
-  },
-  {
-    "id": "dhl_surcharge",
-    "name": "DHL Surcharge",
-    "description": "Apply surcharge percentage to DHL shipments",
-    "active": true,
-    "type": "pricing"
+    "type": "contact_handling",
+    "category": "fixed"
   }
-]
+] 

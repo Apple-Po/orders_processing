@@ -119,6 +119,27 @@
     background: rgba(0, 217, 255, 0.3);
     color: var(--text-primary);
   }
+
+  /* Custom checkbox styling to use magenta instead of blue */
+  input[type="checkbox"] {
+    accent-color: var(--cyber-magenta);
+  }
+  
+  input[type="checkbox"]:checked {
+    accent-color: var(--cyber-magenta);
+  }
+  
+  /* For browsers that don't support accent-color */
+  input[type="checkbox"]:checked {
+    background-color: var(--cyber-magenta) !important;
+    border-color: var(--cyber-magenta) !important;
+  }
+  
+  /* Focus state for checkboxes */
+  input[type="checkbox"]:focus {
+    outline: 2px solid var(--cyber-magenta);
+    outline-offset: 2px;
+  }
 }
 
 @layer components {

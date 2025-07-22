@@ -6,10 +6,19 @@ import { CyberCard } from '@/components/ui/cyber-card'
 import { CyberButton } from '@/components/ui/cyber-button'
 import { Settings, Database, Palette, Package, Truck, Download, Upload } from 'lucide-react'
 
+interface SettingsCategory {
+  icon: any
+  title: string
+  description: string
+  color: string
+  bgColor: string
+  href?: string
+}
+
 export default function SettingsPage() {
   const [showSettingsPanel, setShowSettingsPanel] = useState(false)
 
-  const settingsCategories = [
+  const settingsCategories: SettingsCategory[] = [
     {
       icon: Package,
       title: 'Package Processing',
@@ -20,9 +29,10 @@ export default function SettingsPage() {
     {
       icon: Truck,
       title: 'Carrier Settings',
-      description: 'DHL surcharge rates and carrier priority preferences',
+      description: 'State restrictions, DHL surcharge rates, and carrier rules',
       color: 'text-cyber-magenta',
-      bgColor: 'bg-cyber-magenta/20'
+      bgColor: 'bg-cyber-magenta/20',
+      href: '/settings/carriers'
     },
     {
       icon: Palette,
@@ -110,7 +120,13 @@ export default function SettingsPage() {
             <div 
               key={index}
               className="p-6 bg-cyber-dark/30 rounded-[12px] border border-gray-700 hover:border-cyber-blue/50 transition-all duration-300 cursor-pointer"
-              onClick={() => setShowSettingsPanel(true)}
+              onClick={() => {
+                if (category.href) {
+                  window.open(category.href, '_blank')
+                } else {
+                  setShowSettingsPanel(true)
+                }
+              }}
             >
               <div className="flex items-start space-x-4">
                 <div className={`w-12 h-12 ${category.bgColor} rounded-[8px] flex items-center justify-center`}>
@@ -119,6 +135,9 @@ export default function SettingsPage() {
                 <div className="flex-1">
                   <h3 className={`text-lg font-semibold ${category.color} mb-2`}>
                     {category.title}
+                    {category.href && (
+                      <span className="ml-2 text-xs text-gray-400">↗</span>
+                    )}
                   </h3>
                   <p className="text-sm text-gray-400">
                     {category.description}

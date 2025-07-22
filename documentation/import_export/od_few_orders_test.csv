@@ -1,7 +1,16 @@
 ﻿Supplier,Seller,Order #,Product Type,Variant Name,Color,Quantity,P. Order #,Eu SIZE,Weight Kg,cmb,shipping method,Shipping Full Name,Shipping Address 1,Shipping Address 2,Shipping City,Shipping State/Province,Shipping Postal Code,Shipping Country,Shipping Phone,Email Address,EU Country,Old Tracking Numbers
-HFCH,OFS,183-9055,Boots,Women's Sizes,Black Sole,1,,39.5,1.2,0.0099,Standard,Danielle Gregory,2/12 Warren St,,Seaham,NSW,2324,US,450005806,lindendanielle@bigpond.com,,
-HFCH,OFS,183-9059,Slipons,Women's Sizes,Black Sole,1,,41,0.81,0.0042,Standard,Ros Baylis,4 Ash Villas,Dudleston,Ellesmere,ENG,SY12 9JU,US,7940796599,rosbaylis@btinternet.com,EU Country,
-HFCH,OFS,183-9059-S1,Slipons,Men's Sizes,Black Sole,1,,43,0.84,0.0046,Standard,Ros Baylis,4 Ash Villas,Dudleston,Ellesmere,ENG,SY12 9JU,US,7940796599,rosbaylis@btinternet.com,EU Country,
-HFCH,OFS,183-9066,Chunkysneakers,Women's Sizes,White Sole,1,,40,0.57,0.0053,Standard,Katrina Krygger,51 Lantau Crescent,,Varsity Lakes,QLD,4227,US,61433880207,kkrygger@gmail.com,,
-HFCH,OFS,183-9066-S1,Wintersneakers,Women's Sizes,Black Sole,1,,40,0.73,0.0054,Standard,Katrina Krygger,51 Lantau Crescent,,Varsity Lakes,QLD,4227,US,61433880207,kkrygger@gmail.com,,
-HFCH,OFS,183-9066-S2,Chunkysneakers,Women's Sizes,White Sole,1,,40,0.57,0.0053,Standard,Katrina Krygger,51 Lantau Crescent,,Varsity Lakes,QLD,4227,US,61433880207,kkrygger@gmail.com,,
+HFCH,OFS,183-9055,Boots,Women's Sizes,Black Sole,1,,39.5,1.2,0.0099,Express,Danielle Gregory,2/12 Warren St,,Seaham,CA,2324,US,450005806,lindendanielle@bigpond.com,,
+HFCH,OFS,183-9059,Slipons,Women's Sizes,Black Sole,1,,41,0.81,0.0042,Standard,Ros Baylis,4 Ash Villas,Dudleston,Ellesmere,CA,SY12 9JU,US,7940796599,rosbaylis@btinternet.com,EU Country,
+HFCH,OFS,183-9059-S1,Slipons,Men's Sizes,Black Sole,1,,43,0.84,0.0046,Standard,Ros Baylis,4 Ash Villas,Dudleston,Ellesmere,CA,SY12 9JU,US,7940796599,rosbaylis@btinternet.com,EU Country,
+HFCH,OFS,183-9066,Chunkysneakers,Women's Sizes,White Sole,1,,40,0.57,0.0053,Standard,Katrina Krygger,51 Lantau Crescent,,Varsity Lakes,AP,4227,US,61433880207,kkrygger@gmail.com,,
+HFCH,OFS,183-9066-S1,Wintersneakers,Women's Sizes,Black Sole,1,,40,0.73,0.0054,Standard,Katrina Krygger,51 Lantau Crescent,,Varsity Lakes,AP,4227,US,61433880207,kkrygger@gmail.com,,
+HFCH,OFS,183-9066-S2,Chunkysneakers,Women's Sizes,White Sole,1,,40,0.57,0.0053,Standard,Katrina Krygger,51 Lantau Crescent,,Varsity Lakes,AP,4227,US,61433880207,kkrygger@gmail.com,,
+HFCH,OFS,183-9075,Boots,Women's Sizes,Black Sole,1,,40,1.23,0.0099,Standard,Blu Fallon Rayne,3 Baytree Terrace,High Handenhold,Chester Le Street,ENG,DH2 1PJ,GB,4.41E+11,blufrayne@gmail.com,EU Country,YT2518200701183763
+HFCH,OFS,183-9075-S1,Shoelaces,Shoe Laces (1 pair),Rainbow,1,,1.5,0.07,0.000342,Standard,Blu Fallon Rayne,3 Baytree Terrace,High Handenhold,Chester Le Street,ENG,DH2 1PJ,GB,4.41E+11,blufrayne@gmail.com,EU Country,YT2518200701183763
+HFCH,OFS,183-9075-S2,Boots,Women's Sizes,Black Sole,1,,40,1.23,0.0099,Standard,Blu Fallon Rayne,3 Baytree Terrace,High Handenhold,Chester Le Street,ENG,DH2 1PJ,GB,4.41E+11,blufrayne@gmail.com,EU Country,YT2518200701183763
+HFCH,OFS,183-9075-S3,Boots,Women's Sizes,Black Sole,1,,40,1.23,0.0099,Standard,Blu Fallon Rayne,3 Baytree Terrace,High Handenhold,Chester Le Street,ENG,DH2 1PJ,GB,4.41E+11,blufrayne@gmail.com,EU Country,YT2518200701183763
+HFCH,OFS,183-9077,Sneakers,Women's Sizes,White Sole,1,,41,0.46,0.0069,Standard,Brenda Hobson,10 Park Crescent,,Midhurst,ENG,GU29 9ED,GB,7540862649,brendajhobson@btinternet.com,EU Country,
+HFCH,OFS,183-9077-S1,Hightops,Women's Sizes,Black Sole,1,,41,0.75,0.0069,Standard,Brenda Hobson,10 Park Crescent,,Midhurst,ENG,GU29 9ED,GB,7540862649,brendajhobson@btinternet.com,EU Country,
+HFCH,OFS,183-9080,Slipons,Women's Sizes,Black Sole,1,,42,0.82,0.0042,Standard,L G MUIRHEAD,7/3 West Montgomery Place,,Edinburgh,SCT,EH7 5HA,GB,4.48E+11,lynnegm59@gmail.com,EU Country,
+HFCH,OFS,183-9081,Lowtops,Women's Sizes,White Sole,1,,38,0.59,0.0042,Standard,Lynda Hemming,PO Box 1143,,Kitchener,ON,N2N 3C7,CA,15195021214,lynda.m.hemming@gmail.com,,
+HFCH,OFS,183-9082,Hightops,Men's Sizes,White Sole,1,,44.5,0.87,0.0069,Standard,Ki Goslin,3021 31 Street South,,Lethbridge,AB,T1K 6S9,CH,14039698497,kim.gordon.goslin@gmail.com,,

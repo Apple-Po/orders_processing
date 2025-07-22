@@ -1,0 +1,66 @@
+[
+  {
+    "name": "SF - States Unavailable",
+    "description": "",
+    "type": "state_restriction",
+    "active": true,
+    "priority": 100,
+    "category": "optional",
+    "conditions": {
+      "carriers": [
+        "SF Express"
+      ],
+      "shippingMethods": [
+        "EXDCD",
+        "e-packet"
+      ],
+      "states": [
+        "HI",
+        "PR",
+        "AK",
+        "VI",
+        "AP",
+        "AA",
+        "AE"
+      ]
+    },
+    "action": {
+      "type": "block"
+    },
+    "id": "rule_1753200529080_iocyi4iyh",
+    "createdAt": "2025-07-22T16:08:49.080Z",
+    "updatedAt": "2025-07-22T16:31:19.327Z"
+  },
+  {
+    "name": "Yun - States Unavailable",
+    "description": "",
+    "type": "state_restriction",
+    "active": true,
+    "priority": 100,
+    "category": "optional",
+    "conditions": {
+      "carriers": [
+        "YUN"
+      ],
+      "shippingMethods": [
+        "Yun A01",
+        "Yun"
+      ],
+      "states": [
+        "AA",
+        "AE",
+        "AK",
+        "AP",
+        "HI",
+        "PR",
+        "VI"
+      ]
+    },
+    "action": {
+      "type": "block"
+    },
+    "id": "rule_1753202569263_yic0c37wf",
+    "createdAt": "2025-07-22T16:42:49.263Z",
+    "updatedAt": "2025-07-22T17:13:17.292Z"
+  }
+]
