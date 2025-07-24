@@ -1,0 +1,418 @@
+import { storage, STORES } from './base-storage';
+import { 
+  type Product, 
+  type ProductValues, 
+  type PackageExtraItem,
+  validateProduct,
+  validateProductValues,
+  validatePackageExtraItem
+} from '../validations/schemas';
+
+export class ProductsService {
+  /**
+   * Get a product by ID
+   */
+  async getProduct(productId: string): Promise<Product | null> {
+    try {
+      const product = await storage.get<Product>(STORES.PRODUCTS, productId);
+      return product || null;
+    } catch (error) {
+      console.error('Error getting product:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Get all products
+   */
+  async getAllProducts(): Promise<Product[]> {
+    try {
+      const products = await storage.getAll<Product>(STORES.PRODUCTS);
+      // Filter out metadata entries
+      return products.filter(p => typeof p === 'object' && p.id && p.product_type);
+    } catch (error) {
+      console.error('Error getting all products:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Get products by type
+   */
+  async getProductsByType(productType: string): Promise<Product[]> {
+    try {
+      const allProducts = await this.getAllProducts();
+      return allProducts.filter(p => p.product_type === productType);
+    } catch (error) {
+      console.error('Error getting products by type:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Get product sizes for a specific product type
+   */
+  async getProductSizes(productType: string): Promise<string[]> {
+    try {
+      const products = await this.getProductsByType(productType);
+      return products.map(p => p.size).sort();
+    } catch (error) {
+      console.error('Error getting product sizes:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Get product types
+   */
+  async getProductTypes(): Promise<string[]> {
+    try {
+      const allProducts = await this.getAllProducts();
+      const types = Array.from(new Set(allProducts.map(p => p.product_type)));
+      return types.sort();
+    } catch (error) {
+      console.error('Error getting product types:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Get product values for a specific product type and country
+   */
+  async getProductValues(productType: string, countryCode: string): Promise<ProductValues | null> {
+    try {
+      const valuesMap = await storage.get<Record<string, ProductValues[]>>(
+        STORES.PRODUCTS, 
+        'product-values'
+      );
+      
+      if (!valuesMap) return null;
+      
+      const key = `${productType}-${countryCode}`;
+      const values = valuesMap[key];
+      
+      return values && values.length > 0 ? values[0] : null;
+    } catch (error) {
+      console.error('Error getting product values:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Get all product values for a specific product type
+   */
+  async getAllProductValues(productType: string): Promise<ProductValues[]> {
+    try {
+      const valuesMap = await storage.get<Record<string, ProductValues[]>>(
+        STORES.PRODUCTS, 
+        'product-values'
+      );
+      
+      if (!valuesMap) return [];
+      
+      const results: ProductValues[] = [];
+      Object.entries(valuesMap).forEach(([key, values]) => {
+        if (key.startsWith(`${productType}-`)) {
+          results.push(...values);
+        }
+      });
+      
+      return results;
+    } catch (error) {
+      console.error('Error getting all product values:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Get package extras for a specific product type
+   */
+  async getPackageExtras(productType: string): Promise<PackageExtraItem[]> {
+    try {
+      const extrasMap = await storage.get<Record<string, PackageExtraItem[]>>(
+        STORES.PRODUCTS, 
+        'package-extras'
+      );
+      
+      if (!extrasMap) return [];
+      
+      return extrasMap[productType] || [];
+    } catch (error) {
+      console.error('Error getting package extras:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Get all package extras
+   */
+  async getAllPackageExtras(): Promise<PackageExtraItem[]> {
+    try {
+      const extrasMap = await storage.get<Record<string, PackageExtraItem[]>>(
+        STORES.PRODUCTS, 
+        'package-extras'
+      );
+      
+      if (!extrasMap) return [];
+      
+      const results: PackageExtraItem[] = [];
+      Object.values(extrasMap).forEach(extras => {
+        results.push(...extras);
+      });
+      
+      return results;
+    } catch (error) {
+      console.error('Error getting all package extras:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Calculate package weight for a product
+   */
+  async calculatePackageWeight(
+    productType: string, 
+    size: string, 
+    quantity: number = 1
+  ): Promise<number> {
+    try {
+      const productId = `${productType}${size}`;
+      const product = await this.getProduct(productId);
+      
+      if (!product) {
+        throw new Error(`Product not found: ${productId}`);
+      }
+
+      let totalWeight = product.weight * quantity;
+      
+      // Add packaging weight
+      const packageExtras = await this.getPackageExtras(productType);
+      
+      // Add air bubble bag weight if specified
+      if (product.air_bubble_bag_size && product.air_bubble_bag_size !== null) {
+        const airBubbleBag = packageExtras.find(
+          extra => extra.product_type === 'Airbubblebags' && extra.size === product.air_bubble_bag_size
+        );
+        if (airBubbleBag) {
+          totalWeight += airBubbleBag.weight;
+        }
+      }
+      
+      // Add string bag weight if specified
+      if (product.string_bag_size) {
+        const stringBag = packageExtras.find(
+          extra => extra.product_type === 'stringbags' && extra.size === product.string_bag_size
+        );
+        if (stringBag) {
+          totalWeight += stringBag.weight;
+        }
+      }
+      
+      // Add package insert weight if needed
+      const packageInsert = packageExtras.find(
+        extra => extra.product_type === 'package insert'
+      );
+      if (packageInsert) {
+        totalWeight += packageInsert.weight;
+      }
+      
+      return Math.round(totalWeight * 1000) / 1000; // Round to 3 decimal places
+    } catch (error) {
+      console.error('Error calculating package weight:', error);
+      return 0;
+    }
+  }
+
+  /**
+   * Get product packaging information
+   */
+  async getProductPackaging(productType: string, size: string): Promise<{
+    product: Product;
+    airBubbleBag?: PackageExtraItem;
+    stringBag?: PackageExtraItem;
+    packageInsert?: PackageExtraItem;
+  } | null> {
+    try {
+      const productId = `${productType}${size}`;
+      const product = await this.getProduct(productId);
+      
+      if (!product) return null;
+      
+      const packageExtras = await this.getPackageExtras(productType);
+      const result: any = { product };
+      
+      // Find air bubble bag
+      if (product.air_bubble_bag_size && product.air_bubble_bag_size !== null) {
+        result.airBubbleBag = packageExtras.find(
+          extra => extra.product_type === 'Airbubblebags' && extra.size === product.air_bubble_bag_size
+        );
+      }
+      
+      // Find string bag
+      if (product.string_bag_size) {
+        result.stringBag = packageExtras.find(
+          extra => extra.product_type === 'stringbags' && extra.size === product.string_bag_size
+        );
+      }
+      
+      // Find package insert
+      result.packageInsert = packageExtras.find(
+        extra => extra.product_type === 'package insert'
+      );
+      
+      return result;
+    } catch (error) {
+      console.error('Error getting product packaging:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Search products by name or type
+   */
+  async searchProducts(query: string): Promise<Product[]> {
+    try {
+      const allProducts = await this.getAllProducts();
+      const lowerQuery = query.toLowerCase();
+      
+      return allProducts.filter(product => 
+        product.product_type.toLowerCase().includes(lowerQuery) ||
+        product.chinese_name.toLowerCase().includes(lowerQuery) ||
+        product.id.toLowerCase().includes(lowerQuery)
+      );
+    } catch (error) {
+      console.error('Error searching products:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Add or update a product
+   */
+  async saveProduct(product: Product): Promise<boolean> {
+    try {
+      const validation = validateProduct(product);
+      if (!validation.success) {
+        console.error('Product validation failed:', validation.error);
+        return false;
+      }
+      
+      await storage.set(STORES.PRODUCTS, product.id, product);
+      return true;
+    } catch (error) {
+      console.error('Error saving product:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Delete a product
+   */
+  async deleteProduct(productId: string): Promise<boolean> {
+    try {
+      await storage.delete(STORES.PRODUCTS, productId);
+      return true;
+    } catch (error) {
+      console.error('Error deleting product:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Get product statistics
+   */
+  async getProductStatistics(): Promise<{
+    totalProducts: number;
+    totalProductTypes: number;
+    totalProductValues: number;
+    totalPackageExtras: number;
+  }> {
+    try {
+      const products = await this.getAllProducts();
+      const productTypes = await this.getProductTypes();
+      const allProductValues = await this.getAllProductValues('');
+      const allPackageExtras = await this.getAllPackageExtras();
+      
+      return {
+        totalProducts: products.length,
+        totalProductTypes: productTypes.length,
+        totalProductValues: allProductValues.length,
+        totalPackageExtras: allPackageExtras.length
+      };
+    } catch (error) {
+      console.error('Error getting product statistics:', error);
+      return {
+        totalProducts: 0,
+        totalProductTypes: 0,
+        totalProductValues: 0,
+        totalPackageExtras: 0
+      };
+    }
+  }
+
+  /**
+   * Update product values
+   */
+  async updateProductValues(productValues: ProductValues[]): Promise<boolean> {
+    try {
+      // Validate all product values
+      for (const pv of productValues) {
+        const validation = validateProductValues(pv);
+        if (!validation.success) {
+          console.error('Product values validation failed:', validation.error);
+          return false;
+        }
+      }
+      
+      // Group by product_type and country for efficient lookup
+      const valuesMap: Record<string, ProductValues[]> = {};
+      productValues.forEach(pv => {
+        const key = `${pv.product_type}-${pv.country_code}`;
+        if (!valuesMap[key]) {
+          valuesMap[key] = [];
+        }
+        valuesMap[key].push(pv);
+      });
+      
+      await storage.set(STORES.PRODUCTS, 'product-values', valuesMap);
+      return true;
+    } catch (error) {
+      console.error('Error updating product values:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Update package extras
+   */
+  async updatePackageExtras(packageExtras: PackageExtraItem[]): Promise<boolean> {
+    try {
+      // Validate all package extras
+      for (const extra of packageExtras) {
+        const validation = validatePackageExtraItem(extra);
+        if (!validation.success) {
+          console.error('Package extra validation failed:', validation.error);
+          return false;
+        }
+      }
+      
+      // Group by product_type for efficient lookup
+      const extrasMap: Record<string, PackageExtraItem[]> = {};
+      packageExtras.forEach(extra => {
+        if (!extrasMap[extra.product_type]) {
+          extrasMap[extra.product_type] = [];
+        }
+        extrasMap[extra.product_type].push(extra);
+      });
+      
+      await storage.set(STORES.PRODUCTS, 'package-extras', extrasMap);
+      return true;
+    } catch (error) {
+      console.error('Error updating package extras:', error);
+      return false;
+    }
+  }
+}
+
+// Export singleton instance
+export const productsService = new ProductsService(); 

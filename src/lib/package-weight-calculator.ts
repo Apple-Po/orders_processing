@@ -1,0 +1,330 @@
+import { OrderRow } from '@/components/features/orders/CsvUploader'
+
+// Weight constants from documentation
+const BAG_WEIGHTS = {
+  string_bag: {
+    small: 0.02,   // kg
+    medium: 0.027, // kg
+    large: 0.027   // kg (same as medium, no large mentioned)
+  },
+  air_bubble_bag: {
+    small: 0.033,  // kg
+    medium: 0.04,  // kg
+    large: 0.052   // kg
+  }
+}
+
+const PACKAGE_INSERT_WEIGHT = 0.05 // kg per package
+
+interface ProductData {
+  id: string
+  product_type: string
+  size: string | number
+  weight: number
+  air_bubble_bag_size: string | null
+  string_bag_size: string | null
+  qty_per_package: number
+  chinese_name: string
+  hs_code: string
+}
+
+interface SellerData {
+  seller: string
+  alias: string
+  has_package_insert: boolean
+}
+
+interface PackageItem {
+  order: OrderRow
+  product: ProductData
+  quantity: number
+}
+
+interface PackageWeightResult {
+  productWeight: number
+  stringBagWeight: number
+  airBubbleBagWeight: number
+  packageInsertWeight: number
+  totalWeight: number
+  breakdown: {
+    items: Array<{
+      productType: string
+      size: string
+      quantity: number
+      unitWeight: number
+      totalWeight: number
+      stringBagWeight: number
+      airBubbleBagWeight: number
+    }>
+    packageInsert: boolean
+  }
+}
+
+export class PackageWeightCalculator {
+  private productDatabase: ProductData[]
+  private sellerDatabase: SellerData[]
+
+  constructor(productDatabase: ProductData[], sellerDatabase: SellerData[]) {
+    this.productDatabase = productDatabase
+    this.sellerDatabase = sellerDatabase
+  }
+
+  /**
+   * Calculate total weight for a package containing multiple items
+   */
+  calculatePackageWeight(packageItems: PackageItem[], seller: string): PackageWeightResult {
+    let productWeight = 0
+    let stringBagWeight = 0
+    let airBubbleBagWeight = 0
+    let packageInsertWeight = 0
+    
+    const breakdown: PackageWeightResult['breakdown'] = {
+      items: [],
+      packageInsert: false
+    }
+
+    // Calculate weights for each item type
+    packageItems.forEach(item => {
+      const { product, quantity } = item
+      
+      // Product weight
+      const itemProductWeight = product.weight * quantity
+      productWeight += itemProductWeight
+      
+      // String bag weight (for footwear only)
+      const itemStringBagWeight = this.calculateStringBagWeight(product, quantity)
+      stringBagWeight += itemStringBagWeight
+      
+      // Air bubble bag weight (one per item)
+      const itemAirBubbleBagWeight = this.calculateAirBubbleBagWeight(product, quantity)
+      airBubbleBagWeight += itemAirBubbleBagWeight
+      
+      // Add to breakdown
+      breakdown.items.push({
+        productType: product.product_type,
+        size: product.size.toString(),
+        quantity,
+        unitWeight: product.weight,
+        totalWeight: itemProductWeight,
+        stringBagWeight: itemStringBagWeight,
+        airBubbleBagWeight: itemAirBubbleBagWeight
+      })
+    })
+
+    // Package insert weight (once per package)
+    const sellerData = this.getSellerData(seller)
+    if (sellerData && sellerData.has_package_insert) {
+      packageInsertWeight = PACKAGE_INSERT_WEIGHT
+      breakdown.packageInsert = true
+    }
+
+    const totalWeight = productWeight + stringBagWeight + airBubbleBagWeight + packageInsertWeight
+
+    return {
+      productWeight,
+      stringBagWeight,
+      airBubbleBagWeight,
+      packageInsertWeight,
+      totalWeight,
+      breakdown
+    }
+  }
+
+  /**
+   * Calculate string bag weight for a product
+   */
+  private calculateStringBagWeight(product: ProductData, quantity: number): number {
+    if (!product.string_bag_size) {
+      return 0 // No string bag for this product
+    }
+    
+    const bagSize = product.string_bag_size as keyof typeof BAG_WEIGHTS.string_bag
+    const unitWeight = BAG_WEIGHTS.string_bag[bagSize] || 0
+    
+    return unitWeight * quantity
+  }
+
+  /**
+   * Calculate air bubble bag weight for a product
+   */
+  private calculateAirBubbleBagWeight(product: ProductData, quantity: number): number {
+    if (!product.air_bubble_bag_size) {
+      return 0 // No air bubble bag for this product
+    }
+    
+    const bagSize = product.air_bubble_bag_size as keyof typeof BAG_WEIGHTS.air_bubble_bag
+    const unitWeight = BAG_WEIGHTS.air_bubble_bag[bagSize] || 0
+    
+    return unitWeight * quantity
+  }
+
+  /**
+   * Get product data from database
+   */
+  getProductData(productType: string, size: string | number): ProductData | null {
+    const productId = `${productType}${size}`
+    return this.productDatabase.find(p => p.id === productId) || null
+  }
+
+  /**
+   * Get seller data from database
+   */
+  getSellerData(seller: string): SellerData | null {
+    return this.sellerDatabase.find(s => s.seller === seller) || null
+  }
+
+  /**
+   * Validate that all required products exist in database
+   */
+  validateProductsExist(orders: OrderRow[]): { valid: boolean; missingProducts: string[] } {
+    const missingProducts: string[] = []
+    
+    orders.forEach(order => {
+      const productData = this.getProductData(order['Product Type'], order['Eu SIZE'])
+      if (!productData) {
+        const productId = `${order['Product Type']} size ${order['Eu SIZE']}`
+        if (!missingProducts.includes(productId)) {
+          missingProducts.push(productId)
+        }
+      }
+    })
+    
+    return {
+      valid: missingProducts.length === 0,
+      missingProducts
+    }
+  }
+
+  /**
+   * Get maximum quantity per package for a product
+   */
+  getMaxQuantityPerPackage(productType: string, size: string | number): number {
+    const productData = this.getProductData(productType, size)
+    return productData ? productData.qty_per_package : 1
+  }
+
+  /**
+   * Calculate weight for a single item (for estimation purposes)
+   */
+  calculateSingleItemWeight(order: OrderRow, seller: string): number {
+    const productData = this.getProductData(order['Product Type'], order['Eu SIZE'])
+    if (!productData) {
+      return 0
+    }
+
+    const packageItems: PackageItem[] = [{
+      order,
+      product: productData,
+      quantity: parseInt(order.Quantity)
+    }]
+
+    const result = this.calculatePackageWeight(packageItems, seller)
+    return result.totalWeight
+  }
+
+  /**
+   * Get weight breakdown summary for display
+   */
+  getWeightBreakdownSummary(result: PackageWeightResult): string {
+    const lines = [
+      `Product Weight: ${result.productWeight.toFixed(3)}kg`,
+      `String Bags: ${result.stringBagWeight.toFixed(3)}kg`,
+      `Air Bubble Bags: ${result.airBubbleBagWeight.toFixed(3)}kg`,
+      `Package Insert: ${result.packageInsertWeight.toFixed(3)}kg`,
+      `Total: ${result.totalWeight.toFixed(3)}kg`
+    ]
+    
+    return lines.join('\n')
+  }
+
+  /**
+   * Convert weight to grams for export
+   */
+  convertToGrams(weightInKg: number): number {
+    return Math.round(weightInKg * 1000)
+  }
+
+  /**
+   * Get all unique product types from orders
+   */
+  getUniqueProductTypes(orders: OrderRow[]): string[] {
+    const productTypes = new Set<string>()
+    orders.forEach(order => {
+      productTypes.add(order['Product Type'])
+    })
+    return Array.from(productTypes)
+  }
+
+  /**
+   * Group orders by product type and size
+   */
+  groupOrdersByProduct(orders: OrderRow[]): Map<string, OrderRow[]> {
+    const groups = new Map<string, OrderRow[]>()
+    
+    orders.forEach(order => {
+      const key = `${order['Product Type']}-${order['Eu SIZE']}`
+      if (!groups.has(key)) {
+        groups.set(key, [])
+      }
+      groups.get(key)!.push(order)
+    })
+    
+    return groups
+  }
+
+  /**
+   * Calculate total quantity for a group of orders
+   */
+  calculateTotalQuantity(orders: OrderRow[]): number {
+    return orders.reduce((total, order) => total + parseInt(order.Quantity), 0)
+  }
+
+  /**
+   * Check if items can fit in a single package
+   */
+  canFitInSinglePackage(orders: OrderRow[]): boolean {
+    const productGroups = this.groupOrdersByProduct(orders)
+    
+    for (const productKey of Array.from(productGroups.keys())) {
+      const groupOrders = productGroups.get(productKey)!
+      const firstOrder = groupOrders[0]
+      const maxPerPackage = this.getMaxQuantityPerPackage(firstOrder['Product Type'], firstOrder['Eu SIZE'])
+      const totalQuantity = this.calculateTotalQuantity(groupOrders)
+      
+      if (totalQuantity > maxPerPackage) {
+        return false
+      }
+    }
+    
+    return true
+  }
+}
+
+// Load databases and create calculator instance
+let cachedCalculator: PackageWeightCalculator | null = null
+
+export async function createPackageWeightCalculator(): Promise<PackageWeightCalculator> {
+  if (cachedCalculator) {
+    return cachedCalculator
+  }
+
+  try {
+    // Load product database
+    const productResponse = await fetch('/api/data/products')
+    const productData = await productResponse.json()
+    const productDatabase: ProductData[] = productData.productDatabase || []
+
+    // Load seller database (from mappings)
+    const sellerResponse = await fetch('/api/data/mappings')
+    const mappingsData = await sellerResponse.json()
+    const sellerDatabase: SellerData[] = mappingsData.sellerAliases || []
+
+    cachedCalculator = new PackageWeightCalculator(productDatabase, sellerDatabase)
+    return cachedCalculator
+  } catch (error) {
+    console.error('Failed to create package weight calculator:', error)
+    throw new Error('Failed to initialize package weight calculator')
+  }
+}
+
+export type { PackageWeightResult, PackageItem, ProductData, SellerData } 
