@@ -77,7 +77,7 @@ export const OrderDataSchema = z.object({
   shipping_postal_code: z.string().min(1),
   shipping_country: z.string().min(2).max(2),
   shipping_phone: z.string().optional(),
-  email_address: z.string().email()
+  email_address: z.string().optional()
 });
 
 export const ProcessedOrderSchema = z.object({

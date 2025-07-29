@@ -47,9 +47,19 @@ interface OrderGroup {
   sellerAlias: string
   items: OrderRow[]
   nonStickerItems: OrderRow[]
+  hfchItems: OrderRow[]  // New: Track HFCH items separately
   totalItems: number
+  totalHfchItems: number  // New: Track total HFCH items
   supplier: string
 }
+
+interface OrderCategories {
+  pechOrders: OrderGroup[]
+  hfchRelatedOrders: OrderGroup[]
+  otherOrders: OrderGroup[]
+}
+
+const SUPPLIER_PRIORITY = ['HUCH', 'LICH', 'MCCH']
 
 export interface POrderGenerationResult {
   processedOrders: ProcessedOrder[]
@@ -111,22 +121,6 @@ export class POrderGenerator {
    * Check if order is eligible for P.Order# generation
    */
   private isEligibleForPOrder(order: OrderRow): { eligible: boolean; reason?: string } {
-    // Check supplier
-    if (!ELIGIBLE_SUPPLIERS.includes(order.Supplier)) {
-      return {
-        eligible: false,
-        reason: `Supplier "${order.Supplier}" not eligible (only HFCH and PECH)`
-      }
-    }
-
-    // Check if seller has alias mapping
-    if (!SELLER_ALIASES[order.Seller]) {
-      return {
-        eligible: false,
-        reason: `Seller "${order.Seller}" not found in alias mapping`
-      }
-    }
-
     // Check if it's a sticker order
     if (order['Product Type'] === 'Stickers') {
       return {
@@ -163,7 +157,9 @@ export class POrderGenerator {
           sellerAlias: this.getSellerAlias(order.Seller),
           items: [],
           nonStickerItems: [],
+          hfchItems: [],  // Initialize HFCH items array
           totalItems: 0,
+          totalHfchItems: 0,  // Initialize HFCH items count
           supplier: order.Supplier
         })
       }
@@ -174,12 +170,18 @@ export class POrderGenerator {
       // Filter out stickers for item counting
       if (order['Product Type'] !== 'Stickers') {
         group.nonStickerItems.push(order)
+        
+        // Track HFCH items separately
+        if (order.Supplier === 'HFCH') {
+          group.hfchItems.push(order)
+        }
       }
     })
 
     // Calculate total items (excluding stickers)
     groups.forEach(group => {
       group.totalItems = group.nonStickerItems.length
+      group.totalHfchItems = group.hfchItems.length
     })
 
     return Array.from(groups.values())
@@ -190,15 +192,18 @@ export class POrderGenerator {
    */
   private sortGroupsForCounting(groups: OrderGroup[]): OrderGroup[] {
     return groups.sort((a, b) => {
-      // First sort by seller alias
-      if (a.sellerAlias !== b.sellerAlias) {
-        return a.sellerAlias.localeCompare(b.sellerAlias)
+      // Extract seller codes (numbers before first dash)
+      const aSellerCode = parseInt(a.originalOrderNumber.split('-')[0])
+      const bSellerCode = parseInt(b.originalOrderNumber.split('-')[0])
+
+      // First sort by seller code numerically
+      if (aSellerCode !== bSellerCode) {
+        return aSellerCode - bSellerCode
       }
-      
-      // Then sort by original order number (numerically)
-      const aOrderNum = parseInt(a.originalOrderNumber.split('-').pop() || '0')
-      const bOrderNum = parseInt(b.originalOrderNumber.split('-').pop() || '0')
-      return aOrderNum - bOrderNum
+
+      // If seller codes are same, compare the full order numbers as strings
+      // This will naturally handle -S1, -S2 suffixes in correct order
+      return a.originalOrderNumber.localeCompare(b.originalOrderNumber, undefined, { numeric: true })
     })
   }
 
@@ -217,6 +222,136 @@ export class POrderGenerator {
   }
 
   /**
+   * Categorize orders into PECH, HFCH-related, and others
+   */
+  private categorizeOrders(orders: OrderRow[]): OrderCategories {
+    const orderGroups = this.groupOrders(orders)
+    const categories: OrderCategories = {
+      pechOrders: [],
+      hfchRelatedOrders: [],
+      otherOrders: []
+    }
+
+    orderGroups.forEach(group => {
+      // Check if any item in the group has PECH supplier
+      const hasPech = group.items.some(item => item.Supplier === 'PECH')
+      // Check if any item in the group has HFCH supplier
+      const hasHfch = group.items.some(item => item.Supplier === 'HFCH')
+
+      if (hasPech) {
+        categories.pechOrders.push(group)
+      } else if (hasHfch) {
+        categories.hfchRelatedOrders.push(group)
+      } else {
+        categories.otherOrders.push(group)
+      }
+    })
+
+    return categories
+  }
+
+  /**
+   * Sort orders within each category
+   */
+  private sortOrdersInCategory(groups: OrderGroup[], bySupplier: boolean = false): OrderGroup[] {
+    return groups.sort((a, b) => {
+      if (bySupplier) {
+        // For other orders, first sort by supplier priority
+        const aSupplierIndex = SUPPLIER_PRIORITY.indexOf(a.supplier)
+        const bSupplierIndex = SUPPLIER_PRIORITY.indexOf(b.supplier)
+        
+        if (aSupplierIndex !== bSupplierIndex) {
+          return aSupplierIndex - bSupplierIndex
+        }
+      }
+
+      // Extract seller codes (numbers before first dash)
+      const aSellerCode = parseInt(a.originalOrderNumber.split('-')[0])
+      const bSellerCode = parseInt(b.originalOrderNumber.split('-')[0])
+
+      // First sort by seller code numerically
+      if (aSellerCode !== bSellerCode) {
+        return aSellerCode - bSellerCode
+      }
+
+      // If seller codes are same, compare the full order numbers as strings
+      return a.originalOrderNumber.localeCompare(b.originalOrderNumber, undefined, { numeric: true })
+    })
+  }
+
+  /**
+   * Process a single order item and generate its P.Order#
+   */
+  private processOrderItem(
+    order: OrderRow,
+    group: OrderGroup,
+    currentOrderCount: number,
+    hfchItemIndex: number  // Track HFCH item index separately
+  ): ProcessedOrder {
+    // For PECH orders, use total non-sticker items
+    if (order.Supplier === 'PECH') {
+      const itemCount = group.nonStickerItems.indexOf(order) + 1
+      const totalItems = group.totalItems
+      const colorCode = this.getColorCode(order.Color)
+      
+      return {
+        originalOrder: order,
+        pOrderNumber: this.generatePOrderNumber(
+          group.sellerAlias,
+          currentOrderCount,
+          itemCount,
+          totalItems,
+          order['Eu SIZE'],
+          colorCode
+        ),
+        orderCount: currentOrderCount,
+        itemCount,
+        totalItems,
+        sellerAlias: group.sellerAlias,
+        colorCode,
+        dateCode: this.dateCode,
+        eligibleForPOrder: true
+      }
+    }
+    
+    // For HFCH items, use HFCH-only counts
+    if (order.Supplier === 'HFCH') {
+      const itemCount = hfchItemIndex + 1
+      const totalItems = group.totalHfchItems
+      const colorCode = this.getColorCode(order.Color)
+      
+      return {
+        originalOrder: order,
+        pOrderNumber: this.generatePOrderNumber(
+          group.sellerAlias,
+          currentOrderCount,
+          itemCount,
+          totalItems,
+          order['Eu SIZE'],
+          colorCode
+        ),
+        orderCount: currentOrderCount,
+        itemCount,
+        totalItems,
+        sellerAlias: group.sellerAlias,
+        colorCode,
+        dateCode: this.dateCode,
+        eligibleForPOrder: true
+      }
+    }
+
+    // For non-PECH/HFCH items, use original order number
+    return {
+      originalOrder: order,
+      pOrderNumber: order['Order #'],
+      eligibleForPOrder: true,
+      sellerAlias: this.getSellerAlias(order.Seller),
+      colorCode: this.getColorCode(order.Color),
+      dateCode: this.dateCode
+    }
+  }
+
+  /**
    * Main processing method
    */
   public processOrders(orders: OrderRow[]): POrderGenerationResult {
@@ -226,61 +361,36 @@ export class POrderGenerator {
     const errors: string[] = []
 
     try {
-      // Step 1: Filter eligible orders and group them
-      const eligibleOrders = orders.filter(order => {
-        const eligibility = this.isEligibleForPOrder(order)
-        if (!eligibility.eligible) {
-          const skippedOrder = {
-            originalOrder: order,
-            eligibleForPOrder: false,
-            skipReason: eligibility.reason
-          }
-          skippedOrders.push(skippedOrder)
-          processedOrders.push(skippedOrder)
-          return false
-        }
-        return true
-      })
+      // Step 1: Categorize orders
+      const categories = this.categorizeOrders(orders)
+      
+      // Step 2: Sort each category
+      const sortedPechOrders = this.sortOrdersInCategory(categories.pechOrders)
+      const sortedHfchOrders = this.sortOrdersInCategory(categories.hfchRelatedOrders)
+      const sortedOtherOrders = this.sortOrdersInCategory(categories.otherOrders, true)
 
-      // Step 2: Group orders by seller and original order number
-      const orderGroups = this.groupOrders(eligibleOrders)
-
-      // Step 3: Sort groups for global counting
-      const sortedGroups = this.sortGroupsForCounting(orderGroups)
+      // Step 3: Combine all sorted orders in the correct sequence
+      const sortedGroups = [
+        ...sortedPechOrders,
+        ...sortedHfchOrders,
+        ...sortedOtherOrders
+      ]
 
       // Step 4: Assign global order counts and generate P.Order#s
       let globalOrderCount = 1
 
       sortedGroups.forEach(group => {
         const currentOrderCount = globalOrderCount++
+        let hfchItemIndex = 0  // Track HFCH items separately
         
         // Process each non-sticker item in the group
-        group.nonStickerItems.forEach((order, itemIndex) => {
-          const itemCount = itemIndex + 1
-          const sellerAlias = group.sellerAlias
-          const colorCode = this.getColorCode(order.Color)
-          
-          const pOrderNumber = this.generatePOrderNumber(
-            sellerAlias,
+        group.nonStickerItems.forEach(order => {
+          const processedOrder = this.processOrderItem(
+            order, 
+            group, 
             currentOrderCount,
-            itemCount,
-            group.totalItems,
-            order['Eu SIZE'],
-            colorCode
+            order.Supplier === 'HFCH' ? hfchItemIndex++ : 0
           )
-
-          const processedOrder: ProcessedOrder = {
-            originalOrder: order,
-            pOrderNumber,
-            orderCount: currentOrderCount,
-            itemCount,
-            totalItems: group.totalItems,
-            sellerAlias,
-            colorCode,
-            dateCode: this.dateCode,
-            eligibleForPOrder: true
-          }
-
           processedOrders.push(processedOrder)
           validOrders.push(processedOrder)
         })
@@ -299,7 +409,7 @@ export class POrderGenerator {
           })
       })
 
-      // Step 5: Process any remaining orders that were not eligible (this should be empty now)
+      // Step 5: Process any remaining orders that were not eligible
       const processedOrderSet = new Set(processedOrders.map(p => p.originalOrder))
       
       orders.forEach(order => {

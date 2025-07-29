@@ -1021,4 +1021,76 @@ describe('Order Processing Pipeline Tests', () => {
     console.log(`PECH Order: ${pechOrder!.pOrderNumber}`)
     console.log(`OTHER Order: ${otherOrder!.pOrderNumber} (should be null)`)
   })
+
+  test('should use original order number as P.Order# for non-HFCH/PECH suppliers', () => {
+    const testOrders: OrderRow[] = [
+      {
+        'Order #': '186-14959',
+        'Supplier': 'LICH',
+        'Seller': 'LLA',
+        'Product Type': 'Carseatcovers',
+        'Eu SIZE': 'One Size',
+        'Color': 'Colorful',
+        'Quantity': '1',
+        'P. Order #': '',
+        'Weight Kg': '0.5',
+        'shipping method': 'Standard',
+        'Shipping Full Name': 'Test User',
+        'Shipping Address 1': '123 Test St',
+        'Shipping City': 'Test City',
+        'Shipping Postal Code': '12345',
+        'Shipping Country': 'US',
+        'Shipping Phone': '123-456-7890',
+        'Email Address': 'test@example.com',
+        'Variant Name': 'One Size',
+        'cmb': '0.01',
+        'Shipping Address 2': '',
+        'Shipping State/Province': 'TS',
+        'EU Country': '',
+        'Old Tracking Numbers': ''
+      },
+      {
+        'Order #': '186-14960',
+        'Supplier': 'LICH',
+        'Seller': 'LLA',
+        'Product Type': 'Carseatcovers',
+        'Eu SIZE': 'One Size',
+        'Color': 'Colorful',
+        'Quantity': '1',
+        'P. Order #': '',
+        'Weight Kg': '0.5',
+        'shipping method': 'Standard',
+        'Shipping Full Name': 'Test User 2',
+        'Shipping Address 1': '456 Test St',
+        'Shipping City': 'Test City',
+        'Shipping Postal Code': '12345',
+        'Shipping Country': 'US',
+        'Shipping Phone': '123-456-7890',
+        'Email Address': 'test2@example.com',
+        'Variant Name': 'One Size',
+        'cmb': '0.01',
+        'Shipping Address 2': '',
+        'Shipping State/Province': 'TS',
+        'EU Country': '',
+        'Old Tracking Numbers': ''
+      }
+    ]
+
+    const generator = new POrderGenerator(new Date('2024-07-01'))
+    const result = generator.processOrders(testOrders)
+
+    // Check that non-HFCH/PECH orders use their original order number
+    result.processedOrders.forEach(order => {
+      if (order.originalOrder.Supplier === 'LICH') {
+        expect(order.eligibleForPOrder).toBe(true)
+        expect(order.pOrderNumber).toBe(order.originalOrder['Order #'])
+      }
+    })
+
+    // Verify statistics
+    expect(result.stats.totalOrders).toBe(2)
+    expect(result.stats.eligibleOrders).toBe(2)
+    expect(result.stats.skippedOrders).toBe(0)
+    expect(result.stats.generatedPOrders).toBe(2)
+  })
 }) 

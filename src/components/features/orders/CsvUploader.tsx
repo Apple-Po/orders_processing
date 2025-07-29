@@ -33,7 +33,7 @@ const OrderRowSchema = z.object({
   'Shipping Postal Code': z.string().min(1, 'Postal code is required'),
   'Shipping Country': z.string().length(2, 'Country must be 2-letter code'),
   'Shipping Phone': z.string().optional(),
-  'Email Address': z.string().email('Invalid email format').optional(),
+  'Email Address': z.string().optional(),
   'EU Country': z.string().optional(),
   'Old Tracking Numbers': z.string().optional()
 }).refine((data) => {
