@@ -59,8 +59,6 @@ interface OrderCategories {
   otherOrders: OrderGroup[]
 }
 
-const SUPPLIER_PRIORITY = ['HUCH', 'LICH', 'MCCH']
-
 export interface POrderGenerationResult {
   processedOrders: ProcessedOrder[]
   validOrders: ProcessedOrder[]
@@ -256,12 +254,9 @@ export class POrderGenerator {
   private sortOrdersInCategory(groups: OrderGroup[], bySupplier: boolean = false): OrderGroup[] {
     return groups.sort((a, b) => {
       if (bySupplier) {
-        // For other orders, first sort by supplier priority
-        const aSupplierIndex = SUPPLIER_PRIORITY.indexOf(a.supplier)
-        const bSupplierIndex = SUPPLIER_PRIORITY.indexOf(b.supplier)
-        
-        if (aSupplierIndex !== bSupplierIndex) {
-          return aSupplierIndex - bSupplierIndex
+        // For other orders, sort alphabetically by supplier
+        if (a.supplier !== b.supplier) {
+          return a.supplier.localeCompare(b.supplier)
         }
       }
 
