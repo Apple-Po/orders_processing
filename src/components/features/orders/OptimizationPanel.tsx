@@ -1,23 +1,34 @@
 'use client'
 
 import { useState, useCallback, useEffect } from 'react'
-import { OrderRow } from './CsvUploader'
-import { POrderGenerationResult } from '@/lib/porder-generator'
-import { CostOptimizationEngine, OptimizationResult, OptimizationSummary, OptimizationProgress as OptimizationProgressType } from '@/lib/cost-optimization-engine'
-import { PackageConfiguration } from '@/lib/package-configuration-generator'
 import { CyberCard } from '@/components/ui/cyber-card'
 import { CyberButton } from '@/components/ui/cyber-button'
 import { CyberSpinner } from '@/components/ui/cyber-loading'
+import { OrderRow } from '@/types'
+import { CostOptimizationEngine, OptimizationResult, OptimizedPackage, OptimizedConfiguration } from '@/lib/cost-optimization-engine'
+import { ShipmentNumberGenerator } from '@/lib/shipment-number-generator'
 import OptimizationProgress from './OptimizationProgress'
 import OptimizationResultsTable from './OptimizationResultsTable'
 import { OptimizationStep } from './OptimizationProgress'
 
+// Map shipping methods to carrier codes
+const SHIPPING_METHOD_MAP = {
+  'SF EXDCD': 'SF EXDCD',
+  'SF e-packet': 'SF e-packet',
+  'Yun': 'Yun',
+  'Yun Island': 'Yun Island',
+  'Yun A01': 'Yun A01',
+  'CP e-packet': 'CP e-packet',
+  'DHL': 'DHL'
+} as const
+
+type ShippingMethod = keyof typeof SHIPPING_METHOD_MAP
+
 interface OptimizationPanelProps {
   processedOrders: OrderRow[]
-  pOrderResult: POrderGenerationResult
+  pOrderResult: any // POrderGenerationResult type is not defined in this file
   onOptimizationComplete: (results: OptimizationResult[]) => void
   isProcessing?: boolean
-  // Processing Summary data
   uploadedOrders: OrderRow[]
   selectedDate: Date | null
   selectedDateLabel: string
@@ -83,7 +94,7 @@ export default function OptimizationPanel({
   const [isInitializing, setIsInitializing] = useState(false)
   const [isOptimizing, setIsOptimizing] = useState(false)
   const [optimizationResults, setOptimizationResults] = useState<OptimizationResult[]>([])
-  const [optimizationSummary, setOptimizationSummary] = useState<OptimizationSummary | null>(null)
+  const [optimizationSummary, setOptimizationSummary] = useState<any | null>(null) // OptimizationSummary type is not defined in this file
   const [optimizationSteps, setOptimizationSteps] = useState<OptimizationStep[]>(OPTIMIZATION_STEPS)
   const [hasRun, setHasRun] = useState(false)
   
@@ -164,7 +175,7 @@ export default function OptimizationPanel({
   }, [])
 
   // Update optimization progress
-  const updateOptimizationProgress = useCallback((progress: OptimizationProgressType) => {
+  const updateOptimizationProgress = useCallback((progress: any) => { // OptimizationProgressType type is not defined in this file
     setOptimizationSteps(prev => prev.map(step => {
       if (step.id === progress.currentStep) {
         return {
@@ -312,7 +323,7 @@ export default function OptimizationPanel({
   }, [])
 
   // Run optimization
-  const runOptimization = useCallback(async () => {
+  const handleOptimization = useCallback(async () => {
     if (!optimizationEngine || isOptimizing) return
 
     setIsOptimizing(true)
@@ -324,23 +335,29 @@ export default function OptimizationPanel({
     try {
       // Use processed orders with P.Order# numbers from pOrderResult
       const ordersWithPOrderNumbers = pOrderResult.validOrders
-        .filter(order => order.eligibleForPOrder)
-        .map(order => ({
+        .filter((order: any) => order.eligibleForPOrder)
+        .map((order: any) => ({
           ...order.originalOrder,
           'P. Order #': order.pOrderNumber
-        }))
+        })) as OrderRow[]
       
       // Group orders by original order number
-      const orderGroups = groupOrdersByOriginalOrder(ordersWithPOrderNumbers)
+      const orderGroups = new Map<string, OrderRow[]>()
+      ordersWithPOrderNumbers.forEach(order => {
+        const orderId = order['Order #'].replace(/-S\d+.*$/, '')
+        const existingGroup = orderGroups.get(orderId) || []
+        existingGroup.push(order)
+        orderGroups.set(orderId, existingGroup)
+      })
       
       // Process each order group with its appropriate shipping method
-      const allResults: any[] = []
+      const allResults: OptimizationResult[] = []
       const totalGroups = Array.from(orderGroups.entries()).length
       let processedGroups = 0
       
       for (const [destination, orderGroup] of Array.from(orderGroups.entries())) {
         // Determine the shipping method for this specific group
-        const shippingMethod = determineShippingMethod(orderGroup)
+        const shippingMethod = orderGroup[0]['shipping method']
         
         console.log(`Processing group ${destination}: ${shippingMethod} shipping (${orderGroup.length} orders)`)
         
@@ -350,7 +367,7 @@ export default function OptimizationPanel({
         // Run optimization for this specific group with its shipping method
         const groupResults = await optimizationEngine.optimizeOrders(
           singleGroupMap,
-          shippingMethod, // ✅ Use actual method from orders instead of hardcoded 'Standard'
+          shippingMethod,
           (progress) => {
             // Update progress based on current group + overall progress
             const overallProgress = {
@@ -375,6 +392,65 @@ export default function OptimizationPanel({
       setOptimizationSummary(summary)
       onOptimizationComplete(allResults)
       
+      // Generate shipment numbers
+      const generator = new ShipmentNumberGenerator()
+      
+      // Convert optimization results to package groups
+      const packageGroups = allResults.flatMap(result => {
+        const { orderId, optimalConfiguration, originalOrders } = result
+        if (!optimalConfiguration) return []
+
+        const packages = optimalConfiguration.packages as OptimizedPackage[]
+        return packages.map(pkg => {
+          // Get the shipping method from the selected shipping option
+          const shippingMethod = pkg.selectedShipping?.method
+          if (!shippingMethod || !(shippingMethod in SHIPPING_METHOD_MAP)) {
+            console.error(`Invalid shipping method: ${shippingMethod}`)
+            return null
+          }
+
+          return {
+            originalOrder: orderId,
+            items: originalOrders,
+            weight: pkg.weight.totalWeight,
+            shippingMethod: shippingMethod as ShippingMethod
+          }
+        }).filter((pkg): pkg is NonNullable<typeof pkg> => pkg !== null)
+      })
+
+      // Generate shipment numbers
+      const shipmentResults = generator.generateShipmentNumbers(packageGroups)
+      
+      // Add shipment numbers to optimization results
+      const resultsWithShipmentNumbers = allResults.map(result => {
+        const { orderId, optimalConfiguration } = result
+        if (!optimalConfiguration) return result
+
+        const shipmentNumbers = shipmentResults
+          .filter(sr => sr.originalOrder === orderId)
+          .map(sr => sr.shipmentNumber)
+
+        const updatedConfig = {
+          ...optimalConfiguration,
+          packages: (optimalConfiguration.packages as OptimizedPackage[]).map((pkg, index) => ({
+            ...pkg,
+            selectedShipping: pkg.selectedShipping ? {
+              ...pkg.selectedShipping,
+              shipmentNumber: shipmentNumbers[index] || ''
+            } : null
+          }))
+        } as OptimizedConfiguration
+
+        return {
+          ...result,
+          optimalConfiguration: updatedConfig
+        }
+      })
+
+      // Update results
+      setOptimizationResults(resultsWithShipmentNumbers)
+      onOptimizationComplete(resultsWithShipmentNumbers)
+
     } catch (error) {
       console.error('Optimization failed:', error)
       setOptimizationSteps(prev => prev.map(step => ({ 
@@ -384,7 +460,7 @@ export default function OptimizationPanel({
     } finally {
       setIsOptimizing(false)
     }
-  }, [optimizationEngine, processedOrders, groupOrdersByOriginalOrder, determineShippingMethod, onOptimizationComplete, updateOptimizationProgress, isOptimizing])
+  }, [optimizationEngine, processedOrders, onOptimizationComplete, isOptimizing, pOrderResult, updateOptimizationProgress])
 
   // Format currency
   const formatCurrency = (amount: number): string => {
@@ -423,7 +499,7 @@ export default function OptimizationPanel({
               </p>
             </div>
             <CyberButton
-              onClick={runOptimization}
+              onClick={handleOptimization}
               disabled={!optimizationEngine || isOptimizing || isProcessing}
               className="px-8 py-3 text-lg font-semibold"
             >

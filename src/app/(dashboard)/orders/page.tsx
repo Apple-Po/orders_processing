@@ -102,10 +102,10 @@ export default function OrdersPage() {
     
     // Add optimization completion to history
     const optimizationStep = {
-      step: 'Package Optimization',
+      step: 'Package & Shipping Optimization',
       status: 'completed' as const,
       timestamp: new Date(),
-      details: `✅ Optimized ${results.length} orders for shipping`
+      details: `✅ Optimized ${results.length} orders and generated shipment numbers`
     }
     setProcessingHistory(prev => [...prev, optimizationStep])
     
@@ -223,7 +223,7 @@ export default function OrdersPage() {
           }`}>
             <div className="text-3xl mb-2">{getStepIcon(getStepStatus('optimize'))}</div>
             <div className={`font-medium ${getStepColor(getStepStatus('optimize'))}`}>
-              4. Optimize Packages
+              4. Optimize & Ship
             </div>
             <div className="text-sm text-gray-400">
               {optimizationResults.length > 0 ? `${optimizationResults.length} orders optimized` : 'Package & shipping optimization'}

@@ -104,6 +104,7 @@ export class ExportManager {
       const headers = [
         'P.Order#',
         'Original Order #',
+        'Shipment #',
         'Customer Name',
         'Country',
         'Selected Carrier',
@@ -125,6 +126,7 @@ export class ExportManager {
         return [
           order.pOrderNumber,
           data?.['Order #'] || '',
+          order.optimizedShipping?.shipmentNumber || '',
           data?.Name || '',
           data?.Country || '',
           order.optimizedShipping?.selectedCarrier || '',

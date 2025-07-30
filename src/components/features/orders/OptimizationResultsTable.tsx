@@ -1,11 +1,27 @@
 'use client'
 
-import { useState, useMemo, useCallback } from 'react'
+import { useState, useMemo, useCallback, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { CyberCard } from '@/components/ui/cyber-card'
 import { OptimizationResult } from '@/lib/cost-optimization-engine'
 import SmartTooltip from '@/components/ui/SmartTooltip'
 import RevolutionaryActionDropdown from './RevolutionaryActionDropdown'
+import { ShipmentNumberGenerator } from '@/lib/shipment-number-generator'
+
+// Map shipping methods to carrier codes
+const SHIPPING_METHOD_MAP = {
+  'SF EXDCD': 'SF EXDCD',
+  'EXDCD': 'SF EXDCD',  // Add this mapping
+  'SF e-packet': 'SF e-packet',
+  'Yun': 'Yun',
+  'Yun Island': 'Yun Island',
+  'Yun A01': 'Yun A01',
+  'CP e-packet': 'CP e-packet',
+  'DHL': 'DHL'
+} as const
+
+type ShippingMethodMap = typeof SHIPPING_METHOD_MAP
+type ShippingMethod = ShippingMethodMap[keyof ShippingMethodMap]
 
 interface OptimizationResultsTableProps {
   results: OptimizationResult[]
@@ -24,6 +40,10 @@ export default function OptimizationResultsTable({
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null)
   const [tableHeight, setTableHeight] = useState<number>(460) // Default height to match P.Order# Results table
   const [isResizing, setIsResizing] = useState<boolean>(false)
+  const [debug, setDebug] = useState<string[]>([])
+
+  // Add state for shipment numbers
+  const [shipmentNumbers, setShipmentNumbers] = useState<Record<string, string[]>>({})
 
   const filteredResults = useMemo(() => {
     let filtered = results
@@ -53,6 +73,67 @@ export default function OptimizationResultsTable({
 
     return filtered
   }, [results, searchTerm, statusFilter])
+
+  // Generate shipment numbers when results change
+  useEffect(() => {
+    if (!results.length) return;
+    
+    const generator = new ShipmentNumberGenerator()
+    
+    // Convert optimization results to package groups
+    const packageGroups = results.flatMap(result => {
+      const { orderId, optimalConfiguration, originalOrders } = result
+      if (!optimalConfiguration) return []
+
+      // Get the original order ID (without -S suffix)
+      const baseOrderId = orderId.replace(/-S\d+$/, '')
+
+      return optimalConfiguration.packages.map(pkg => {
+        const shippingMethod = pkg.selectedShipping?.method
+        if (!shippingMethod || !(shippingMethod in SHIPPING_METHOD_MAP)) {
+          console.error(`Invalid shipping method: ${shippingMethod}`)
+          return null
+        }
+
+        const mappedMethod = SHIPPING_METHOD_MAP[shippingMethod as keyof ShippingMethodMap]
+        return {
+          originalOrder: baseOrderId,
+          items: originalOrders,
+          weight: pkg.weight.totalWeight,
+          shippingMethod: mappedMethod
+        }
+      }).filter((pkg): pkg is NonNullable<typeof pkg> => pkg !== null)
+    })
+
+    try {
+      // Generate shipment numbers
+      const shipmentResults = generator.generateShipmentNumbers(packageGroups)
+      
+      // Create mapping from base order ID to shipment numbers
+      const groupedNumbers: Record<string, string[]> = {}
+      
+      // Group shipment numbers by base order ID
+      results.forEach(result => {
+        const baseOrderId = result.orderId.replace(/-S\d+$/, '')
+        // Look for shipment numbers where the original order matches either the full ID or the processed ID
+        const numbers = shipmentResults.filter(sr => {
+          const processedBaseId = baseOrderId.split('-').map(part => {
+            if (!/[a-zA-Z]/.test(part)) return part
+            return part.replace(/[a-zA-Z]+/g, match => match[0].toUpperCase())
+          }).join('-')
+          return sr.originalOrder === processedBaseId
+        }).map(sr => sr.shipmentNumber)
+        
+        if (numbers.length > 0) {
+          groupedNumbers[baseOrderId] = numbers
+        }
+      })
+
+      setShipmentNumbers(groupedNumbers)
+    } catch (error) {
+      console.error('Failed to generate shipment numbers:', error)
+    }
+  }, [results])
 
   const toggleRowExpansion = useCallback((orderId: string) => {
     setExpandedRows(prev => {
@@ -147,28 +228,29 @@ export default function OptimizationResultsTable({
     return carriers
   }
 
-  // Helper function to get product type summary
+  // Helper function to get product type summary with proper type assertion
   const getProductTypeSummary = (orders: any[]): string => {
-    const productCounts = orders.reduce((acc, order) => {
+    const productCounts: Record<string, number> = {}
+    
+    // Count products
+    orders.forEach(order => {
       const productType = order['Product Type']
       if (productType) {
-        acc[productType] = (acc[productType] || 0) + 1
+        productCounts[productType] = (productCounts[productType] || 0) + 1
       }
-      return acc
-    }, {} as Record<string, number>)
+    })
 
-    const summary = Object.entries(productCounts)
-      .map(([type, count]: [string, number]) => count > 1 ? `${count} ${type}` : type)
+    // Format the summary
+    return Object.keys(productCounts)
+      .map(type => productCounts[type] > 1 ? `${productCounts[type]} ${type}` : type)
       .join(', ')
-
-    return summary
   }
 
   // Helper function to get ALL P.Order#s from processed orders
   const getAllPOrderNumbers = (result: OptimizationResult): string => {
-    // Try to get from processedOrders first (which should have pOrderNumber)
+    // Try to get from processedOrders first
     const processedPOrders = result.processedOrders
-      ?.map(order => order.pOrderNumber)
+      ?.map(order => order.processedOrder['P. Order #'])
       .filter(pOrder => pOrder && pOrder.trim() !== '')
       .filter((pOrder, index, self) => self.indexOf(pOrder) === index) // Remove duplicates
     
@@ -176,9 +258,9 @@ export default function OptimizationResultsTable({
       return processedPOrders.join('\n')
     }
     
-    // Fallback to originalOrders if processedOrders don't have P.Order#
+    // Fallback to originalOrders
     const originalPOrders = result.originalOrders
-      .map(order => order.pOrderNumber || order['P. Order #'])
+      .map(order => order['P. Order #'])
       .filter(pOrder => pOrder && pOrder.trim() !== '')
       .filter((pOrder, index, self) => self.indexOf(pOrder) === index) // Remove duplicates
     
@@ -190,9 +272,14 @@ export default function OptimizationResultsTable({
     return orderId.replace(/-S\d+.*$/, '')
   }
 
+  // Helper function to get base order ID (without split suffixes)
+  const getBaseOrderId = (orderId: string): string => {
+    return orderId.replace(/-S\d+$/, '')
+  }
+
   return (
-    <CyberCard title="Packages & Shipping Results">
-      <div className="space-y-4">
+    <div className="space-y-4">
+      <CyberCard title="Packages & Shipping Results">
         {/* Header with Search and Filter */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
@@ -237,6 +324,7 @@ export default function OptimizationResultsTable({
                     <th className="text-left p-3 text-gray-400 font-medium">Order #</th>
                     <th className="text-left p-3 text-gray-400 font-medium">Country</th>
                     <th className="text-left p-3 text-gray-400 font-medium">P.Order#</th>
+                    <th className="text-left p-3 text-gray-400 font-medium">Shipment #</th>
                     <th className="text-left p-3 text-gray-400 font-medium">Items</th>
                     <th className="text-left p-3 text-gray-400 font-medium">Product Type</th>
                     <th className="text-left p-3 text-gray-400 font-medium">Optimal Carrier</th>
@@ -246,60 +334,77 @@ export default function OptimizationResultsTable({
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredResults.map((result) => (
-                    <tr 
-                      key={result.orderId} 
-                      className="border-b border-gray-700/50 hover:bg-gray-800/20 cursor-pointer"
-                      onClick={() => toggleRowExpansion(result.orderId)}
-                    >
-                      <td className="p-3 text-gray-300 font-mono text-xs">{getCleanOrderNumber(result.orderId)}</td>
-                      <td className="p-3 text-gray-300 font-mono text-xs">{result.originalOrders[0]?.['Shipping Country'] || 'N/A'}</td>
-                      <td className="p-3">
-                        <SmartTooltip 
-                          text={getAllPOrderNumbers(result)}
-                          maxWidth="150px"
-                          className="text-gray-300 text-xs"
-                        />
-                      </td>
-                      <td className="p-3 text-gray-300">{result.originalOrders.length}</td>
-                      <td className="p-3">
-                        <SmartTooltip 
-                          text={getProductTypeSummary(result.originalOrders)}
-                          maxWidth="120px"
-                          className="text-gray-300 text-xs"
-                        />
-                      </td>
-                      <td className="p-3 text-cyan-400 font-medium">
-                        {result.errors.length > 0 ? (
-                          <span className="text-red-400">Error</span>
-                        ) : (
-                          getOptimalCarrier(result)
-                        )}
-                      </td>
-                      <td className="p-3 text-white font-mono">
-                        {result.errors.length > 0 ? (
-                          <span className="text-red-400">$0.00</span>
-                        ) : (
-                          formatCurrency(result.optimalShippingCost)
-                        )}
-                      </td>
-                      <td className="p-3">{getStatusBadge(result)}</td>
-                      <td className="p-3">
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            setActiveDropdown(result.orderId)
-                          }}
-                          className="px-3 py-1 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white text-xs rounded-lg transition-colors font-medium"
-                        >
-                          Analyze
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
+                  {filteredResults.map((result) => {
+                    const baseId = getBaseOrderId(result.orderId)
+                    const numbers = shipmentNumbers[baseId]
+                    console.log(`Rendering row for ${result.orderId} -> ${baseId}, numbers:`, numbers);
+                    
+                    return (
+                      <tr 
+                        key={result.orderId} 
+                        className="border-b border-gray-700/50 hover:bg-gray-800/20 cursor-pointer"
+                        onClick={() => toggleRowExpansion(result.orderId)}
+                      >
+                        <td className="p-3 text-gray-300 font-mono text-xs">{baseId}</td>
+                        <td className="p-3 text-gray-300 font-mono text-xs">{result.originalOrders[0]?.['Shipping Country'] || 'N/A'}</td>
+                        <td className="p-3">
+                          <SmartTooltip 
+                            text={getAllPOrderNumbers(result)}
+                            maxWidth="150px"
+                            className="text-gray-300 text-xs"
+                          />
+                        </td>
+                        <td className="p-3">
+                          {shipmentNumbers[getBaseOrderId(result.orderId)] ? (
+                            <SmartTooltip 
+                              text={shipmentNumbers[getBaseOrderId(result.orderId)].join('\n')}
+                              maxWidth="150px"
+                              className="text-gray-300 text-xs font-mono"
+                            />
+                          ) : (
+                            <span className="text-gray-500 text-xs">Generating...</span>
+                          )}
+                        </td>
+                        <td className="p-3 text-gray-300">{result.originalOrders.length}</td>
+                        <td className="p-3">
+                          <SmartTooltip 
+                            text={getProductTypeSummary(result.originalOrders)}
+                            maxWidth="120px"
+                            className="text-gray-300 text-xs"
+                          />
+                        </td>
+                        <td className="p-3 text-cyan-400 font-medium">
+                          {result.errors.length > 0 ? (
+                            <span className="text-red-400">Error</span>
+                          ) : (
+                            getOptimalCarrier(result)
+                          )}
+                        </td>
+                        <td className="p-3 text-white font-mono">
+                          {result.errors.length > 0 ? (
+                            <span className="text-red-400">$0.00</span>
+                          ) : (
+                            formatCurrency(result.optimalShippingCost)
+                          )}
+                        </td>
+                        <td className="p-3">{getStatusBadge(result)}</td>
+                        <td className="p-3">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              setActiveDropdown(result.orderId)
+                            }}
+                            className="px-3 py-1 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white text-xs rounded-lg transition-colors font-medium"
+                          >
+                            Analyze
+                          </button>
+                        </td>
+                      </tr>
+                    )
+                  })}
                   {filteredResults.length === 0 && (
                     <tr>
-                      <td colSpan={8} className="p-8 text-center text-gray-400">
+                      <td colSpan={10} className="p-8 text-center text-gray-400">
                         No optimization results match your search criteria
                       </td>
                     </tr>
@@ -320,7 +425,7 @@ export default function OptimizationResultsTable({
             </div>
           </div>
         </div>
-      </div>
+      </CyberCard>
 
       {/* Revolutionary Action Dropdown - Rendered as Portal */}
       {activeDropdown && typeof window !== 'undefined' && createPortal(
@@ -330,6 +435,6 @@ export default function OptimizationResultsTable({
         />,
         document.body
       )}
-    </CyberCard>
+    </div>
   )
 }

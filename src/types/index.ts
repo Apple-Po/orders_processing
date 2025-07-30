@@ -1,4 +1,26 @@
 // Order processing types
+export interface OrderRow {
+  'Order #': string
+  Seller: string
+  Supplier: string
+  'Product Type': string
+  Color: string
+  Quantity: string
+  'Eu SIZE': string
+  'Weight Kg': string
+  'shipping method': 'Standard' | 'Express' | 'SF EXDCD' | 'SF e-packet' | 'Yun' | 'Yun Island' | 'Yun A01' | 'CP e-packet' | 'DHL'
+  'Shipping Full Name'?: string
+  'Shipping Address 1'?: string
+  'Shipping Address 2'?: string
+  'Shipping City'?: string
+  'Shipping State/Province'?: string
+  'Shipping Country'?: string
+  'Shipping Postal Code'?: string
+  'Old Tracking Numbers'?: string
+  'P. Order #'?: string
+  [key: string]: any // Allow additional fields
+}
+
 export interface ProcessedOrder {
   pOrderNumber: string
   originalData: Record<string, any>
@@ -8,6 +30,7 @@ export interface ProcessedOrder {
     totalWeight: number
     packageCount: number
     serviceName?: string
+    shipmentNumber?: string
     carrierBreakdown?: { carrier: string, method: string, cost: number, packageId: string }[]
     individualPackageCosts?: number[]
   }
