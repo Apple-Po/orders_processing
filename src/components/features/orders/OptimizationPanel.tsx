@@ -333,12 +333,11 @@ export default function OptimizationPanel({
     setOptimizationSteps(OPTIMIZATION_STEPS.map(step => ({ ...step, status: 'pending', progress: 0 })))
     
     try {
-      // Use processed orders with P.Order# numbers from pOrderResult
-      const ordersWithPOrderNumbers = pOrderResult.validOrders
-        .filter((order: any) => order.eligibleForPOrder)
+      // Use all processed orders, including those not eligible for P.Order# generation (like MCCH)
+      const ordersWithPOrderNumbers = pOrderResult.processedOrders
         .map((order: any) => ({
           ...order.originalOrder,
-          'P. Order #': order.pOrderNumber
+          'P. Order #': order.pOrderNumber || order.originalOrder['Order #'] // Use original order # for non-eligible orders
         })) as OrderRow[]
       
       // Group orders by original order number

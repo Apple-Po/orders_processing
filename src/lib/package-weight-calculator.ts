@@ -1,4 +1,5 @@
 import { OrderRow } from '@/components/features/orders/CsvUploader'
+import { productMappingsService } from './storage/product-mappings'
 
 // Weight constants from documentation
 const BAG_WEIGHTS = {
@@ -63,10 +64,25 @@ interface PackageWeightResult {
 export class PackageWeightCalculator {
   private productDatabase: ProductData[]
   private sellerDatabase: SellerData[]
+  private mappingsInitialized = false
 
   constructor(productDatabase: ProductData[], sellerDatabase: SellerData[]) {
     this.productDatabase = productDatabase
     this.sellerDatabase = sellerDatabase
+  }
+
+  /**
+   * Initialize product mappings (called automatically when needed)
+   */
+  private async initializeMappings(): Promise<void> {
+    if (!this.mappingsInitialized) {
+      try {
+        await productMappingsService.loadMappings()
+        this.mappingsInitialized = true
+      } catch (error) {
+        console.warn('Failed to load product mappings, using direct lookups only:', error)
+      }
+    }
   }
 
   /**
@@ -159,11 +175,26 @@ export class PackageWeightCalculator {
   }
 
   /**
-   * Get product data from database
+   * Get product data from database with automatic product type normalization
    */
   getProductData(productType: string, size: string | number): ProductData | null {
-    const productId = `${productType}${size}`
-    return this.productDatabase.find(p => p.id === productId) || null
+    // Normalize size case for consistent lookup (database uses lowercase 'size')
+    const normalizedSize = size.toString() === 'One Size' ? 'One size' : size
+    
+    // Try direct lookup first (fastest path)
+    let productId = `${productType}${normalizedSize}`
+    let productData = this.productDatabase.find(p => p.id === productId) || null
+    
+    // If not found and mappings are available, try normalized lookup
+    if (!productData && this.mappingsInitialized) {
+      const normalizedType = productMappingsService.normalizeProductType(productType)
+      if (normalizedType !== productType) {
+        productId = `${normalizedType}${normalizedSize}`
+        productData = this.productDatabase.find(p => p.id === productId) || null
+      }
+    }
+    
+    return productData
   }
 
   /**
@@ -174,10 +205,15 @@ export class PackageWeightCalculator {
   }
 
   /**
-   * Validate that all required products exist in database
+   * Validate that all required products exist in database with enhanced error reporting
    */
-  validateProductsExist(orders: OrderRow[]): { valid: boolean; missingProducts: string[] } {
+  validateProductsExist(orders: OrderRow[]): { 
+    valid: boolean; 
+    missingProducts: string[];
+    suggestions?: { [key: string]: string[] };
+  } {
     const missingProducts: string[] = []
+    const suggestions: { [key: string]: string[] } = {}
     
     orders.forEach(order => {
       const productData = this.getProductData(order['Product Type'], order['Eu SIZE'])
@@ -185,13 +221,22 @@ export class PackageWeightCalculator {
         const productId = `${order['Product Type']} size ${order['Eu SIZE']}`
         if (!missingProducts.includes(productId)) {
           missingProducts.push(productId)
+          
+          // Provide suggestions if mappings are available
+          if (this.mappingsInitialized) {
+            const similarTypes = productMappingsService.searchProductTypes(order['Product Type'])
+            if (similarTypes.length > 0) {
+              suggestions[productId] = similarTypes
+            }
+          }
         }
       }
     })
     
     return {
       valid: missingProducts.length === 0,
-      missingProducts
+      missingProducts,
+      ...(Object.keys(suggestions).length > 0 && { suggestions })
     }
   }
 
@@ -320,6 +365,10 @@ export async function createPackageWeightCalculator(): Promise<PackageWeightCalc
     const sellerDatabase: SellerData[] = mappingsData.sellerAliases || []
 
     cachedCalculator = new PackageWeightCalculator(productDatabase, sellerDatabase)
+    
+    // Initialize product mappings automatically
+    await cachedCalculator['initializeMappings']()
+    
     return cachedCalculator
   } catch (error) {
     console.error('Failed to create package weight calculator:', error)

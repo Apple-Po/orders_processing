@@ -6,6 +6,7 @@ import { POrderGenerator, POrderGenerationResult } from '@/lib/porder-generator'
 import { CyberCard } from '@/components/ui/cyber-card'
 import { CyberButton } from '@/components/ui/cyber-button'
 import CyberLoader from '@/components/ui/CyberLoader'
+import TableControls from '@/components/ui/TableControls'
 
 
 interface ProcessingPanelProps {
@@ -406,31 +407,20 @@ export default function ProcessingPanel({
               </div>
               
               {/* Search and Filter Controls */}
-              <div className="flex flex-col sm:flex-row gap-4 mb-4">
-                <div className="flex-1">
-                  <input
-                    type="text"
-                    placeholder="Search by Order #, Supplier, Seller, Product Type, P.Order#, Size, or Color..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full px-4 py-2 bg-gray-800 border border-gray-600 rounded-[12px] text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyber-blue"
-                  />
-                </div>
-                <div className="flex gap-2">
-                  <select
-                    value={statusFilter}
-                    onChange={(e) => setStatusFilter(e.target.value as 'all' | 'generated' | 'skipped')}
-                    className="px-4 py-2 bg-gray-800 border border-gray-600 rounded-[12px] text-white focus:outline-none focus:ring-2 focus:ring-cyber-blue"
-                  >
-                    <option value="all">All Orders</option>
-                    <option value="generated">Generated Only</option>
-                    <option value="skipped">Skipped Only</option>
-                  </select>
-                  <div className="flex items-center px-3 py-2 bg-gray-800 border border-gray-600 rounded-[12px] text-sm text-gray-400">
-                    Showing {filteredResults.length} of {processingResult.processedOrders.length}
-                  </div>
-                </div>
-              </div>
+              <TableControls
+                searchValue={searchTerm}
+                onSearchChange={setSearchTerm}
+                searchPlaceholder="Search by Order #, Supplier, Seller, Product Type, P.Order#, Size, or Color..."
+                filterValue={statusFilter}
+                onFilterChange={(value) => setStatusFilter(value as 'all' | 'generated' | 'skipped')}
+                filterOptions={[
+                  { value: 'all', label: 'All Orders' },
+                  { value: 'generated', label: 'Generated Only' },
+                  { value: 'skipped', label: 'Skipped Only' }
+                ]}
+                resultCount={filteredResults.length}
+                totalCount={processingResult.processedOrders.length}
+              />
               
               <div className="overflow-x-auto">
                 <div className="relative">

@@ -7,6 +7,7 @@ import { OptimizationResult } from '@/lib/cost-optimization-engine'
 import SmartTooltip from '@/components/ui/SmartTooltip'
 import RevolutionaryActionDropdown from './RevolutionaryActionDropdown'
 import { ShipmentNumberGenerator } from '@/lib/shipment-number-generator'
+import TableControls from '@/components/ui/TableControls'
 
 // Map shipping methods to carrier codes
 const SHIPPING_METHOD_MAP = {
@@ -299,30 +300,21 @@ export default function OptimizationResultsTable({
     <div className="space-y-4">
       <CyberCard title="Packages & Shipping Results">
         {/* Header with Search and Filter */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <input
-              type="text"
-              placeholder="Search orders..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="px-3 py-2 bg-gray-800 border border-gray-600 rounded-[12px] text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
-            />
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
-              className="px-3 py-2 bg-gray-800 border border-gray-600 rounded-[12px] text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
-            >
-              <option value="all">All Results</option>
-              <option value="optimized">Optimized</option>
-              <option value="standard">Standard</option>
-              <option value="error">Errors</option>
-            </select>
-          </div>
-          <div className="flex items-center px-3 py-2 bg-gray-800 border border-gray-600 rounded-[12px] text-sm text-gray-400">
-            Showing {filteredResults.length} of {results.length}
-          </div>
-        </div>
+        <TableControls
+          searchValue={searchTerm}
+          onSearchChange={setSearchTerm}
+          searchPlaceholder="Search orders..."
+          filterValue={statusFilter}
+          onFilterChange={(value) => setStatusFilter(value as typeof statusFilter)}
+          filterOptions={[
+            { value: 'all', label: 'All Results' },
+            { value: 'optimized', label: 'Optimized' },
+            { value: 'standard', label: 'Standard' },
+            { value: 'error', label: 'Errors' }
+          ]}
+          resultCount={filteredResults.length}
+          totalCount={results.length}
+        />
 
         {/* Results Table */}
         <div className="overflow-x-auto">
@@ -336,23 +328,32 @@ export default function OptimizationResultsTable({
                 maxHeight: `${tableHeight}px`
               }}
             >
-              <table className="w-full text-sm">
-                <thead className="sticky top-0 bg-gray-800 border-b border-gray-600 z-10">
+              <table className="w-full text-sm table-fixed">
+                <thead className="sticky top-0 bg-gray-800 border-b border-gray-600">
                   <tr>
-                    <th className="text-left p-3 text-gray-400 font-medium">Order #</th>
-                    <th className="text-left p-3 text-gray-400 font-medium">Country</th>
-                    <th className="text-left p-3 text-gray-400 font-medium">P.Order#</th>
-                    <th className="text-left p-3 text-gray-400 font-medium">Shipment #</th>
-                    <th className="text-left p-3 text-gray-400 font-medium">Items</th>
-                    <th className="text-left p-3 text-gray-400 font-medium">Product Type</th>
-                    <th className="text-left p-3 text-gray-400 font-medium">Optimal Carrier</th>
-                    <th className="text-left p-3 text-gray-400 font-medium">Cost</th>
-                    <th className="text-left p-3 text-gray-400 font-medium">Status</th>
-                    <th className="text-left p-3 text-gray-400 font-medium">Actions</th>
+                    <th className="text-left p-2 text-gray-400 font-medium overflow-hidden" style={{width: '10%', maxWidth: '10%'}}>Order #</th>
+                    <th className="text-left p-2 text-gray-400 font-medium overflow-hidden" style={{width: '6%', maxWidth: '6%'}}>Country</th>
+                    <th className="text-left p-2 text-gray-400 font-medium overflow-hidden text-xs" style={{width: '12%', maxWidth: '12%', minWidth: '0'}}>
+                      <div className="truncate">P.Order#</div>
+                    </th>
+                    <th className="text-left p-2 text-gray-400 font-medium overflow-hidden text-xs" style={{width: '6%', maxWidth: '6%', minWidth: '0'}}>
+                      <div className="truncate">Items</div>
+                    </th>
+                    <th className="text-left p-2 text-gray-400 font-medium overflow-hidden text-xs" style={{width: '15%', maxWidth: '15%', minWidth: '0'}}>
+                      <div className="truncate">Product Type</div>
+                    </th>
+                    <th className="text-left p-2 text-gray-400 font-medium overflow-hidden text-xs" style={{width: '12%', maxWidth: '12%', minWidth: '0'}}>
+                      <div className="truncate">Shipment #</div>
+                    </th>
+                    <th className="text-left p-2 text-gray-400 font-medium overflow-hidden" style={{width: '8%', maxWidth: '8%'}}>Packages</th>
+                    <th className="text-left p-2 text-gray-400 font-medium overflow-hidden" style={{width: '12%', maxWidth: '12%'}}>Optimal<br/>Carrier</th>
+                    <th className="text-left p-2 text-gray-400 font-medium overflow-hidden" style={{width: '8%', maxWidth: '8%'}}>Cost</th>
+                    <th className="text-left p-2 text-gray-400 font-medium overflow-hidden" style={{width: '8%', maxWidth: '8%'}}>Status</th>
+                    <th className="text-left p-2 text-gray-400 font-medium overflow-hidden" style={{width: '8%', maxWidth: '8%'}}>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredResults.flatMap((result) => {
+                  {filteredResults.map((result) => {
                     const baseId = getBaseOrderId(result.orderId)
                     const numbers = shipmentNumbers[baseId]
                     
@@ -364,38 +365,59 @@ export default function OptimizationResultsTable({
                           className="border-b border-gray-700/50 hover:bg-gray-800/20 cursor-pointer"
                           onClick={() => toggleRowExpansion(result.orderId)}
                         >
-                          <td className="p-3 text-gray-300 font-mono text-xs">{baseId}</td>
-                          <td className="p-3 text-gray-300 font-mono text-xs">{result.originalOrders[0]?.['Shipping Country'] || 'N/A'}</td>
-                          <td className="p-3">
-                            <SmartTooltip 
-                              text={getAllPOrderNumbers(result)}
-                              maxWidth="150px"
-                              className="text-gray-300 text-xs"
-                            />
+                          <td className="p-2 text-gray-300 font-mono text-xs overflow-hidden" style={{width: '10%', maxWidth: '10%'}}>
+                            <div className="truncate">{baseId}</div>
                           </td>
-                          <td className="p-3">
-                            {numbers ? (
+                          <td className="p-2 text-gray-300 font-mono text-xs overflow-hidden" style={{width: '6%', maxWidth: '6%'}}>
+                            <div className="truncate">{result.originalOrders[0]?.['Shipping Country'] || 'N/A'}</div>
+                          </td>
+                          <td className="p-2 overflow-hidden" style={{width: '12%', maxWidth: '12%', minWidth: '0'}}>
+                            <div className="truncate w-full min-w-0">
                               <SmartTooltip 
-                                text={numbers.join('\n')}
-                                maxWidth="150px"
-                                className="text-gray-300 text-xs font-mono"
+                                text={getAllPOrderNumbers(result)}
+                                maxWidth="100%"
+                                className="text-gray-300 text-xs block w-full min-w-0"
                               />
-                            ) : (
-                              <span className="text-gray-500 text-xs">Generating...</span>
-                            )}
+                            </div>
                           </td>
-                          <td className="p-3 text-gray-300">{result.originalOrders.length}</td>
-                          <td className="p-3">
-                            <SmartTooltip 
-                              text={getProductTypeSummary(result.originalOrders)}
-                              maxWidth="120px"
-                              className="text-gray-300 text-xs"
-                            />
+                          <td className="p-2 text-gray-300 overflow-hidden" style={{width: '6%', maxWidth: '6%'}}>
+                            <div className="truncate">{result.originalOrders.length}</div>
                           </td>
-                          <td className="p-3 text-red-400 font-medium">Error</td>
-                          <td className="p-3 text-red-400 font-mono">$0.00</td>
-                          <td className="p-3">{getStatusBadge(result)}</td>
-                          <td className="p-3">
+                          <td className="p-2 overflow-hidden" style={{width: '15%', maxWidth: '15%', minWidth: '0'}}>
+                            <div className="truncate w-full min-w-0">
+                              <SmartTooltip 
+                                text={getProductTypeSummary(result.originalOrders)}
+                                maxWidth="100%"
+                                className="text-gray-300 text-xs block w-full min-w-0"
+                              />
+                            </div>
+                          </td>
+                          <td className="p-2 overflow-hidden" style={{width: '12%', maxWidth: '12%', minWidth: '0'}}>
+                            <div className="truncate w-full min-w-0">
+                              {numbers ? (
+                                <SmartTooltip 
+                                  text={numbers.join('\n')}
+                                  maxWidth="100%"
+                                  className="text-gray-300 text-xs font-mono block w-full min-w-0"
+                                />
+                              ) : (
+                                <span className="text-gray-500 text-xs">Generating...</span>
+                              )}
+                            </div>
+                          </td>
+                          <td className="p-2 text-gray-300 overflow-hidden" style={{width: '8%', maxWidth: '8%'}}>
+                            <div className="truncate">0</div>
+                          </td>
+                          <td className="p-2 text-red-400 font-medium overflow-hidden" style={{width: '12%', maxWidth: '12%'}}>
+                            <div className="truncate">Error</div>
+                          </td>
+                          <td className="p-2 text-red-400 font-mono overflow-hidden" style={{width: '8%', maxWidth: '8%'}}>
+                            <div className="truncate">$0.00</div>
+                          </td>
+                          <td className="p-2 overflow-hidden" style={{width: '8%', maxWidth: '8%'}}>
+                            <div className="truncate">{getStatusBadge(result)}</div>
+                          </td>
+                          <td className="p-2 overflow-hidden" style={{width: '8%', maxWidth: '8%'}}>
                             <button
                               onClick={(e) => {
                                 e.stopPropagation()
@@ -410,105 +432,107 @@ export default function OptimizationResultsTable({
                       )
                     }
                     
-                    // Show one row per package in the optimal configuration
-                    return result.optimalConfiguration.packages.map((pkg, packageIndex) => {
-                      const isFirstPackage = packageIndex === 0
-                      const packageCarrier = result.optimalConfiguration!.carrierBreakdown.find(cb => cb.packageId === pkg.id)
-                      const packageCost = result.optimalConfiguration!.individualPackageCosts[packageIndex] || 0
-                      
-                      // Get package-specific product summary
-                      const packageProductSummary = getPackageProductSummary(pkg)
-                      
-                      return (
-                        <tr 
-                          key={`${result.orderId}-pkg-${packageIndex}`}
-                          className={`border-b border-gray-700/50 hover:bg-gray-800/20 cursor-pointer ${
-                            isFirstPackage ? '' : 'bg-gray-900/30'
-                          }`}
-                          onClick={() => toggleRowExpansion(result.orderId)}
-                        >
-                          {/* Order # - only show for first package */}
-                          <td className="p-3 text-gray-300 font-mono text-xs">
-                            {isFirstPackage ? baseId : ''}
-                          </td>
-                          
-                          {/* Country - only show for first package */}
-                          <td className="p-3 text-gray-300 font-mono text-xs">
-                            {isFirstPackage ? (result.originalOrders[0]?.['Shipping Country'] || 'N/A') : ''}
-                          </td>
-                          
-                          {/* P.Order# - only show for first package */}
-                          <td className="p-3">
-                            {isFirstPackage ? (
+                    // Show one row per order (consolidating all packages)
+                    const totalCost = result.optimalConfiguration.individualPackageCosts.reduce((sum, cost) => sum + cost, 0)
+                    const totalItems = result.originalOrders.length
+                    const packageCount = result.optimalConfiguration.packages.length
+                    
+                    return (
+                      <tr 
+                        key={result.orderId}
+                        className="border-b border-gray-700/50 hover:bg-gray-800/20 cursor-pointer"
+                        onClick={() => toggleRowExpansion(result.orderId)}
+                      >
+                        {/* Order # */}
+                        <td className="p-2 text-gray-300 font-mono text-xs overflow-hidden" style={{width: '10%', maxWidth: '10%'}}>
+                          <div className="truncate">{baseId}</div>
+                        </td>
+                        
+                        {/* Country */}
+                        <td className="p-2 text-gray-300 font-mono text-xs overflow-hidden" style={{width: '6%', maxWidth: '6%'}}>
+                          <div className="truncate">{result.originalOrders[0]?.['Shipping Country'] || 'N/A'}</div>
+                        </td>
+                        
+                        {/* P.Order# */}
+                        <td className="p-2 overflow-hidden" style={{width: '12%', maxWidth: '12%', minWidth: '0'}}>
+                          <div className="truncate w-full min-w-0">
+                            <SmartTooltip 
+                              text={getAllPOrderNumbers(result)}
+                              maxWidth="100%"
+                              className="text-gray-300 text-xs block w-full min-w-0"
+                            />
+                          </div>
+                        </td>
+                        
+                        {/* Items */}
+                        <td className="p-2 text-gray-300 overflow-hidden" style={{width: '6%', maxWidth: '6%'}}>
+                          <div className="truncate">{totalItems}</div>
+                        </td>
+                        
+                        {/* Product Type */}
+                        <td className="p-2 overflow-hidden" style={{width: '15%', maxWidth: '15%', minWidth: '0'}}>
+                          <div className="truncate w-full min-w-0">
+                            <SmartTooltip 
+                              text={getProductTypeSummary(result.originalOrders)}
+                              maxWidth="100%"
+                              className="text-gray-300 text-xs block w-full min-w-0"
+                            />
+                          </div>
+                        </td>
+                        
+                        {/* Shipment # */}
+                        <td className="p-2 overflow-hidden" style={{width: '12%', maxWidth: '12%', minWidth: '0'}}>
+                          <div className="truncate w-full min-w-0">
+                            {numbers ? (
                               <SmartTooltip 
-                                text={getAllPOrderNumbers(result)}
-                                maxWidth="150px"
-                                className="text-gray-300 text-xs"
+                                text={numbers.join('\n')}
+                                maxWidth="100%"
+                                className="text-gray-300 text-xs font-mono block w-full min-w-0"
                               />
-                            ) : null}
-                          </td>
-                          
-                          {/* Shipment # - show package-specific shipment number */}
-                          <td className="p-3">
-                            {numbers && numbers[packageIndex] ? (
-                              <span className="text-gray-300 text-xs font-mono">
-                                {numbers[packageIndex]}
-                              </span>
                             ) : (
                               <span className="text-gray-500 text-xs">Generating...</span>
                             )}
-                          </td>
-                          
-                          {/* Items - show package-specific item count */}
-                          <td className="p-3 text-gray-300">
-                            {pkg.items.length}
-                          </td>
-                          
-                          {/* Product Type - show package-specific products */}
-                          <td className="p-3">
-                            <SmartTooltip 
-                              text={packageProductSummary}
-                              maxWidth="120px"
-                              className="text-gray-300 text-xs"
-                            />
-                          </td>
-                          
-                          {/* Optimal Carrier - show package-specific carrier */}
-                          <td className="p-3 text-cyan-400 font-medium">
-                            {packageCarrier ? `${packageCarrier.carrier} (${packageCarrier.method})` : getOptimalCarrier(result)}
-                          </td>
-                          
-                          {/* Cost - show package-specific cost */}
-                          <td className="p-3 text-white font-mono">
-                            {formatCurrency(packageCost)}
-                          </td>
-                          
-                          {/* Status - only show for first package */}
-                          <td className="p-3">
-                            {isFirstPackage ? getStatusBadge(result) : null}
-                          </td>
-                          
-                          {/* Actions - only show for first package */}
-                          <td className="p-3">
-                            {isFirstPackage ? (
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation()
-                                  setActiveDropdown(result.orderId)
-                                }}
-                                className="px-3 py-1 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white text-xs rounded-lg transition-colors font-medium"
-                              >
-                                Analyze
-                              </button>
-                            ) : null}
-                          </td>
-                        </tr>
-                      )
-                    })
+                          </div>
+                        </td>
+                        
+                        {/* Packages */}
+                        <td className="p-2 text-gray-300 overflow-hidden" style={{width: '8%', maxWidth: '8%'}}>
+                          <div className="truncate">{packageCount}</div>
+                        </td>
+                        
+                        {/* Optimal Carrier */}
+                        <td className="p-2 text-cyan-400 font-medium overflow-hidden" style={{width: '12%', maxWidth: '12%'}}>
+                          <div className="truncate">{getOptimalCarrier(result)}</div>
+                        </td>
+                        
+                        {/* Cost */}
+                        <td className="p-2 text-white font-mono overflow-hidden" style={{width: '8%', maxWidth: '8%'}}>
+                          <div className="truncate">{formatCurrency(totalCost)}</div>
+                        </td>
+                        
+                        {/* Status */}
+                        <td className="p-2 overflow-hidden" style={{width: '8%', maxWidth: '8%'}}>
+                          <div className="truncate">{getStatusBadge(result)}</div>
+                        </td>
+                        
+                        {/* Actions */}
+                        <td className="p-2 overflow-hidden" style={{width: '8%', maxWidth: '8%'}}>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              setActiveDropdown(result.orderId)
+                            }}
+                            className="px-3 py-1 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white text-xs rounded-lg transition-colors font-medium"
+                          >
+                            Analyze
+                          </button>
+                        </td>
+                      </tr>
+                    )
                   })}
                   {filteredResults.length === 0 && (
                     <tr>
-                      <td colSpan={10} className="p-8 text-center text-gray-400">
+                      <td colSpan={11} className="p-8 text-center text-gray-400">
                         No optimization results match your search criteria
                       </td>
                     </tr>

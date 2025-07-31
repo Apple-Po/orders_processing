@@ -31,7 +31,8 @@ export interface OrderItem {
 
 export class CombinatorialPackageGenerator {
   private weightCalculator: any
-  
+  private packageInserts: Set<string> = new Set() // Track orders with package inserts
+
   constructor(weightCalculator: any) {
     this.weightCalculator = weightCalculator
   }
@@ -40,6 +41,9 @@ export class CombinatorialPackageGenerator {
    * Generate all possible package combinations for a group of orders
    */
   async generateAllCombinations(orders: OrderRow[]): Promise<CombinatorialPackageConfiguration[]> {
+    // Clear package inserts from previous runs
+    this.packageInserts.clear()
+    
     // Convert orders to items
     const items = this.convertOrdersToItems(orders)
     
@@ -66,11 +70,38 @@ export class CombinatorialPackageGenerator {
 
   /**
    * Convert orders to individual items for processing
+   * Separates Stickers as package inserts from regular products
    */
   private convertOrdersToItems(orders: OrderRow[]): OrderItem[] {
     const items: OrderItem[] = []
     
+    // First pass: identify orders with Stickers (package inserts)
+    const orderGroups = new Map<string, OrderRow[]>()
     orders.forEach(order => {
+      const baseOrderId = order['Order #'].replace(/-S\d+$/, '') // Remove split suffixes
+      if (!orderGroups.has(baseOrderId)) {
+        orderGroups.set(baseOrderId, [])
+      }
+      orderGroups.get(baseOrderId)!.push(order)
+    })
+    
+    // Check each order group for Stickers
+    orderGroups.forEach((groupOrders, baseOrderId) => {
+      const hasStickers = groupOrders.some(order => order['Product Type'] === 'Stickers')
+      if (hasStickers) {
+        this.packageInserts.add(baseOrderId)
+        console.log(`🔍 [DEBUG] Order group ${baseOrderId} has package inserts (Stickers)`)
+      }
+    })
+    
+    // Second pass: convert non-Sticker orders to items
+    orders.forEach(order => {
+      // Skip Stickers - they become package inserts, not separate items
+      if (order['Product Type'] === 'Stickers') {
+        console.log(`🔍 [DEBUG] Skipping Stickers order ${order['Order #']} - will be added as package insert`)
+        return
+      }
+      
       const quantity = parseInt(order.Quantity) || 1
       const weight = parseFloat(order['Weight Kg']) || 0
       const cmb = parseFloat(order.cmb || '0') || 0
@@ -172,7 +203,15 @@ export class CombinatorialPackageGenerator {
   private generateCanonicalSplits(items: OrderItem[]): OrderItem[][][] {
     const combinations: OrderItem[][][] = []
     
-    // For 3 items: A, B, C
+    // Check if all items are identical (same product type, size, weight)
+    const areAllItemsIdentical = this.areAllItemsIdentical(items)
+    
+    if (areAllItemsIdentical && items.length === 3) {
+      // For 3 identical items, generate meaningful quantity distributions
+      return this.generateIdenticalItemCombinations(items)
+    }
+    
+    // For 3 items: A, B, C (non-identical case)
     // Generate 2-package splits in canonical form (heavier package first)
     const twoPackageSplits = [
       [[items[0], items[1]], [items[2]]], // A+B, C
@@ -212,13 +251,95 @@ export class CombinatorialPackageGenerator {
   }
 
   /**
+   * Check if all items are identical (same product type, size, weight)
+   */
+  private areAllItemsIdentical(items: OrderItem[]): boolean {
+    if (items.length <= 1) return true
+    
+    const first = items[0]
+    return items.every(item => 
+      item.productType === first.productType &&
+      item.euSize === first.euSize &&
+      item.weight === first.weight
+    )
+  }
+
+  /**
+   * Generate combinations for identical items based on quantity distributions
+   */
+  private generateIdenticalItemCombinations(items: OrderItem[]): OrderItem[][][] {
+    const combinations: OrderItem[][][] = []
+    const n = items.length
+    
+    if (n === 2) {
+      // For 2 identical items: [2] or [1,1]
+      combinations.push([items]) // All together
+      combinations.push(items.map(item => [item])) // All separate
+    } else if (n === 3) {
+      // For 3 identical items: [3], [2,1], or [1,1,1]
+      combinations.push([items]) // All together: [3]
+      combinations.push([[items[0], items[1]], [items[2]]]) // 2+1 split: [2,1]
+      combinations.push(items.map(item => [item])) // All separate: [1,1,1]
+    } else if (n === 4) {
+      // For 4 identical items: [4], [3,1], [2,2], [2,1,1], [1,1,1,1]
+      combinations.push([items]) // All together: [4]
+      combinations.push([[items[0], items[1], items[2]], [items[3]]]) // 3+1: [3,1]
+      combinations.push([[items[0], items[1]], [items[2], items[3]]]) // 2+2: [2,2]
+      combinations.push([[items[0], items[1]], [items[2]], [items[3]]]) // 2+1+1: [2,1,1]
+      combinations.push(items.map(item => [item])) // All separate: [1,1,1,1]
+    } else if (n === 5) {
+      // For 5 identical items: [5], [4,1], [3,2], [3,1,1], [2,2,1], [2,1,1,1], [1,1,1,1,1]
+      combinations.push([items]) // All together: [5]
+      combinations.push([[...items.slice(0, 4)], [items[4]]]) // 4+1: [4,1]
+      combinations.push([[...items.slice(0, 3)], [...items.slice(3, 5)]]) // 3+2: [3,2]
+      combinations.push([[...items.slice(0, 3)], [items[3]], [items[4]]]) // 3+1+1: [3,1,1]
+      combinations.push([[items[0], items[1]], [items[2], items[3]], [items[4]]]) // 2+2+1: [2,2,1]
+      combinations.push([[items[0], items[1]], [items[2]], [items[3]], [items[4]]]) // 2+1+1+1: [2,1,1,1]
+      combinations.push(items.map(item => [item])) // All separate: [1,1,1,1,1]
+    } else {
+      // For larger quantities, generate key patterns
+      combinations.push([items]) // All together
+      if (n > 2) {
+        combinations.push([[...items.slice(0, -1)], [items[n-1]]]) // (n-1)+1 split
+      }
+      if (n >= 4) {
+        const half = Math.floor(n / 2)
+        combinations.push([items.slice(0, half), items.slice(half)]) // Roughly equal split
+      }
+      combinations.push(items.map(item => [item])) // All separate
+    }
+    
+    return combinations
+  }
+
+  /**
    * Create a signature for a package split to detect duplicates
+   * Now includes quantity information to handle identical items properly
    */
   private createSplitSignature(split: OrderItem[][]): string {
-    return split
-      .map(pkg => pkg.map(item => `${item.productType}-${item.euSize}-${item.weight}`).sort().join(','))
-      .sort()
-      .join('|')
+    // For identical items, we need to include quantity distribution in the signature
+    const packageSignatures = split
+      .map(pkg => {
+        // Group identical items and count them
+        const itemCounts = new Map<string, number>()
+        pkg.forEach(item => {
+          const itemKey = `${item.productType}-${item.euSize}-${item.weight}`
+          itemCounts.set(itemKey, (itemCounts.get(itemKey) || 0) + 1)
+        })
+        
+        // Create signature with quantities: "productType-size-weight:count"
+        return Array.from(itemCounts.entries())
+          .map(([itemKey, count]) => `${itemKey}:${count}`)
+          .sort()
+          .join(',')
+      })
+      .sort() // Sort packages to ensure consistent ordering
+    
+    // Include the package count distribution for additional uniqueness
+    const packageSizes = split.map(pkg => pkg.length).sort()
+    const distributionSignature = packageSizes.join('-')
+    
+    return `${packageSignatures.join('|')}[${distributionSignature}]`
   }
 
   /**
@@ -228,7 +349,15 @@ export class CombinatorialPackageGenerator {
     const partitions: OrderItem[][][] = []
     const n = items.length
     
-    // Generate key combinations:
+    // Check if all items are identical
+    const areAllItemsIdentical = this.areAllItemsIdentical(items)
+    
+    if (areAllItemsIdentical) {
+      // For identical items, use quantity-based combinations
+      return this.generateIdenticalItemCombinations(items)
+    }
+    
+    // Generate key combinations for non-identical items:
     // 1. All individual packages
     partitions.push(items.map(item => [item]))
     
@@ -260,6 +389,9 @@ export class CombinatorialPackageGenerator {
       ])
     }
     
+    // 4. All together (single package)
+    partitions.push([items])
+    
     return partitions
   }
 
@@ -282,7 +414,14 @@ export class CombinatorialPackageGenerator {
       
       for (let i = 0; i < partition.length; i++) {
         const packageItems = partition[i]
-        const packageWeight = await this.calculatePackageWeight(packageItems)
+        
+        // Check if any items in this package have package inserts (Stickers)
+        const hasPackageInsert = packageItems.some(item => {
+          const baseOrderId = item.orderId.replace(/-S\d+$/, '')
+          return this.packageInserts.has(baseOrderId)
+        })
+        
+        const packageWeight = await this.calculatePackageWeightWithInserts(packageItems, hasPackageInsert)
         
         const packageObj: Package = {
           id: `pkg-${configNumber}-${i + 1}`,
@@ -311,15 +450,19 @@ export class CombinatorialPackageGenerator {
             packagingWeight: packageWeight.packagingWeight,
             stringBagWeight: 0,
             airBubbleBagWeight: 0,
-            packageInsertWeight: 0,
+            packageInsertWeight: hasPackageInsert ? 0.05 : 0, // 50g for package insert (Stickers)
             totalWeight: packageWeight.totalWeight,
             breakdown: {
               items: [],
-              packageInsert: false
+              packageInsert: hasPackageInsert
             }
           } as PackageWeightResult,
           canShip: true,
           errors: []
+        }
+        
+        if (hasPackageInsert) {
+          console.log(`🔍 [DEBUG] Package ${packageObj.id} includes package insert (Stickers) - added 50g`)
         }
         
         packages.push(packageObj)
@@ -358,6 +501,27 @@ export class CombinatorialPackageGenerator {
       productWeight,
       packagingWeight,
       totalWeight: productWeight + packagingWeight
+    }
+  }
+
+  /**
+   * Calculate weight for a package including packaging materials and package inserts
+   */
+  private async calculatePackageWeightWithInserts(items: OrderItem[], hasPackageInsert: boolean): Promise<PackageWeight> {
+    const productWeight = items.reduce((sum, item) => sum + item.weight, 0)
+    
+    // Estimate packaging weight based on number of items and total weight
+    const basePackagingWeight = 0.1 // Base package weight (100g)
+    const perItemPackaging = 0.05 // 50g per item for bubble wrap, etc.
+    const packagingWeight = basePackagingWeight + (items.length * perItemPackaging)
+    
+    // Add package insert weight (Stickers = 50g)
+    const packageInsertWeight = hasPackageInsert ? 0.05 : 0
+    
+    return {
+      productWeight,
+      packagingWeight,
+      totalWeight: productWeight + packagingWeight + packageInsertWeight
     }
   }
 
