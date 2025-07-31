@@ -1,5 +1,12 @@
 import { OrderRow } from '@/components/features/orders/CsvUploader'
-import { Package, PackageItem, PackageWeight } from './package-configuration-generator'
+import { Package } from './package-configuration-generator'
+import { PackageWeightResult } from './package-weight-calculator'
+
+interface PackageWeight {
+  productWeight: number
+  packagingWeight: number
+  totalWeight: number
+}
 
 export interface CombinatorialPackageConfiguration {
   id: string
@@ -66,7 +73,7 @@ export class CombinatorialPackageGenerator {
     orders.forEach(order => {
       const quantity = parseInt(order.Quantity) || 1
       const weight = parseFloat(order['Weight Kg']) || 0
-      const cmb = parseFloat(order.cmb) || 0
+      const cmb = parseFloat(order.cmb || '0') || 0
       
       // Create individual items based on quantity
       for (let i = 0; i < quantity; i++) {
@@ -77,7 +84,7 @@ export class CombinatorialPackageGenerator {
           weight,
           cmb,
           quantity: 1, // Each item is individual
-          color: order.Color,
+          color: order.Color || '',
           originalOrder: order
         })
       }
@@ -88,7 +95,7 @@ export class CombinatorialPackageGenerator {
 
   /**
    * Generate all possible partitions (package combinations) for items
-   * Uses Bell numbers algorithm to generate all set partitions
+   * Respects quantity per package constraints from product database
    */
   private generatePartitions(items: OrderItem[]): OrderItem[][][] {
     if (items.length === 0) return []
@@ -96,21 +103,47 @@ export class CombinatorialPackageGenerator {
 
     const partitions: OrderItem[][][] = []
     
-    // Single package (all items together)
-    partitions.push([items])
-    
-    // Multiple packages - generate all possible combinations
-    if (items.length > 1) {
-      // Generate all possible ways to split items
-      const combinations = this.generateCombinations(items)
-      partitions.push(...combinations)
+    // Check if single package is valid (respects quantity constraints)
+    if (this.isValidPackageConfiguration([items])) {
+      partitions.push([items])
     }
+    
+    // Generate constraint-aware combinations
+    const validCombinations = this.generateConstraintAwareCombinations(items)
+    partitions.push(...validCombinations)
     
     return partitions
   }
 
   /**
-   * Generate all possible combinations of splitting items into packages
+   * Generate constraint-aware combinations that respect quantity per package limits
+   */
+  private generateConstraintAwareCombinations(items: OrderItem[]): OrderItem[][][] {
+    const combinations: OrderItem[][][] = []
+    
+    // Group items by product type and size to check constraints
+    const productGroups = this.groupItemsByProduct(items)
+    
+    // Find products that exceed quantity limits and must be split
+    const mustSplitProducts = new Set<string>()
+    for (const [productKey, productItems] of Array.from(productGroups.entries())) {
+      const maxPerPackage = this.getMaxQuantityPerPackage(productItems[0])
+      if (productItems.length > maxPerPackage) {
+        mustSplitProducts.add(productKey)
+      }
+    }
+    
+    if (mustSplitProducts.size === 0) {
+      // No constraints violated, use original logic
+      return this.generateCombinations(items)
+    }
+    
+    // Generate combinations that respect quantity constraints
+    return this.generateValidConstraintCombinations(items, productGroups, mustSplitProducts)
+  }
+
+  /**
+   * Generate all possible combinations of splitting items into packages (legacy method)
    */
   private generateCombinations(items: OrderItem[]): OrderItem[][][] {
     const combinations: OrderItem[][][] = []
@@ -238,6 +271,11 @@ export class CombinatorialPackageGenerator {
     configNumber: number
   ): Promise<CombinatorialPackageConfiguration | null> {
     try {
+      // Validate that this configuration respects quantity constraints
+      if (!this.isValidPackageConfiguration(partition)) {
+        return null // Reject invalid configurations
+      }
+
       const packages: Package[] = []
       let totalWeight = 0
       let totalItems = 0
@@ -249,23 +287,39 @@ export class CombinatorialPackageGenerator {
         const packageObj: Package = {
           id: `pkg-${configNumber}-${i + 1}`,
           items: packageItems.map(item => ({
-            orderId: item.orderId,
+            order: item.originalOrder,
+            product: {
+              id: `${item.productType}${item.euSize}`,
+              product_type: item.productType,
+              size: item.euSize,
+              weight: item.weight,
+              air_bubble_bag_size: null,
+              string_bag_size: null,
+              qty_per_package: this.getMaxQuantityPerPackage(item),
+              chinese_name: '',
+              hs_code: ''
+            },
+            quantity: item.quantity,
+            // Add flat properties for UI compatibility
             productType: item.productType,
             euSize: item.euSize,
             weight: item.weight,
-            cmb: item.cmb,
-            quantity: item.quantity,
-            productId: `${item.productType}-${item.euSize}`,
-            seller: item.originalOrder.Seller || 'Unknown'
+            orderId: item.orderId
           })),
-          weight: packageWeight,
-          dimensions: {
-            length: 0,
-            width: 0,
-            height: 0,
-            volume: packageItems.reduce((sum, item) => sum + item.cmb, 0)
-          },
-          restrictions: []
+          weight: {
+            productWeight: packageWeight.productWeight,
+            packagingWeight: packageWeight.packagingWeight,
+            stringBagWeight: 0,
+            airBubbleBagWeight: 0,
+            packageInsertWeight: 0,
+            totalWeight: packageWeight.totalWeight,
+            breakdown: {
+              items: [],
+              packageInsert: false
+            }
+          } as PackageWeightResult,
+          canShip: true,
+          errors: []
         }
         
         packages.push(packageObj)
@@ -352,6 +406,192 @@ export class CombinatorialPackageGenerator {
     return Object.entries(counts)
       .map(([product, count]) => count > 1 ? `${count} ${product}` : product)
       .join(', ')
+  }
+
+  /**
+   * Check if a package configuration is valid (respects quantity constraints)
+   */
+  private isValidPackageConfiguration(packages: OrderItem[][]): boolean {
+    for (const packageItems of packages) {
+      if (!this.isValidPackage(packageItems)) {
+        return false
+      }
+    }
+    return true
+  }
+
+  /**
+   * Check if a single package is valid (respects quantity constraints)
+   */
+  private isValidPackage(packageItems: OrderItem[]): boolean {
+    if (packageItems.length === 0) return true
+    
+    const productGroups = this.groupItemsByProduct(packageItems)
+    
+    // Check 1: Each product type must not exceed its own limit
+    for (const [productKey, items] of Array.from(productGroups.entries())) {
+      const maxPerPackage = this.getMaxQuantityPerPackage(items[0])
+      if (items.length > maxPerPackage) {
+        return false
+      }
+    }
+    
+    // Check 2: Total package size must not exceed the most restrictive limit
+    const mostRestrictiveLimit = Math.min(
+      ...Array.from(productGroups.values()).map(items => 
+        this.getMaxQuantityPerPackage(items[0])
+      )
+    )
+    
+    if (packageItems.length > mostRestrictiveLimit) {
+      return false
+    }
+    
+    return true
+  }
+
+  /**
+   * Group items by product type and size
+   */
+  private groupItemsByProduct(items: OrderItem[]): Map<string, OrderItem[]> {
+    const groups = new Map<string, OrderItem[]>()
+    
+    items.forEach(item => {
+      const key = `${item.productType}-${item.euSize}`
+      if (!groups.has(key)) {
+        groups.set(key, [])
+      }
+      groups.get(key)!.push(item)
+    })
+    
+    return groups
+  }
+
+  /**
+   * Get maximum quantity per package for a product
+   */
+  private getMaxQuantityPerPackage(item: OrderItem): number {
+    if (this.weightCalculator && this.weightCalculator.getMaxQuantityPerPackage) {
+      return this.weightCalculator.getMaxQuantityPerPackage(item.productType, item.euSize)
+    }
+    return 4 // Default fallback
+  }
+
+  /**
+   * Generate valid combinations that respect quantity constraints
+   */
+  private generateValidConstraintCombinations(
+    items: OrderItem[], 
+    productGroups: Map<string, OrderItem[]>, 
+    mustSplitProducts: Set<string>
+  ): OrderItem[][][] {
+    const combinations: OrderItem[][][] = []
+    
+    // Simple approach: Generate key configurations that respect constraints
+    combinations.push(...this.generateSimpleMixedProductCombinations(items, productGroups, mustSplitProducts))
+    
+    return combinations
+  }
+
+  /**
+   * Generate simple mixed product combinations that respect quantity constraints
+   */
+  private generateSimpleMixedProductCombinations(
+    items: OrderItem[],
+    productGroups: Map<string, OrderItem[]>,
+    mustSplitProducts: Set<string>
+  ): OrderItem[][][] {
+    const combinations: OrderItem[][][] = []
+    
+    // Strategy 1: Split constrained products, then distribute unconstrained items
+    const constrainedPackages: OrderItem[][] = []
+    const unconstrainedItems: OrderItem[] = []
+    
+    for (const [productKey, productItems] of Array.from(productGroups.entries())) {
+      if (mustSplitProducts.has(productKey)) {
+        // Split this product into required packages
+        const maxPerPackage = this.getMaxQuantityPerPackage(productItems[0])
+        for (let i = 0; i < productItems.length; i += maxPerPackage) {
+          const chunk = productItems.slice(i, i + maxPerPackage)
+          constrainedPackages.push(chunk)
+        }
+      } else {
+        // These items can be distributed flexibly
+        unconstrainedItems.push(...productItems)
+      }
+    }
+    
+    // Generate different ways to distribute unconstrained items
+    if (unconstrainedItems.length === 0) {
+      // Only constrained products
+      combinations.push(constrainedPackages)
+    } else {
+      // Mix unconstrained items with constrained packages in different ways
+      combinations.push(...this.distributeUnconstrainedItems(constrainedPackages, unconstrainedItems))
+    }
+    
+    return combinations
+  }
+
+  /**
+   * Distribute unconstrained items across existing packages and new packages
+   */
+  private distributeUnconstrainedItems(
+    constrainedPackages: OrderItem[][],
+    unconstrainedItems: OrderItem[]
+  ): OrderItem[][][] {
+    const combinations: OrderItem[][][] = []
+    
+    // Configuration A: All items in separate packages
+    const configA = [...constrainedPackages, ...unconstrainedItems.map(item => [item])]
+    if (this.isValidPackageConfiguration(configA)) {
+      combinations.push(configA)
+    }
+    
+    // Configuration B: All unconstrained items together in one package
+    if (unconstrainedItems.length > 0 && this.isValidPackage(unconstrainedItems)) {
+      const configB = [...constrainedPackages, unconstrainedItems]
+      if (this.isValidPackageConfiguration(configB)) {
+        combinations.push(configB)
+      }
+    }
+    
+    // Configuration C: Try to add unconstrained items to existing constrained packages
+    if (constrainedPackages.length > 0 && unconstrainedItems.length > 0) {
+      for (let i = 0; i < constrainedPackages.length; i++) {
+        const mixedPackage = [...constrainedPackages[i], ...unconstrainedItems]
+        
+        // Only create this configuration if the mixed package is valid
+        if (this.isValidPackage(mixedPackage)) {
+          const configC = constrainedPackages.map((pkg, index) => 
+            index === i ? mixedPackage : [...pkg]
+          )
+          combinations.push(configC)
+        }
+      }
+      
+      // Configuration D: Distribute unconstrained items across constrained packages
+      if (constrainedPackages.length > 1 && unconstrainedItems.length > 1) {
+        const configD = constrainedPackages.map(pkg => [...pkg])
+        let isValidDistribution = true
+        
+        unconstrainedItems.forEach((item, index) => {
+          const targetPackage = index % constrainedPackages.length
+          configD[targetPackage].push(item)
+          
+          // Check if this package is still valid after adding the item
+          if (!this.isValidPackage(configD[targetPackage])) {
+            isValidDistribution = false
+          }
+        })
+        
+        if (isValidDistribution) {
+          combinations.push(configD)
+        }
+      }
+    }
+    
+    return combinations
   }
 }
 

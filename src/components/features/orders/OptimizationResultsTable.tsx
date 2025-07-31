@@ -267,6 +267,24 @@ export default function OptimizationResultsTable({
     return originalPOrders.length > 0 ? originalPOrders.join('\n') : 'N/A'
   }
 
+  // Helper function to get product summary for a specific package
+  const getPackageProductSummary = (pkg: any): string => {
+    const productCounts: Record<string, number> = {}
+    
+    // Count products in this package
+    pkg.items.forEach((item: any) => {
+      const productType = item.productType || item.product?.product_type || 'Unknown'
+      const size = item.euSize || item.product?.size || 'N/A'
+      const key = `${productType} (${size})`
+      productCounts[key] = (productCounts[key] || 0) + (item.quantity || 1)
+    })
+
+    // Format the summary
+    return Object.keys(productCounts)
+      .map(type => productCounts[type] > 1 ? `${productCounts[type]} ${type}` : type)
+      .join(', ')
+  }
+
   // Helper function to clean order number (remove -S1, -S2 suffixes)
   const getCleanOrderNumber = (orderId: string): string => {
     return orderId.replace(/-S\d+.*$/, '')
@@ -334,73 +352,159 @@ export default function OptimizationResultsTable({
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredResults.map((result) => {
+                  {filteredResults.flatMap((result) => {
                     const baseId = getBaseOrderId(result.orderId)
                     const numbers = shipmentNumbers[baseId]
-                    console.log(`Rendering row for ${result.orderId} -> ${baseId}, numbers:`, numbers);
                     
-                    return (
-                      <tr 
-                        key={result.orderId} 
-                        className="border-b border-gray-700/50 hover:bg-gray-800/20 cursor-pointer"
-                        onClick={() => toggleRowExpansion(result.orderId)}
-                      >
-                        <td className="p-3 text-gray-300 font-mono text-xs">{baseId}</td>
-                        <td className="p-3 text-gray-300 font-mono text-xs">{result.originalOrders[0]?.['Shipping Country'] || 'N/A'}</td>
-                        <td className="p-3">
-                          <SmartTooltip 
-                            text={getAllPOrderNumbers(result)}
-                            maxWidth="150px"
-                            className="text-gray-300 text-xs"
-                          />
-                        </td>
-                        <td className="p-3">
-                          {shipmentNumbers[getBaseOrderId(result.orderId)] ? (
+                    // If there's no optimal configuration, show error row
+                    if (!result.optimalConfiguration || result.errors.length > 0) {
+                      return (
+                        <tr 
+                          key={result.orderId} 
+                          className="border-b border-gray-700/50 hover:bg-gray-800/20 cursor-pointer"
+                          onClick={() => toggleRowExpansion(result.orderId)}
+                        >
+                          <td className="p-3 text-gray-300 font-mono text-xs">{baseId}</td>
+                          <td className="p-3 text-gray-300 font-mono text-xs">{result.originalOrders[0]?.['Shipping Country'] || 'N/A'}</td>
+                          <td className="p-3">
                             <SmartTooltip 
-                              text={shipmentNumbers[getBaseOrderId(result.orderId)].join('\n')}
+                              text={getAllPOrderNumbers(result)}
                               maxWidth="150px"
-                              className="text-gray-300 text-xs font-mono"
+                              className="text-gray-300 text-xs"
                             />
-                          ) : (
-                            <span className="text-gray-500 text-xs">Generating...</span>
-                          )}
-                        </td>
-                        <td className="p-3 text-gray-300">{result.originalOrders.length}</td>
-                        <td className="p-3">
-                          <SmartTooltip 
-                            text={getProductTypeSummary(result.originalOrders)}
-                            maxWidth="120px"
-                            className="text-gray-300 text-xs"
-                          />
-                        </td>
-                        <td className="p-3 text-cyan-400 font-medium">
-                          {result.errors.length > 0 ? (
-                            <span className="text-red-400">Error</span>
-                          ) : (
-                            getOptimalCarrier(result)
-                          )}
-                        </td>
-                        <td className="p-3 text-white font-mono">
-                          {result.errors.length > 0 ? (
-                            <span className="text-red-400">$0.00</span>
-                          ) : (
-                            formatCurrency(result.optimalShippingCost)
-                          )}
-                        </td>
-                        <td className="p-3">{getStatusBadge(result)}</td>
-                        <td className="p-3">
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              setActiveDropdown(result.orderId)
-                            }}
-                            className="px-3 py-1 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white text-xs rounded-lg transition-colors font-medium"
-                          >
-                            Analyze
-                          </button>
-                        </td>
-                      </tr>
-                    )
+                          </td>
+                          <td className="p-3">
+                            {numbers ? (
+                              <SmartTooltip 
+                                text={numbers.join('\n')}
+                                maxWidth="150px"
+                                className="text-gray-300 text-xs font-mono"
+                              />
+                            ) : (
+                              <span className="text-gray-500 text-xs">Generating...</span>
+                            )}
+                          </td>
+                          <td className="p-3 text-gray-300">{result.originalOrders.length}</td>
+                          <td className="p-3">
+                            <SmartTooltip 
+                              text={getProductTypeSummary(result.originalOrders)}
+                              maxWidth="120px"
+                              className="text-gray-300 text-xs"
+                            />
+                          </td>
+                          <td className="p-3 text-red-400 font-medium">Error</td>
+                          <td className="p-3 text-red-400 font-mono">$0.00</td>
+                          <td className="p-3">{getStatusBadge(result)}</td>
+                          <td className="p-3">
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                setActiveDropdown(result.orderId)
+                              }}
+                              className="px-3 py-1 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white text-xs rounded-lg transition-colors font-medium"
+                            >
+                              Analyze
+                            </button>
+                          </td>
+                        </tr>
+                      )
+                    }
+                    
+                    // Show one row per package in the optimal configuration
+                    return result.optimalConfiguration.packages.map((pkg, packageIndex) => {
+                      const isFirstPackage = packageIndex === 0
+                      const packageCarrier = result.optimalConfiguration!.carrierBreakdown.find(cb => cb.packageId === pkg.id)
+                      const packageCost = result.optimalConfiguration!.individualPackageCosts[packageIndex] || 0
+                      
+                      // Get package-specific product summary
+                      const packageProductSummary = getPackageProductSummary(pkg)
+                      
+                      return (
+                        <tr 
+                          key={`${result.orderId}-pkg-${packageIndex}`}
+                          className={`border-b border-gray-700/50 hover:bg-gray-800/20 cursor-pointer ${
+                            isFirstPackage ? '' : 'bg-gray-900/30'
+                          }`}
+                          onClick={() => toggleRowExpansion(result.orderId)}
+                        >
+                          {/* Order # - only show for first package */}
+                          <td className="p-3 text-gray-300 font-mono text-xs">
+                            {isFirstPackage ? baseId : ''}
+                          </td>
+                          
+                          {/* Country - only show for first package */}
+                          <td className="p-3 text-gray-300 font-mono text-xs">
+                            {isFirstPackage ? (result.originalOrders[0]?.['Shipping Country'] || 'N/A') : ''}
+                          </td>
+                          
+                          {/* P.Order# - only show for first package */}
+                          <td className="p-3">
+                            {isFirstPackage ? (
+                              <SmartTooltip 
+                                text={getAllPOrderNumbers(result)}
+                                maxWidth="150px"
+                                className="text-gray-300 text-xs"
+                              />
+                            ) : null}
+                          </td>
+                          
+                          {/* Shipment # - show package-specific shipment number */}
+                          <td className="p-3">
+                            {numbers && numbers[packageIndex] ? (
+                              <span className="text-gray-300 text-xs font-mono">
+                                {numbers[packageIndex]}
+                              </span>
+                            ) : (
+                              <span className="text-gray-500 text-xs">Generating...</span>
+                            )}
+                          </td>
+                          
+                          {/* Items - show package-specific item count */}
+                          <td className="p-3 text-gray-300">
+                            {pkg.items.length}
+                          </td>
+                          
+                          {/* Product Type - show package-specific products */}
+                          <td className="p-3">
+                            <SmartTooltip 
+                              text={packageProductSummary}
+                              maxWidth="120px"
+                              className="text-gray-300 text-xs"
+                            />
+                          </td>
+                          
+                          {/* Optimal Carrier - show package-specific carrier */}
+                          <td className="p-3 text-cyan-400 font-medium">
+                            {packageCarrier ? `${packageCarrier.carrier} (${packageCarrier.method})` : getOptimalCarrier(result)}
+                          </td>
+                          
+                          {/* Cost - show package-specific cost */}
+                          <td className="p-3 text-white font-mono">
+                            {formatCurrency(packageCost)}
+                          </td>
+                          
+                          {/* Status - only show for first package */}
+                          <td className="p-3">
+                            {isFirstPackage ? getStatusBadge(result) : null}
+                          </td>
+                          
+                          {/* Actions - only show for first package */}
+                          <td className="p-3">
+                            {isFirstPackage ? (
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  setActiveDropdown(result.orderId)
+                                }}
+                                className="px-3 py-1 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white text-xs rounded-lg transition-colors font-medium"
+                              >
+                                Analyze
+                              </button>
+                            ) : null}
+                          </td>
+                        </tr>
+                      )
+                    })
                   })}
                   {filteredResults.length === 0 && (
                     <tr>
