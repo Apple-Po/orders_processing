@@ -4,6 +4,7 @@ import { useState, useCallback, useEffect } from 'react'
 import { CyberCard } from '@/components/ui/cyber-card'
 import { CyberButton } from '@/components/ui/cyber-button'
 import { CyberSpinner } from '@/components/ui/cyber-loading'
+import { CyberProcessingLoader } from '@/components/ui/cyber-processing-loader'
 import { OrderRow } from '@/types'
 import { CostOptimizationEngine, OptimizationResult, OptimizedPackage, OptimizedConfiguration } from '@/lib/cost-optimization-engine'
 import { ShipmentNumberGenerator } from '@/lib/shipment-number-generator'
@@ -13,11 +14,15 @@ import { OptimizationStep } from './OptimizationProgress'
 
 // Map shipping methods to carrier codes
 const SHIPPING_METHOD_MAP = {
-  'SF EXDCD': 'SF EXDCD',
+  // SF Express methods (actual method names from carrier data)
+  'EXDCD': 'EXDCD',
+  'SF EXDCD': 'SF EXDCD', // Keep backward compatibility
   'SF e-packet': 'SF e-packet',
+  // Yun methods
   'Yun': 'Yun',
   'Yun Island': 'Yun Island',
   'Yun A01': 'Yun A01',
+  // Other carriers
   'CP e-packet': 'CP e-packet',
   'DHL': 'DHL'
 } as const
@@ -28,6 +33,7 @@ interface OptimizationPanelProps {
   processedOrders: OrderRow[]
   pOrderResult: any // POrderGenerationResult type is not defined in this file
   onOptimizationComplete: (results: OptimizationResult[]) => void
+  onOptimizationStart?: () => void
   isProcessing?: boolean
   uploadedOrders: OrderRow[]
   selectedDate: Date | null
@@ -83,6 +89,7 @@ export default function OptimizationPanel({
   processedOrders,
   pOrderResult,
   onOptimizationComplete,
+  onOptimizationStart,
   isProcessing = false,
   uploadedOrders,
   selectedDate,
@@ -328,6 +335,7 @@ export default function OptimizationPanel({
 
     setIsOptimizing(true)
     setHasRun(true)
+    onOptimizationStart?.()
     
     // Reset steps
     setOptimizationSteps(OPTIMIZATION_STEPS.map(step => ({ ...step, status: 'pending', progress: 0 })))
@@ -425,8 +433,10 @@ export default function OptimizationPanel({
         const { orderId, optimalConfiguration } = result
         if (!optimalConfiguration) return result
 
+        // Process the orderId to match how shipment generator processes it
+        const processedOrderId = generator.processOrderNumber(orderId)
         const shipmentNumbers = shipmentResults
-          .filter(sr => sr.originalOrder === orderId)
+          .filter(sr => sr.originalOrder === processedOrderId)
           .map(sr => sr.shipmentNumber)
 
         const updatedConfig = {
@@ -459,7 +469,7 @@ export default function OptimizationPanel({
     } finally {
       setIsOptimizing(false)
     }
-  }, [optimizationEngine, processedOrders, onOptimizationComplete, isOptimizing, pOrderResult, updateOptimizationProgress])
+  }, [optimizationEngine, processedOrders, onOptimizationComplete, onOptimizationStart, isOptimizing, pOrderResult, updateOptimizationProgress])
 
   // Format currency
   const formatCurrency = (amount: number): string => {
@@ -476,6 +486,7 @@ export default function OptimizationPanel({
       </CyberCard>
     )
   }
+
 
   return (
     <div className="space-y-6">

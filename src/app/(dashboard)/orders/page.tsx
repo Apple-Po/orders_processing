@@ -1,17 +1,19 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useMemo } from 'react'
 import { OrderRow } from '@/components/features/orders/CsvUploader'
 import { POrderGenerationResult } from '@/lib/porder-generator'
 import { OptimizationResult } from '@/lib/cost-optimization-engine'
 import { indexedDBStorage } from '@/lib/indexeddb-storage'
 import { CyberDateSelector } from '@/components/ui/cyber-date-selector'
+import TableControls from '@/components/ui/TableControls'
 import CsvUploader from '@/components/features/orders/CsvUploader'
 import ProcessingPanel from '@/components/features/orders/ProcessingPanel'
 import OptimizationPanel from '@/components/features/orders/OptimizationPanel'
 import ExportPanel from '@/components/features/orders/ExportPanel'
 import { CyberCard } from '@/components/ui/cyber-card'
 import { CyberButton } from '@/components/ui/cyber-button'
+import { CyberProcessingLoader } from '@/components/ui/cyber-processing-loader'
 
 
 export default function OrdersPage() {
@@ -22,6 +24,7 @@ export default function OrdersPage() {
   const [processingResult, setProcessingResult] = useState<POrderGenerationResult | null>(null)
   const [optimizationResults, setOptimizationResults] = useState<OptimizationResult[]>([])
   const [isProcessing, setIsProcessing] = useState(false)
+  const [isOptimizing, setIsOptimizing] = useState(false)
   const [currentStep, setCurrentStep] = useState<'upload' | 'date' | 'process' | 'optimize' | 'export' | 'results'>('upload')
   const [uploadFileName, setUploadFileName] = useState<string>('')
   const [processingHistory, setProcessingHistory] = useState<Array<{
@@ -30,6 +33,55 @@ export default function OrdersPage() {
     timestamp: Date
     details?: string
   }>>([])
+  
+  // Search and filter states for Packages & Shipping Results
+  const [searchTerm, setSearchTerm] = useState<string>('')
+  const [statusFilter, setStatusFilter] = useState<'all' | 'sf-express' | 'yun' | 'yun-a01' | 'yun-island' | 'cp-epacket'>('all')
+
+  // Filtered optimization results for the table
+  const filteredOptimizationResults = useMemo(() => {
+    let filtered = optimizationResults
+
+    // Filter by search term
+    if (searchTerm) {
+      filtered = filtered.filter(result => {
+        const correspondingOrder = processingResult?.validOrders?.find(order => {
+          const originalOrderNumber = order.originalOrder['Order #'].replace(/-S\d+.*$/, '')
+          return originalOrderNumber === result.orderId
+        })
+        
+        return (
+          result.orderId.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          (correspondingOrder?.pOrderNumber && correspondingOrder.pOrderNumber.toLowerCase().includes(searchTerm.toLowerCase())) ||
+          (result.optimalConfiguration?.packages?.[0]?.selectedShipping?.shipmentNumber && 
+           result.optimalConfiguration.packages[0].selectedShipping.shipmentNumber.toLowerCase().includes(searchTerm.toLowerCase())) ||
+          (result.optimalConfiguration?.carrierBreakdown?.[0]?.carrier && 
+           result.optimalConfiguration.carrierBreakdown[0].carrier.toLowerCase().includes(searchTerm.toLowerCase())) ||
+          (result.optimalConfiguration?.carrierBreakdown?.[0]?.method && 
+           result.optimalConfiguration.carrierBreakdown[0].method.toLowerCase().includes(searchTerm.toLowerCase()))
+        )
+      })
+    }
+
+    // Filter by carrier/service
+    if (statusFilter !== 'all') {
+      filtered = filtered.filter(result => {
+        const carrier = result.optimalConfiguration?.carrierBreakdown?.[0]?.carrier?.toLowerCase() || ''
+        const method = result.optimalConfiguration?.carrierBreakdown?.[0]?.method?.toLowerCase() || ''
+        
+        switch (statusFilter) {
+          case 'sf-express': return carrier.includes('sf') || method.includes('exdcd') || method.includes('sf')
+          case 'yun': return (carrier.includes('yun') || method.includes('yun')) && !method.includes('a01') && !method.includes('island')
+          case 'yun-a01': return method.includes('yun a01') || method.includes('ya')
+          case 'yun-island': return method.includes('yun island') || method.includes('yi')
+          case 'cp-epacket': return carrier.includes('cp') || method.includes('cp')
+          default: return true
+        }
+      })
+    }
+
+    return filtered
+  }, [optimizationResults, searchTerm, statusFilter, processingResult])
 
   const handleDataParsed = useCallback((data: OrderRow[], errors: any[]) => {
     setUploadedOrders(data)
@@ -99,6 +151,7 @@ export default function OrdersPage() {
 
   const handleOptimizationComplete = useCallback((results: OptimizationResult[]) => {
     setOptimizationResults(results)
+    setIsOptimizing(false)
     
     // Add optimization completion to history
     const optimizationStep = {
@@ -111,6 +164,10 @@ export default function OrdersPage() {
     
     // Don't auto-navigate - let user manually click "Continue to Export"
     // setCurrentStep('export')
+  }, [])
+
+  const handleOptimizationStart = useCallback(() => {
+    setIsOptimizing(true)
   }, [])
 
   const handleUploadStart = useCallback(() => {
@@ -168,7 +225,17 @@ export default function OrdersPage() {
   }
 
   return (
-    <div className="container mx-auto p-6 space-y-8">
+    <>
+      {/* Full-screen loading overlay when optimizing */}
+      {isOptimizing && (
+        <CyberProcessingLoader 
+          title="Optimizing Packages & Shipping"
+          subtitle="Analyzing configurations and calculating optimal shipping costs..."
+          className="fixed inset-0 z-50 bg-gray-900"
+        />
+      )}
+      
+      <div className="container mx-auto p-6 space-y-8">
       {/* Header */}
       <div className="text-center space-y-4">
         <h1 className="text-4xl font-bold bg-gradient-to-r from-cyber-blue to-cyber-magenta bg-clip-text text-transparent">
@@ -311,6 +378,7 @@ export default function OrdersPage() {
             processedOrders={processingResult.validOrders.filter(order => order.eligibleForPOrder).map(order => order.originalOrder)}
             pOrderResult={processingResult}
             onOptimizationComplete={handleOptimizationComplete}
+            onOptimizationStart={handleOptimizationStart}
             isProcessing={isProcessing}
             uploadedOrders={uploadedOrders}
             selectedDate={selectedDate}
@@ -341,6 +409,102 @@ export default function OrdersPage() {
       {/* Step 5: Export & Analytics */}
       {currentStep === 'export' && optimizationResults.length > 0 && (
         <div className="space-y-6">
+          {/* Packages & Shipping Results */}
+          <CyberCard title="Packages & Shipping Results" glow>
+            <div className="space-y-4">
+              {/* Search and Filter Controls */}
+              <TableControls
+                searchValue={searchTerm}
+                onSearchChange={setSearchTerm}
+                searchPlaceholder="Search by Order #, P.Order#, Shipment #, Carrier, or Service..."
+                filterValue={statusFilter}
+                onFilterChange={(value) => setStatusFilter(value as typeof statusFilter)}
+                filterOptions={[
+                  { value: 'all', label: 'All Results' },
+                  { value: 'sf-express', label: 'SF Express' },
+                  { value: 'yun', label: 'Yun' },
+                  { value: 'yun-a01', label: 'Yun A01' },
+                  { value: 'yun-island', label: 'Yun Island' },
+                  { value: 'cp-epacket', label: 'CP e-packet' }
+                ]}
+                resultCount={filteredOptimizationResults.length}
+                totalCount={optimizationResults.length}
+              />
+              
+              <div className="overflow-auto max-h-[500px] border border-gray-700 rounded-lg scrollbar-thin scrollbar-thumb-cyber-blue scrollbar-track-gray-800">
+                <table className="w-full text-sm" style={{ minWidth: '1000px' }}>
+                  <thead className="bg-gray-900 sticky top-0 z-10 shadow-lg">
+                    <tr className="border-b-2 border-cyber-blue/50">
+                      <th className="text-left p-3 text-cyber-blue font-medium bg-gray-900" style={{ minWidth: '140px' }}>Order #</th>
+                      <th className="text-left p-3 text-cyber-blue font-medium bg-gray-900" style={{ minWidth: '160px' }}>P.Order #</th>
+                      <th className="text-left p-3 text-cyber-blue font-medium bg-gray-900" style={{ minWidth: '140px' }}>Shipment #</th>
+                      <th className="text-center p-3 text-cyber-blue font-medium bg-gray-900" style={{ minWidth: '80px' }}>Packages</th>
+                      <th className="text-left p-3 text-cyber-blue font-medium bg-gray-900" style={{ minWidth: '100px' }}>Total Weight</th>
+                      <th className="text-left p-3 text-cyber-blue font-medium bg-gray-900" style={{ minWidth: '100px' }}>Carrier</th>
+                      <th className="text-left p-3 text-cyber-blue font-medium bg-gray-900" style={{ minWidth: '80px' }}>Service</th>
+                      <th className="text-right p-3 text-cyber-blue font-medium bg-gray-900" style={{ minWidth: '80px' }}>Cost</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredOptimizationResults.map((result, index) => {
+                      const correspondingOrder = processingResult?.validOrders?.find(order => {
+                        const originalOrderNumber = order.originalOrder['Order #'].replace(/-S\d+.*$/, '')
+                        return originalOrderNumber === result.orderId
+                      })
+                      
+                      return (
+                        <tr key={index} className="border-b border-gray-800 hover:bg-gray-800/30 transition-colors">
+                          <td className="p-3 text-gray-300 font-mono text-xs">{result.orderId}</td>
+                          <td className="p-3 text-cyan-400 font-mono text-xs">{correspondingOrder?.pOrderNumber || result.orderId}</td>
+                          <td className="p-3 text-yellow-400 font-mono text-xs">
+                            {result.optimalConfiguration?.packages?.[0]?.selectedShipping?.shipmentNumber || 'N/A'}
+                          </td>
+                          <td className="p-3 text-center text-gray-300">{result.optimalConfiguration?.packages.length || 0}</td>
+                          <td className="p-3 text-gray-300">{(result.optimalConfiguration?.totalWeight || 0).toFixed(3)}kg</td>
+                          <td className="p-3 text-green-400 font-medium">
+                            {result.optimalConfiguration?.carrierBreakdown?.[0]?.carrier || 'Unknown'}
+                          </td>
+                          <td className="p-3 text-gray-300">{result.optimalConfiguration?.carrierBreakdown?.[0]?.method || 'N/A'}</td>
+                          <td className="p-3 text-right text-green-400 font-mono">
+                            ${(result.optimalShippingCost || 0).toFixed(2)}
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              
+              {/* Summary Statistics */}
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 pt-4 border-t border-gray-700">
+                <div className="text-center">
+                  <div className="text-xl font-bold text-cyber-blue">
+                    {filteredOptimizationResults.length}
+                  </div>
+                  <div className="text-xs text-gray-400">Filtered Orders</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-xl font-bold text-green-400">
+                    {filteredOptimizationResults.reduce((sum, result) => sum + (result.optimalConfiguration?.packages.length || 0), 0)}
+                  </div>
+                  <div className="text-xs text-gray-400">Total Packages</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-xl font-bold text-yellow-400">
+                    {filteredOptimizationResults.reduce((sum, result) => sum + (result.optimalConfiguration?.totalWeight || 0), 0).toFixed(2)}kg
+                  </div>
+                  <div className="text-xs text-gray-400">Total Weight</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-xl font-bold text-cyan-400">
+                    ${filteredOptimizationResults.reduce((sum, result) => sum + (result.optimalShippingCost || 0), 0).toFixed(2)}
+                  </div>
+                  <div className="text-xs text-gray-400">Total Cost</div>
+                </div>
+              </div>
+            </div>
+          </CyberCard>
+
           <ExportPanel
             processedOrders={processingResult?.validOrders?.filter(order => order.eligibleForPOrder).map(order => {
               const originalOrderNumber = order.originalOrder['Order #'].replace(/-S\d+.*$/, '')
@@ -353,7 +517,8 @@ export default function OrdersPage() {
                   totalCost: optimizationResult.optimalShippingCost || 0,
                   totalWeight: optimizationResult.optimalConfiguration?.totalWeight || 0,
                   packageCount: optimizationResult.optimalConfiguration?.packages.length || 1,
-                  serviceName: optimizationResult.optimalConfiguration?.carrierBreakdown?.[0]?.method || ''
+                  serviceName: optimizationResult.optimalConfiguration?.carrierBreakdown?.[0]?.method || '',
+                  shipmentNumber: optimizationResult.optimalConfiguration?.packages?.[0]?.selectedShipping?.shipmentNumber || ''
                 } : undefined,
                 processingStatus: order.eligibleForPOrder ? 'success' : 'failed' as const,
                 appliedRules: optimizationResult?.appliedRules || [],
@@ -434,6 +599,7 @@ export default function OrdersPage() {
 
 
 
-    </div>
+      </div>
+    </>
   )
 } 

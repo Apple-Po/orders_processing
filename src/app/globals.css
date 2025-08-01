@@ -94,6 +94,7 @@
   /* Scrollbar styling for cyberpunk theme */
   ::-webkit-scrollbar {
     width: 8px;
+    height: 8px; /* For horizontal scrollbars */
   }
   
   ::-webkit-scrollbar-track {
@@ -107,6 +108,11 @@
   
   ::-webkit-scrollbar-thumb:hover {
     background: var(--cyber-magenta);
+  }
+  
+  /* Corner where horizontal and vertical scrollbars meet */
+  ::-webkit-scrollbar-corner {
+    background: var(--cyber-dark);
   }
   
   /* Selection styling */

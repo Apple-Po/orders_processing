@@ -55,6 +55,97 @@ export function ExportPanel({ processedOrders, onClose }: ExportPanelProps) {
     generateStatistics()
   }, [loadExportHistory, generateStatistics])
 
+  // Sort orders for Dianxiaomi export: by shipping method count (low to high), then by P.Order#
+  const sortOrdersForDianxiaomi = (orders: ProcessedOrder[]): ProcessedOrder[] => {
+    // Filter out DHL orders (they have separate Express export template)
+    const standardOrders = orders.filter(order => {
+      const shippingMethod = order.optimizedShipping?.serviceName || ''
+      return !shippingMethod.includes('DHL')
+    })
+
+    // Group by shipping method
+    const methodGroups = new Map<string, ProcessedOrder[]>()
+    
+    standardOrders.forEach(order => {
+      const shippingMethod = order.optimizedShipping?.serviceName || 'Unknown'
+      if (!methodGroups.has(shippingMethod)) {
+        methodGroups.set(shippingMethod, [])
+      }
+      methodGroups.get(shippingMethod)!.push(order)
+    })
+
+    // Sort each group by P.Order# generation sequence (preserve original processing order)
+    methodGroups.forEach((orders, method) => {
+      orders.sort((a, b) => {
+        // Use the pOrderNumber field which contains the generated P.Order# (like PGB-0801-1-1-2-37B)
+        const pOrderA = a.pOrderNumber || ''
+        const pOrderB = b.pOrderNumber || ''
+        
+        console.log(`🔍 Comparing P.Order#s: ${pOrderA} vs ${pOrderB}`)
+        
+        // Parse P.Order# format: PREFIX-DATE-ORDER-ITEM-TOTAL-SIZE+COLOR
+        // Example: PGB-0801-1-1-2-37B means PGB supplier, date 0801, order 1, item 1 of 2, size 37B
+        const parseGeneratedPOrder = (pOrder: string) => {
+          const parts = pOrder.split('-')
+          if (parts.length >= 4) {
+            return {
+              prefix: parts[0] || '',           // PGB, RW, DUH, etc.
+              date: parts[1] || '',             // 0801
+              orderNum: parseInt(parts[2]) || 0, // 1, 2, 3, etc. (this is the generation sequence!)
+              itemNum: parseInt(parts[3]) || 0,  // 1, 2, 3, etc. (item within order)
+              totalItems: parseInt(parts[4]) || 0, // total items in order
+              sizeColor: parts.slice(5).join('-') || '' // size and color
+            }
+          }
+          return {
+            prefix: pOrder,
+            date: '',
+            orderNum: 0,
+            itemNum: 0,
+            totalItems: 0,
+            sizeColor: ''
+          }
+        }
+        
+        const parsedA = parseGeneratedPOrder(pOrderA)
+        const parsedB = parseGeneratedPOrder(pOrderB)
+        
+        // Sort by generation sequence:
+        // 1. First by prefix (supplier/product type)
+        if (parsedA.prefix !== parsedB.prefix) {
+          return parsedA.prefix.localeCompare(parsedB.prefix)
+        }
+        
+        // 2. Then by date
+        if (parsedA.date !== parsedB.date) {
+          return parsedA.date.localeCompare(parsedB.date)
+        }
+        
+        // 3. Then by order number (this preserves generation sequence!)
+        if (parsedA.orderNum !== parsedB.orderNum) {
+          return parsedA.orderNum - parsedB.orderNum
+        }
+        
+        // 4. Finally by item number within the order
+        return parsedA.itemNum - parsedB.itemNum
+      })
+    })
+
+    // Sort method groups by count (ascending - smallest first)
+    const sortedGroups = Array.from(methodGroups.entries())
+      .sort(([, ordersA], [, ordersB]) => ordersA.length - ordersB.length)
+
+    // Flatten back to single array
+    const sortedOrders: ProcessedOrder[] = []
+    sortedGroups.forEach(([method, orders]) => {
+      console.log(`📦 ${method}: ${orders.length} orders`)
+      console.log(`   P.Order#s: ${orders.map(o => o.pOrderNumber).join(', ')}`)
+      sortedOrders.push(...orders)
+    })
+
+    return sortedOrders
+  }
+
   const handleExport = async () => {
     if (processedOrders.length === 0) {
       alert('No orders to export')
@@ -68,13 +159,16 @@ export function ExportPanel({ processedOrders, onClose }: ExportPanelProps) {
       // Set progress callback
       exportManager.setProgressCallback(setExportProgress)
 
-      let result: { filename: string; content: string }
+      let result: { filename: string; content: string | ArrayBuffer }
 
       switch (selectedExportType) {
         case 'dianxiaomi':
-          const dianxiaomiResult = await exportManager.exportToDianxiaomi(processedOrders, exportOptions)
+          // Sort orders for Dianxiaomi export (exclude DHL, sort by method count then P.Order#)
+          const sortedOrders = sortOrdersForDianxiaomi(processedOrders)
+          console.log(`📋 Dianxiaomi Export: ${sortedOrders.length} orders (${processedOrders.length - sortedOrders.length} DHL orders excluded)`)
+          const dianxiaomiResult = await exportManager.exportToDianxiaomi(sortedOrders, exportOptions)
           result = { filename: dianxiaomiResult.filename, content: dianxiaomiResult.content }
-          exportManager.downloadFile(result.filename, result.content, 'text/tab-separated-values')
+          exportManager.downloadFile(result.filename, result.content, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
           break
         
         case 'csv':
@@ -114,7 +208,7 @@ export function ExportPanel({ processedOrders, onClose }: ExportPanelProps) {
 
   const getExportTypeLabel = (type: string): string => {
     switch (type) {
-      case 'dianxiaomi': return 'Dianxiaomi TSV'
+      case 'dianxiaomi': return 'Dianxiaomi Excel'
       case 'csv': return 'CSV Export'
       case 'failed': return 'Failed Orders'
       default: return type
@@ -143,7 +237,7 @@ export function ExportPanel({ processedOrders, onClose }: ExportPanelProps) {
                     : 'border-gray-600 text-gray-300 hover:border-cyber-blue'
                 }`}
               >
-                Dianxiaomi TSV
+                Dianxiaomi Excel
               </button>
               <button
                 onClick={() => setSelectedExportType('csv')}
@@ -300,6 +394,67 @@ export function ExportPanel({ processedOrders, onClose }: ExportPanelProps) {
                   </div>
                 </div>
               ))}
+            </div>
+          </div>
+
+          {/* Dianxiaomi Export Order Preview */}
+          <div className="mt-6">
+            <h4 className="text-sm font-medium text-gray-300 mb-3">
+              Dianxiaomi Export Order 
+              <span className="text-xs text-gray-400 ml-2">(by shipping method count, then P.Order#)</span>
+            </h4>
+            <div className="space-y-2">
+              {(() => {
+                // Get method distribution for standard orders (excluding DHL)
+                const standardOrders = processedOrders.filter(order => {
+                  const shippingMethod = order.optimizedShipping?.serviceName || ''
+                  return !shippingMethod.includes('DHL')
+                })
+
+                const methodGroups = new Map<string, number>()
+                standardOrders.forEach(order => {
+                  const method = order.optimizedShipping?.serviceName || 'Unknown'
+                  methodGroups.set(method, (methodGroups.get(method) || 0) + 1)
+                })
+
+                // Sort by count (ascending)
+                const sortedMethods = Array.from(methodGroups.entries())
+                  .sort(([, countA], [, countB]) => countA - countB)
+
+                const totalStandardOrders = standardOrders.length
+                const dhlOrders = processedOrders.length - totalStandardOrders
+
+                return (
+                  <>
+                    {sortedMethods.map(([method, count], index) => (
+                      <div key={method} className="flex items-center justify-between">
+                        <div className="flex items-center space-x-2">
+                          <span className="text-xs text-gray-500 w-6">{index + 1}.</span>
+                          <span className="text-sm text-gray-300">{method}</span>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <div className="w-20 bg-gray-700 rounded-full h-2">
+                            <div 
+                              className="bg-green-500 h-2 rounded-full"
+                              style={{ width: `${totalStandardOrders > 0 ? (count / totalStandardOrders) * 100 : 0}%` }}
+                            />
+                          </div>
+                          <span className="text-sm text-green-400 w-8 text-right">{count}</span>
+                        </div>
+                      </div>
+                    ))}
+                    {dhlOrders > 0 && (
+                      <div className="flex items-center justify-between border-t border-gray-700 pt-2 mt-2">
+                        <div className="flex items-center space-x-2">
+                          <span className="text-xs text-gray-500 w-6">—</span>
+                          <span className="text-sm text-gray-400">DHL (Express - Excluded)</span>
+                        </div>
+                        <span className="text-sm text-red-400 w-8 text-right">{dhlOrders}</span>
+                      </div>
+                    )}
+                  </>
+                )
+              })()}
             </div>
           </div>
         </CyberCard>

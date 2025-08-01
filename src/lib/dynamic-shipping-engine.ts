@@ -52,6 +52,8 @@ export interface ShippingResult {
   // New state-aware properties
   isStateSpecific?: boolean
   applicableState?: string | null
+  // Shipment number (added during optimization)
+  shipmentNumber?: string
 }
 
 export interface PackageShippingOptions {

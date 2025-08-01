@@ -48,7 +48,7 @@ export class ExportManager {
   public async exportToDianxiaomi(
     processedOrders: ProcessedOrder[],
     options: ExportOptions = {}
-  ): Promise<{ filename: string; content: string; validation: ExportValidationResult }> {
+  ): Promise<{ filename: string; content: ArrayBuffer; validation: ExportValidationResult }> {
     try {
       // Stage 1: Validation
       this.updateProgress('Validating export data...', 0, 4)
@@ -63,8 +63,8 @@ export class ExportManager {
       const exportData = await this.dianxiaomiExporter.exportToDianxiaomi(processedOrders, options)
       
       // Stage 3: Generate file content
-      this.updateProgress('Generating TSV file...', 2, 4)
-      const tsvContent = this.dianxiaomiExporter.convertToTSV(exportData)
+      this.updateProgress('Generating Excel file...', 2, 4)
+      const excelBuffer = this.dianxiaomiExporter.convertToXLSX(exportData)
       
       // Stage 4: Save to history
       this.updateProgress('Saving export history...', 3, 4)
@@ -74,14 +74,14 @@ export class ExportManager {
         format: 'dianxiaomi',
         recordCount: exportData.length,
         options,
-        fileSize: new Blob([tsvContent]).size
+        fileSize: excelBuffer.byteLength
       })
 
       this.updateProgress('Export completed successfully!', 4, 4)
 
       return {
         filename,
-        content: tsvContent,
+        content: excelBuffer,
         validation
       }
     } catch (error) {
@@ -242,7 +242,7 @@ export class ExportManager {
   /**
    * Download file using browser's download mechanism
    */
-  public downloadFile(filename: string, content: string, mimeType: string = 'text/plain'): void {
+  public downloadFile(filename: string, content: string | ArrayBuffer, mimeType: string = 'text/plain'): void {
     try {
       const blob = new Blob([content], { type: mimeType })
       const url = URL.createObjectURL(blob)

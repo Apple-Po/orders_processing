@@ -66,6 +66,15 @@ export default function CsvUploader({ onDataParsed, onUploadStart, onUploadCompl
   const [parseErrors, setParseErrors] = useState<ValidationError[]>([])
   const [fileInfo, setFileInfo] = useState<{ size: number; rows: number } | null>(null)
 
+  // Reset function to clear all states
+  const resetUploader = useCallback(() => {
+    setIsProcessing(false)
+    setUploadProgress(0)
+    setFileName(null)
+    setParseErrors([])
+    setFileInfo(null)
+  }, [])
+
   const validateData = useCallback((data: unknown[]): { validRows: OrderRow[], errors: ValidationError[] } => {
     const validRows: OrderRow[] = []
     const errors: ValidationError[] = []
@@ -166,10 +175,26 @@ export default function CsvUploader({ onDataParsed, onUploadStart, onUploadCompl
     }
   }, [detectDelimiter, validateData, onDataParsed, onUploadStart, onUploadComplete])
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    onDrop: (acceptedFiles) => {
+  // Manual file input handler as backup
+  const handleFileInputChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    if (file) {
+      processFile(file)
+    }
+  }, [processFile])
+
+  const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
+    onDrop: (acceptedFiles, rejectedFiles) => {
+      console.log('Dropzone onDrop called:', { acceptedFiles, rejectedFiles })
       if (acceptedFiles.length > 0) {
         processFile(acceptedFiles[0])
+      } else if (rejectedFiles.length > 0) {
+        setParseErrors([{
+          row: 0,
+          field: 'file',
+          message: `File rejected: ${rejectedFiles[0].errors.map(e => e.message).join(', ')}`,
+          value: rejectedFiles[0].file.name
+        }])
       }
     },
     accept: {
@@ -179,7 +204,10 @@ export default function CsvUploader({ onDataParsed, onUploadStart, onUploadCompl
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx']
     },
     maxFiles: 1,
-    disabled: isProcessing
+    disabled: isProcessing,
+    noClick: false,
+    noKeyboard: false,
+    multiple: false
   })
 
   const formatFileSize = (bytes: number): string => {
@@ -196,16 +224,17 @@ export default function CsvUploader({ onDataParsed, onUploadStart, onUploadCompl
         <div
           {...getRootProps()}
           className={`
-            border-3 border-dashed rounded-[20px] p-20 transition-all duration-300 cursor-pointer
+            border-3 border-dashed rounded-[20px] p-20 transition-all duration-300 cursor-pointer relative
             ${isDragActive 
               ? 'border-cyber-magenta bg-cyber-magenta/5 shadow-[0_0_50px_rgba(255,0,255,0.3)] -translate-y-2' 
               : 'border-cyber-blue bg-cyber-blue/5 hover:border-cyber-magenta hover:bg-cyber-magenta/5'
             }
-            ${isProcessing ? 'pointer-events-none opacity-50' : ''}
+            ${isProcessing ? 'pointer-events-none opacity-50' : 'hover:scale-[1.02]'}
           `}
+          onClick={!isProcessing ? open : undefined}
         >
           <input {...getInputProps()} />
-          <div className="text-center">
+          <div className="text-center pointer-events-none">
             <div className="text-6xl mb-4 animate-float">📁</div>
             <h3 className="text-2xl font-bold bg-gradient-to-r from-cyber-blue to-cyber-magenta bg-clip-text text-transparent mb-2">
               {isDragActive ? 'Drop CSV/TSV Files Here' : 'Upload OrderDesk Export'}
@@ -216,8 +245,45 @@ export default function CsvUploader({ onDataParsed, onUploadStart, onUploadCompl
             <p className="text-sm text-gray-500">
               Auto-detects delimiter type (comma or tab)
             </p>
+            {!isProcessing && (
+              <div className="mt-4 space-y-2">
+                <span className="inline-block px-4 py-2 bg-cyber-blue/20 rounded-lg text-cyber-blue text-sm font-semibold">
+                  Click to browse files
+                </span>
+                {(fileName || parseErrors.length > 0) && (
+                  <div>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        resetUploader()
+                      }}
+                      className="text-xs text-gray-400 hover:text-cyber-magenta underline"
+                    >
+                      Reset uploader
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
+
+        {/* Manual file input as backup */}
+        {!isProcessing && (
+          <div className="mt-4 text-center">
+            <label className="cursor-pointer">
+              <input
+                type="file"
+                accept=".csv,.tsv,.xls,.xlsx"
+                onChange={handleFileInputChange}
+                className="hidden"
+              />
+              <CyberButton variant="outline" size="sm">
+                Or click here to browse files
+              </CyberButton>
+            </label>
+          </div>
+        )}
 
         {isProcessing && (
           <div className="mt-6 space-y-4">

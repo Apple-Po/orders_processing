@@ -9,6 +9,7 @@ import { OptimizationResult, OptimizedConfiguration } from '@/lib/cost-optimizat
 // Map shipping methods to carrier codes
 const SHIPPING_METHOD_MAP = {
   'SF EXDCD': 'SF EXDCD',
+  'EXDCD': 'SF EXDCD',  // Add this mapping for actual method name
   'SF e-packet': 'SF e-packet',
   'Yun': 'Yun',
   'Yun Island': 'Yun Island',

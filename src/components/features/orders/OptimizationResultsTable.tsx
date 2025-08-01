@@ -45,6 +45,12 @@ export default function OptimizationResultsTable({
 
   // Add state for shipment numbers
   const [shipmentNumbers, setShipmentNumbers] = useState<Record<string, string[]>>({})
+  
+  // Add state for tooltips
+  const [hoveredPOrder, setHoveredPOrder] = useState<string | null>(null)
+  const [hoveredProductType, setHoveredProductType] = useState<string | null>(null)
+  const [hoveredShipment, setHoveredShipment] = useState<string | null>(null)
+  const [tooltipPosition, setTooltipPosition] = useState<{x: number, y: number}>({x: 0, y: 0})
 
   const filteredResults = useMemo(() => {
     let filtered = results
@@ -329,7 +335,7 @@ export default function OptimizationResultsTable({
               }}
             >
               <table className="w-full text-sm table-fixed">
-                <thead className="sticky top-0 bg-gray-800 border-b border-gray-600">
+                <thead className="sticky top-0 bg-gray-800 border-b border-gray-600 z-10">
                   <tr>
                     <th className="text-left p-2 text-gray-400 font-medium overflow-hidden" style={{width: '10%', maxWidth: '10%'}}>Order #</th>
                     <th className="text-left p-2 text-gray-400 font-medium overflow-hidden" style={{width: '6%', maxWidth: '6%'}}>Country</th>
@@ -371,36 +377,137 @@ export default function OptimizationResultsTable({
                           <td className="p-2 text-gray-300 font-mono text-xs overflow-hidden" style={{width: '6%', maxWidth: '6%'}}>
                             <div className="truncate">{result.originalOrders[0]?.['Shipping Country'] || 'N/A'}</div>
                           </td>
-                          <td className="p-2 overflow-hidden" style={{width: '12%', maxWidth: '12%', minWidth: '0'}}>
+                          <td className="p-2 overflow-visible relative" style={{width: '12%', maxWidth: '12%', minWidth: '0'}}>
                             <div className="truncate w-full min-w-0">
-                              <SmartTooltip 
-                                text={getAllPOrderNumbers(result)}
-                                maxWidth="100%"
-                                className="text-gray-300 text-xs block w-full min-w-0"
-                              />
+                              {(() => {
+                                const pOrderNumbers = getAllPOrderNumbers(result)
+                                const hasMultipleOrders = pOrderNumbers.includes('\n')
+                                const tooltipId = `porder-error-${result.orderId}`
+                                
+                                // TEST: Always show tooltip for debugging (error case)
+                                return (
+                                  <div 
+                                    className="relative cursor-pointer"
+                                    onMouseEnter={(e) => {
+                                      const rect = e.currentTarget.getBoundingClientRect()
+                                      setTooltipPosition({
+                                        x: rect.left + rect.width / 2,
+                                        y: rect.top - 10
+                                      })
+                                      setHoveredPOrder(tooltipId)
+                                    }}
+                                    onMouseLeave={() => setHoveredPOrder(null)}
+                                  >
+                                    <div className="text-gray-300 text-xs block w-full min-w-0 truncate">
+                                      {hasMultipleOrders ? `${pOrderNumbers.split('\n')[0]}...` : pOrderNumbers}
+                                    </div>
+                                    {hoveredPOrder === tooltipId && createPortal(
+                                      <div className="fixed z-[9999] px-4 py-3 text-sm text-white bg-gray-900 border-2 border-cyan-500 rounded-lg shadow-2xl whitespace-pre-line break-words max-w-sm select-text pointer-events-none"
+                                           style={{
+                                             left: `${tooltipPosition.x}px`,
+                                             top: `${tooltipPosition.y}px`,
+                                             transform: 'translate(-50%, -100%)',
+                                             minWidth: '250px'
+                                           }}>
+                                        <div className="font-mono text-sm leading-relaxed">
+                                          {pOrderNumbers || 'No P.Order# found'}
+                                        </div>
+                                        <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-6 border-r-6 border-t-6 border-transparent border-t-cyan-500"></div>
+                                      </div>,
+                                      document.body
+                                    )}
+                                  </div>
+                                )
+                              })()}
                             </div>
                           </td>
                           <td className="p-2 text-gray-300 overflow-hidden" style={{width: '6%', maxWidth: '6%'}}>
                             <div className="truncate">{result.originalOrders.length}</div>
                           </td>
-                          <td className="p-2 overflow-hidden" style={{width: '15%', maxWidth: '15%', minWidth: '0'}}>
+                          <td className="p-2 overflow-visible relative" style={{width: '15%', maxWidth: '15%', minWidth: '0'}}>
                             <div className="truncate w-full min-w-0">
-                              <SmartTooltip 
-                                text={getProductTypeSummary(result.originalOrders)}
-                                maxWidth="100%"
-                                className="text-gray-300 text-xs block w-full min-w-0"
-                              />
+                              {(() => {
+                                const productTypeSummary = getProductTypeSummary(result.originalOrders)
+                                const hasMultipleTypes = productTypeSummary.includes(',') || productTypeSummary.length > 20
+                                const tooltipId = `product-error-${result.orderId}`
+                                
+                                return (
+                                  <div 
+                                    className="relative cursor-pointer"
+                                    onMouseEnter={(e) => {
+                                      const rect = e.currentTarget.getBoundingClientRect()
+                                      setTooltipPosition({
+                                        x: rect.left + rect.width / 2,
+                                        y: rect.top - 10
+                                      })
+                                      setHoveredProductType(tooltipId)
+                                    }}
+                                    onMouseLeave={() => setHoveredProductType(null)}
+                                  >
+                                    <div className="text-gray-300 text-xs block w-full min-w-0 truncate">
+                                      {hasMultipleTypes ? `${productTypeSummary.split(',')[0]}...` : productTypeSummary}
+                                    </div>
+                                    {hoveredProductType === tooltipId && createPortal(
+                                      <div className="fixed z-[9999] px-4 py-3 text-sm text-white bg-gray-900 border-2 border-cyan-500 rounded-lg shadow-2xl whitespace-pre-line break-words max-w-sm select-text pointer-events-none"
+                                           style={{
+                                             left: `${tooltipPosition.x}px`,
+                                             top: `${tooltipPosition.y}px`,
+                                             transform: 'translate(-50%, -100%)',
+                                             minWidth: '250px'
+                                           }}>
+                                        <div className="font-mono text-sm leading-relaxed">
+                                          {productTypeSummary || 'No Product Type found'}
+                                        </div>
+                                        <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-6 border-r-6 border-t-6 border-transparent border-t-cyan-500"></div>
+                                      </div>,
+                                      document.body
+                                    )}
+                                  </div>
+                                )
+                              })()}
                             </div>
                           </td>
-                          <td className="p-2 overflow-hidden" style={{width: '12%', maxWidth: '12%', minWidth: '0'}}>
+                          <td className="p-2 overflow-visible relative" style={{width: '12%', maxWidth: '12%', minWidth: '0'}}>
                             <div className="truncate w-full min-w-0">
-                              {numbers ? (
-                                <SmartTooltip 
-                                  text={numbers.join('\n')}
-                                  maxWidth="100%"
-                                  className="text-gray-300 text-xs font-mono block w-full min-w-0"
-                                />
-                              ) : (
+                              {numbers ? (() => {
+                                const shipmentNumbers = numbers.join('\n')
+                                const hasMultipleShipments = numbers.length > 1
+                                const tooltipId = `shipment-error-${result.orderId}`
+                                
+                                return (
+                                  <div 
+                                    className="relative cursor-pointer"
+                                    onMouseEnter={(e) => {
+                                      const rect = e.currentTarget.getBoundingClientRect()
+                                      setTooltipPosition({
+                                        x: rect.left + rect.width / 2,
+                                        y: rect.top - 10
+                                      })
+                                      setHoveredShipment(tooltipId)
+                                    }}
+                                    onMouseLeave={() => setHoveredShipment(null)}
+                                  >
+                                    <div className="text-gray-300 text-xs font-mono block w-full min-w-0 truncate">
+                                      {hasMultipleShipments ? `${numbers[0]}...` : numbers[0]}
+                                    </div>
+                                    {hoveredShipment === tooltipId && createPortal(
+                                      <div className="fixed z-[9999] px-4 py-3 text-sm text-white bg-gray-900 border-2 border-cyan-500 rounded-lg shadow-2xl whitespace-pre-line break-words max-w-sm select-text pointer-events-none"
+                                           style={{
+                                             left: `${tooltipPosition.x}px`,
+                                             top: `${tooltipPosition.y}px`,
+                                             transform: 'translate(-50%, -100%)',
+                                             minWidth: '250px'
+                                           }}>
+                                        <div className="font-mono text-sm leading-relaxed">
+                                          {shipmentNumbers || 'No Shipment # found'}
+                                        </div>
+                                        <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-6 border-r-6 border-t-6 border-transparent border-t-cyan-500"></div>
+                                      </div>,
+                                      document.body
+                                    )}
+                                  </div>
+                                )
+                              })() : (
                                 <span className="text-gray-500 text-xs">Generating...</span>
                               )}
                             </div>
@@ -454,13 +561,48 @@ export default function OptimizationResultsTable({
                         </td>
                         
                         {/* P.Order# */}
-                        <td className="p-2 overflow-hidden" style={{width: '12%', maxWidth: '12%', minWidth: '0'}}>
+                        <td className="p-2 overflow-visible relative" style={{width: '12%', maxWidth: '12%', minWidth: '0'}}>
                           <div className="truncate w-full min-w-0">
-                            <SmartTooltip 
-                              text={getAllPOrderNumbers(result)}
-                              maxWidth="100%"
-                              className="text-gray-300 text-xs block w-full min-w-0"
-                            />
+                            {(() => {
+                              const pOrderNumbers = getAllPOrderNumbers(result)
+                              const hasMultipleOrders = pOrderNumbers.includes('\n')
+                              const tooltipId = `porder-${result.orderId}`
+                              
+                              // TEST: Always show tooltip for debugging
+                              return (
+                                <div 
+                                  className="relative cursor-pointer"
+                                  onMouseEnter={(e) => {
+                                    const rect = e.currentTarget.getBoundingClientRect()
+                                    setTooltipPosition({
+                                      x: rect.left + rect.width / 2,
+                                      y: rect.top - 10
+                                    })
+                                    setHoveredPOrder(tooltipId)
+                                  }}
+                                  onMouseLeave={() => setHoveredPOrder(null)}
+                                >
+                                  <div className="text-gray-300 text-xs block w-full min-w-0 truncate">
+                                    {hasMultipleOrders ? `${pOrderNumbers.split('\n')[0]}...` : pOrderNumbers}
+                                  </div>
+                                  {hoveredPOrder === tooltipId && createPortal(
+                                    <div className="fixed z-[9999] px-4 py-3 text-sm text-white bg-gray-900 border-2 border-cyan-500 rounded-lg shadow-2xl whitespace-pre-line break-words max-w-sm select-text pointer-events-none"
+                                         style={{
+                                           left: `${tooltipPosition.x}px`,
+                                           top: `${tooltipPosition.y}px`,
+                                           transform: 'translate(-50%, -100%)',
+                                           minWidth: '250px'
+                                         }}>
+                                      <div className="font-mono text-sm leading-relaxed">
+                                        {pOrderNumbers || 'No P.Order# found'}
+                                      </div>
+                                      <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-6 border-r-6 border-t-6 border-transparent border-t-cyan-500"></div>
+                                    </div>,
+                                    document.body
+                                  )}
+                                </div>
+                              )
+                            })()}
                           </div>
                         </td>
                         
@@ -470,26 +612,92 @@ export default function OptimizationResultsTable({
                         </td>
                         
                         {/* Product Type */}
-                        <td className="p-2 overflow-hidden" style={{width: '15%', maxWidth: '15%', minWidth: '0'}}>
+                        <td className="p-2 overflow-visible relative" style={{width: '15%', maxWidth: '15%', minWidth: '0'}}>
                           <div className="truncate w-full min-w-0">
-                            <SmartTooltip 
-                              text={getProductTypeSummary(result.originalOrders)}
-                              maxWidth="100%"
-                              className="text-gray-300 text-xs block w-full min-w-0"
-                            />
+                            {(() => {
+                              const productTypeSummary = getProductTypeSummary(result.originalOrders)
+                              const hasMultipleTypes = productTypeSummary.includes(',') || productTypeSummary.length > 20
+                              const tooltipId = `product-${result.orderId}`
+                              
+                              return (
+                                <div 
+                                  className="relative cursor-pointer"
+                                  onMouseEnter={(e) => {
+                                    const rect = e.currentTarget.getBoundingClientRect()
+                                    setTooltipPosition({
+                                      x: rect.left + rect.width / 2,
+                                      y: rect.top - 10
+                                    })
+                                    setHoveredProductType(tooltipId)
+                                  }}
+                                  onMouseLeave={() => setHoveredProductType(null)}
+                                >
+                                  <div className="text-gray-300 text-xs block w-full min-w-0 truncate">
+                                    {hasMultipleTypes ? `${productTypeSummary.split(',')[0]}...` : productTypeSummary}
+                                  </div>
+                                  {hoveredProductType === tooltipId && createPortal(
+                                    <div className="fixed z-[9999] px-4 py-3 text-sm text-white bg-gray-900 border-2 border-cyan-500 rounded-lg shadow-2xl whitespace-pre-line break-words max-w-sm select-text pointer-events-none"
+                                         style={{
+                                           left: `${tooltipPosition.x}px`,
+                                           top: `${tooltipPosition.y}px`,
+                                           transform: 'translate(-50%, -100%)',
+                                           minWidth: '250px'
+                                         }}>
+                                      <div className="font-mono text-sm leading-relaxed">
+                                        {productTypeSummary || 'No Product Type found'}
+                                      </div>
+                                      <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-6 border-r-6 border-t-6 border-transparent border-t-cyan-500"></div>
+                                    </div>,
+                                    document.body
+                                  )}
+                                </div>
+                              )
+                            })()}
                           </div>
                         </td>
                         
                         {/* Shipment # */}
-                        <td className="p-2 overflow-hidden" style={{width: '12%', maxWidth: '12%', minWidth: '0'}}>
+                        <td className="p-2 overflow-visible relative" style={{width: '12%', maxWidth: '12%', minWidth: '0'}}>
                           <div className="truncate w-full min-w-0">
-                            {numbers ? (
-                              <SmartTooltip 
-                                text={numbers.join('\n')}
-                                maxWidth="100%"
-                                className="text-gray-300 text-xs font-mono block w-full min-w-0"
-                              />
-                            ) : (
+                            {numbers ? (() => {
+                              const shipmentNumbers = numbers.join('\n')
+                              const hasMultipleShipments = numbers.length > 1
+                              const tooltipId = `shipment-${result.orderId}`
+                              
+                              return (
+                                <div 
+                                  className="relative cursor-pointer"
+                                  onMouseEnter={(e) => {
+                                    const rect = e.currentTarget.getBoundingClientRect()
+                                    setTooltipPosition({
+                                      x: rect.left + rect.width / 2,
+                                      y: rect.top - 10
+                                    })
+                                    setHoveredShipment(tooltipId)
+                                  }}
+                                  onMouseLeave={() => setHoveredShipment(null)}
+                                >
+                                  <div className="text-gray-300 text-xs font-mono block w-full min-w-0 truncate">
+                                    {hasMultipleShipments ? `${numbers[0]}...` : numbers[0]}
+                                  </div>
+                                  {hoveredShipment === tooltipId && createPortal(
+                                    <div className="fixed z-[9999] px-4 py-3 text-sm text-white bg-gray-900 border-2 border-cyan-500 rounded-lg shadow-2xl whitespace-pre-line break-words max-w-sm select-text pointer-events-none"
+                                         style={{
+                                           left: `${tooltipPosition.x}px`,
+                                           top: `${tooltipPosition.y}px`,
+                                           transform: 'translate(-50%, -100%)',
+                                           minWidth: '250px'
+                                         }}>
+                                      <div className="font-mono text-sm leading-relaxed">
+                                        {shipmentNumbers || 'No Shipment # found'}
+                                      </div>
+                                      <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-6 border-r-6 border-t-6 border-transparent border-t-cyan-500"></div>
+                                    </div>,
+                                    document.body
+                                  )}
+                                </div>
+                              )
+                            })() : (
                               <span className="text-gray-500 text-xs">Generating...</span>
                             )}
                           </div>

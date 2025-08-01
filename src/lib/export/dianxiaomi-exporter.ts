@@ -1,41 +1,44 @@
 import { ProcessedOrder } from '@/types'
+import * as XLSX from 'xlsx'
 
 // Dianxiaomi template field structure
 export interface DianxiaomiExportField {
-  order_number: string           // *订单号
-  shop_account: string          // *店铺账号
-  sku: string                   // *sku
-  attributes: string            // 属性 (可填写SKU尺寸、颜色等)
-  quantity: number              // *数量 （大于0的整数）
-  unit_price: number            // *单价
-  total_shipping: number        // 总运费
-  currency: string              // 币种（默认USD）
+  shipment_number: string      // Shipment# (Column A)
+  order_number: string         // *订单号
+  shop_account: string         // *店铺账号
+  p_order_number: string       // P.Order# (Column C)
+  sku: string                  // *sku
+  attributes: string           // 属性 (可填写SKU尺寸、颜色等)
+  quantity: number             // *数量 （大于0的整数）
+  unit_price: number           // *单价
+  total_shipping: number       // 总运费
+  currency: string             // 币种（默认USD）
   buyer_specified_logistics: string // 买家指定物流
-  shipping_warehouse: string    // 发货仓库
-  buyer_name: string           // *买家姓名
-  address1: string             // *地址1
-  address2: string             // 地址2
-  city: string                 // *城市
-  province_state: string       // *省/州
-  country_code: string         // *国家二字码
-  postal_code: string          // *邮编
-  phone: string                // 电话
-  mobile: string               // 手机
-  email: string                // E-mail
-  buyer_tax_number: string     // 买家税号
-  house_number: string         // 门牌号
-  company_name: string         // 公司名
-  order_notes: string          // 订单备注
-  image_url: string            // 图片网址
-  sales_link: string           // 售出链接
+  shipping_warehouse: string   // 发货仓库
+  buyer_name: string          // *买家姓名
+  address1: string            // *地址1
+  address2: string            // 地址2
+  city: string                // *城市
+  province_state: string      // *省/州
+  country_code: string        // *国家二字码
+  postal_code: string         // *邮编
+  phone: string               // 电话
+  mobile: string              // 手机
+  email: string               // E-mail
+  buyer_tax_number: string    // 买家税号
+  house_number: string        // 门牌号
+  company_name: string        // 公司名
+  order_notes: string         // 订单备注
+  image_url: string           // 图片网址
+  sales_link: string          // 售出链接
   chinese_customs_name: string // 中文报关名
   english_customs_name: string // 英文报关名
-  declared_value_usd: number   // 申报金额（USD）
-  declared_weight_g: number    // 申报重量（g）
-  material: string             // 材质
-  purpose: string              // 用途
-  hs_code: string              // 海关编码
-  customs_attributes: string   // 报关属性
+  declared_value_usd: number  // 申报金额（USD）
+  declared_weight_g: number   // 申报重量（g）
+  material: string            // 材质
+  purpose: string             // 用途
+  hs_code: string             // 海关编码
+  customs_attributes: string  // 报关属性
   seller_tax_number_ioss: string // 卖家税号（IOSS）
 }
 
@@ -78,6 +81,14 @@ export const EU_COUNTRIES = [
 ]
 
 export const IOSS_NUMBER = 'IM2500022141'
+
+// Product value configuration
+export const PRODUCT_VALUE_CONFIG = {
+  MIN_CUSTOMS_VALUE: 1.00,     // Minimum value for customs declaration
+  MAX_REASONABLE_VALUE: 10000, // Alert threshold for high values
+  DEFAULT_CURRENCY: 'USD',     // Default currency assumption
+  VALIDATION_ENABLED: true     // Enable/disable value validation
+}
 
 export class DianxiaomiExporter {
   private static instance: DianxiaomiExporter
@@ -128,6 +139,76 @@ export class DianxiaomiExporter {
   }
 
   /**
+   * Extract product value from order data with multiple fallback options
+   */
+  private extractProductValue(data: any): number {
+    // Try multiple possible field names for product value
+    const possibleFields = [
+      'Unit Price',
+      'unit_price', 
+      'Price',
+      'price',
+      'Product Value',
+      'product_value',
+      'Item Price',
+      'item_price',
+      'Value',
+      'value',
+      'Cost',
+      'cost'
+    ]
+
+    for (const field of possibleFields) {
+      const value = parseFloat(data[field])
+      if (!isNaN(value) && value > 0) {
+        return value
+      }
+    }
+
+    // If no valid price found, log a warning and return a minimum value
+    console.warn(`No valid product value found for SKU: ${data.SKU || 'Unknown'}, Order: ${data['Order #'] || 'Unknown'}`)
+    
+    // Return minimum customs value instead of 0
+    return PRODUCT_VALUE_CONFIG.MIN_CUSTOMS_VALUE
+  }
+
+  /**
+   * Calculate declared value for customs based on quantity and unit price
+   */
+  private calculateDeclaredValue(unitPrice: number, quantity: number): number {
+    const totalValue = unitPrice * quantity
+    
+    // Ensure minimum value for customs (some countries require minimum $1)
+    return Math.max(totalValue, PRODUCT_VALUE_CONFIG.MIN_CUSTOMS_VALUE)
+  }
+
+  /**
+   * Validate product value for reasonableness
+   */
+  private validateProductValue(value: number, productType: string, sku: string): boolean {
+    // Skip validation if disabled
+    if (!PRODUCT_VALUE_CONFIG.VALIDATION_ENABLED) {
+      return true
+    }
+    
+    // Basic validation rules
+    const minValue = 0.01  // 1 cent minimum
+    const maxValue = PRODUCT_VALUE_CONFIG.MAX_REASONABLE_VALUE
+    
+    if (value < minValue) {
+      console.warn(`Product value too low ($${value}) for SKU: ${sku}`)
+      return false
+    }
+    
+    if (value > maxValue) {
+      console.warn(`Product value very high ($${value}) for SKU: ${sku} - please verify`)
+      // Don't reject, just warn for high values
+    }
+    
+    return true
+  }
+
+  /**
    * Extract individual items from processed order
    */
   private extractOrderItems(order: ProcessedOrder): Array<{
@@ -150,10 +231,17 @@ export class DianxiaomiExporter {
     // Extract from original order data if available
     if (order.originalData) {
       const data = order.originalData as any
+      const sku = data.SKU || ''
+      const quantity = parseInt(data.Quantity) || 1
+      const unitPrice = this.extractProductValue(data)
+      
+      // Validate the extracted price
+      this.validateProductValue(unitPrice, data['Product Type'] || '', sku)
+      
       items.push({
-        sku: data.SKU || '',
-        quantity: parseInt(data.Quantity) || 1,
-        unitPrice: parseFloat(data['Unit Price']) || 0,
+        sku,
+        quantity,
+        unitPrice,
         productType: data['Product Type'] || '',
         color: data.Color || '',
         size: data['Eu SIZE'] || ''
@@ -197,8 +285,10 @@ export class DianxiaomiExporter {
     const iossNumber = EU_COUNTRIES.includes(data?.['Shipping Country'] || '') ? IOSS_NUMBER : ''
 
     return {
+      shipment_number: order.optimizedShipping?.shipmentNumber || '',
       order_number: order.pOrderNumber || '',
       shop_account: shopAccount,
+      p_order_number: order.pOrderNumber || '',
       sku: item.sku,
       attributes: this.formatAttributes(item.size, item.color),
       quantity: item.quantity,
@@ -225,7 +315,7 @@ export class DianxiaomiExporter {
       sales_link: '',
       chinese_customs_name: productNames.chinese,
       english_customs_name: `${productNames.english}-${item.sku}`,
-      declared_value_usd: item.unitPrice,
+      declared_value_usd: this.calculateDeclaredValue(item.unitPrice, item.quantity),
       declared_weight_g: declaredWeightG,
       material: '',
       purpose: '',
@@ -295,7 +385,7 @@ export class DianxiaomiExporter {
    * Convert export data to TSV format
    */
   public convertToTSV(exportData: DianxiaomiExportField[]): string {
-    // Define headers in Chinese as per template
+    // Keep original headers - don't change them
     const headers = [
       '*订单号', '*店铺账号', '*sku', '属性 (可填写SKU尺寸、颜色等)', '*数量 （大于0的整数）',
       '*单价', '总运费', '币种（默认USD）', '买家指定物流', '发货仓库', '*买家姓名',
@@ -305,43 +395,43 @@ export class DianxiaomiExporter {
       '海关编码', '报关属性', '卖家税号（IOSS）'
     ]
 
-    // Convert data to TSV rows
+    // Convert data to TSV rows with correct column mapping
     const rows = exportData.map(item => [
-      item.order_number,
-      item.shop_account,
-      item.sku,
-      item.attributes,
-      item.quantity.toString(),
-      item.unit_price.toFixed(2),
-      item.total_shipping.toFixed(2),
-      item.currency,
-      item.buyer_specified_logistics,
-      item.shipping_warehouse,
-      item.buyer_name,
-      item.address1,
-      item.address2,
-      item.city,
-      item.province_state,
-      item.country_code,
-      item.postal_code,
-      item.phone,
-      item.mobile,
-      item.email,
-      item.buyer_tax_number,
-      item.house_number,
-      item.company_name,
-      item.order_notes,
-      item.image_url,
-      item.sales_link,
-      item.chinese_customs_name,
-      item.english_customs_name,
-      item.declared_value_usd.toFixed(2),
-      item.declared_weight_g.toString(),
-      item.material,
-      item.purpose,
-      item.hs_code,
-      item.customs_attributes,
-      item.seller_tax_number_ioss
+      item.shipment_number || '', // Column A: *订单号 -> Shipment# 
+      item.shop_account, // Column B: *店铺账号 -> Shop Account
+      item.p_order_number || '', // Column C: *sku -> P.Order#
+      '', // Column D: 属性 -> Always empty
+      item.quantity.toString(), // Column E: *数量 -> Quantity
+      item.unit_price.toFixed(2), // Column F: *单价 -> Product value
+      '', // Column G: 总运费 -> Always empty
+      item.currency, // Column H: 币种 -> Currency
+      item.buyer_specified_logistics, // Column I: 买家指定物流 -> Buyer Specified Logistics
+      item.shipping_warehouse, // Column J: 发货仓库 -> Shipping Warehouse
+      item.buyer_name, // Column K: *买家姓名 -> Buyer Name
+      item.address1, // Column L: *地址1 -> Address 1
+      item.address2, // Column M: 地址2 -> Address 2
+      item.city, // Column N: *城市 -> City
+      item.province_state, // Column O: *省/州 -> Province/State
+      item.country_code, // Column P: *国家二字码 -> Country Code
+      item.postal_code, // Column Q: *邮编 -> Postal Code
+      item.phone || '18305944019', // Column R: 电话 -> Phone with fallback
+      item.mobile || '18305944019', // Column S: 手机 -> Mobile with fallback
+      item.email, // Column T: E-mail -> Email
+      item.buyer_tax_number, // Column U: 买家税号 -> Buyer Tax Number
+      item.house_number, // Column V: 门牌号 -> House Number
+      item.company_name, // Column W: 公司名 -> Company Name
+      item.order_notes, // Column X: 订单备注 -> Order Notes
+      item.image_url, // Column Y: 图片网址 -> Image URL
+      item.sales_link, // Column Z: 售出链接 -> Sales Link
+      item.chinese_customs_name, // Column AA: 中文报关名 -> Chinese Customs Name
+      item.english_customs_name, // Column AB: 英文报关名 -> English Customs Name
+      item.unit_price.toFixed(2), // Column AC: 申报金额 -> Product value (duplicate)
+      item.declared_weight_g.toString(), // Column AD: 申报重量 -> Declared Weight
+      item.material, // Column AE: 材质 -> Material
+      item.purpose, // Column AF: 用途 -> Purpose
+      item.hs_code, // Column AG: 海关编码 -> HS Code
+      item.customs_attributes, // Column AH: 报关属性 -> Customs Attributes
+      item.seller_tax_number_ioss // Column AI: 卖家税号 -> Seller Tax Number IOSS
     ])
 
     // Combine headers and rows
@@ -350,13 +440,125 @@ export class DianxiaomiExporter {
   }
 
   /**
+   * Convert export data to Excel (XLSX) format
+   */
+  public convertToXLSX(exportData: DianxiaomiExportField[]): ArrayBuffer {
+    // Keep original headers - don't change them
+    const headers = [
+      '*订单号', '*店铺账号', '*sku', '属性 (可填写SKU尺寸、颜色等)', '*数量 （大于0的整数）',
+      '*单价', '总运费', '币种（默认USD）', '买家指定物流', '发货仓库', '*买家姓名',
+      '*地址1', '地址2', '*城市', '*省/州', '*国家二字码', '*邮编', '电话', '手机',
+      'E-mail', '买家税号', '门牌号', '公司名', '订单备注', '图片网址', '售出链接',
+      '中文报关名', '英文报关名', '申报金额（USD）', '申报重量（g）', '材质', '用途',
+      '海关编码', '报关属性', '卖家税号（IOSS）'
+    ]
+
+    // Convert data to Excel-compatible rows with correct column mapping
+    const rows = exportData.map(item => [
+      item.shipment_number || '', // Column A: *订单号 -> Shipment# 
+      item.shop_account, // Column B: *店铺账号 -> Shop Account
+      item.p_order_number || '', // Column C: *sku -> P.Order#
+      '', // Column D: 属性 -> Always empty
+      item.quantity, // Column E: *数量 -> Quantity
+      parseFloat(item.unit_price.toFixed(2)), // Column F: *单价 -> Product value
+      '', // Column G: 总运费 -> Always empty
+      item.currency, // Column H: 币种 -> Currency
+      item.buyer_specified_logistics, // Column I: 买家指定物流 -> Buyer Specified Logistics
+      item.shipping_warehouse, // Column J: 发货仓库 -> Shipping Warehouse
+      item.buyer_name, // Column K: *买家姓名 -> Buyer Name
+      item.address1, // Column L: *地址1 -> Address 1
+      item.address2, // Column M: 地址2 -> Address 2
+      item.city, // Column N: *城市 -> City
+      item.province_state, // Column O: *省/州 -> Province/State
+      item.country_code, // Column P: *国家二字码 -> Country Code
+      item.postal_code, // Column Q: *邮编 -> Postal Code
+      item.phone || '18305944019', // Column R: 电话 -> Phone with fallback
+      item.mobile || '18305944019', // Column S: 手机 -> Mobile with fallback
+      item.email, // Column T: E-mail -> Email
+      item.buyer_tax_number, // Column U: 买家税号 -> Buyer Tax Number
+      item.house_number, // Column V: 门牌号 -> House Number
+      item.company_name, // Column W: 公司名 -> Company Name
+      item.order_notes, // Column X: 订单备注 -> Order Notes
+      item.image_url, // Column Y: 图片网址 -> Image URL
+      item.sales_link, // Column Z: 售出链接 -> Sales Link
+      item.chinese_customs_name, // Column AA: 中文报关名 -> Chinese Customs Name
+      item.english_customs_name, // Column AB: 英文报关名 -> English Customs Name
+      parseFloat(item.unit_price.toFixed(2)), // Column AC: 申报金额 -> Product value (duplicate)
+      item.declared_weight_g, // Column AD: 申报重量 -> Declared Weight
+      item.material, // Column AE: 材质 -> Material
+      item.purpose, // Column AF: 用途 -> Purpose
+      item.hs_code, // Column AG: 海关编码 -> HS Code
+      item.customs_attributes, // Column AH: 报关属性 -> Customs Attributes
+      item.seller_tax_number_ioss // Column AI: 卖家税号 -> Seller Tax Number IOSS
+    ])
+
+    // Combine headers and rows
+    const worksheetData = [headers, ...rows]
+
+    // Create a new workbook and worksheet
+    const workbook = XLSX.utils.book_new()
+    const worksheet = XLSX.utils.aoa_to_sheet(worksheetData)
+
+    // Set column widths for better readability
+    const columnWidths = [
+      { wch: 15 }, // Order Number
+      { wch: 15 }, // Shop Account
+      { wch: 20 }, // SKU
+      { wch: 25 }, // Attributes
+      { wch: 8 },  // Quantity
+      { wch: 10 }, // Unit Price
+      { wch: 10 }, // Total Shipping
+      { wch: 8 },  // Currency
+      { wch: 15 }, // Buyer Specified Logistics
+      { wch: 15 }, // Shipping Warehouse
+      { wch: 20 }, // Buyer Name
+      { wch: 30 }, // Address 1
+      { wch: 30 }, // Address 2
+      { wch: 15 }, // City
+      { wch: 15 }, // Province/State
+      { wch: 8 },  // Country Code
+      { wch: 10 }, // Postal Code
+      { wch: 15 }, // Phone
+      { wch: 15 }, // Mobile
+      { wch: 25 }, // Email
+      { wch: 15 }, // Buyer Tax Number
+      { wch: 10 }, // House Number
+      { wch: 20 }, // Company Name
+      { wch: 30 }, // Order Notes
+      { wch: 30 }, // Image URL
+      { wch: 30 }, // Sales Link
+      { wch: 20 }, // Chinese Customs Name
+      { wch: 25 }, // English Customs Name
+      { wch: 12 }, // Declared Value USD
+      { wch: 12 }, // Declared Weight G
+      { wch: 15 }, // Material
+      { wch: 15 }, // Purpose
+      { wch: 12 }, // HS Code
+      { wch: 20 }, // Customs Attributes
+      { wch: 20 }  // Seller Tax Number IOSS
+    ]
+
+    worksheet['!cols'] = columnWidths
+
+    // Add the worksheet to the workbook
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Dianxiaomi Export')
+
+    // Generate Excel file as ArrayBuffer
+    return XLSX.write(workbook, { 
+      bookType: 'xlsx', 
+      type: 'array',
+      compression: true 
+    })
+  }
+
+  /**
    * Generate export filename with timestamp
    */
-  public generateExportFilename(prefix: string = 'dianxiaomi_export'): string {
+  public generateExportFilename(prefix: string = 'dianxiaomi_export', extension: string = 'xlsx'): string {
     const now = new Date()
     const timestamp = now.toISOString().replace(/[:.]/g, '-').slice(0, 19)
-    return `${prefix}_${timestamp}.tsv`
+    return `${prefix}_${timestamp}.${extension}`
   }
 }
 
-export default DianxiaomiExporter 
+export default DianxiaomiExporter

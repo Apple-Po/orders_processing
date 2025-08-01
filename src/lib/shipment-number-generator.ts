@@ -2,11 +2,15 @@ import { OrderRow } from '../types'
 
 // Carrier code mapping for shipment number generation
 const CARRIER_CODES = {
-  'SF EXDCD': 'sd',
+  // SF Express methods (actual method names from carrier data)
+  'EXDCD': 'sd',
+  'SF EXDCD': 'sd', // Keep backward compatibility
   'SF e-packet': 'se',
+  // Yun methods
   'Yun': 'y',
   'Yun Island': 'yi',
   'Yun A01': 'ya',
+  // Other carriers
   'CP e-packet': 'e',
   'DHL': 'd'
 } as const
@@ -36,7 +40,7 @@ export class ShipmentNumberGenerator {
    * 1. Removes split suffixes (-S1, -S2, etc)
    * 2. For parts with letters, keeps only the first letter
    */
-  private processOrderNumber(orderNumber: string): string {
+  public processOrderNumber(orderNumber: string): string {
     // Step 1: Remove split suffixes
     const withoutSplit = orderNumber.replace(/-S\d+$/, '')
 
