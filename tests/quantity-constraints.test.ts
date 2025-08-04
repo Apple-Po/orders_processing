@@ -203,7 +203,7 @@ describe('Quantity Constraints in Package Generation', () => {
           'Order #': 'TEST-004',
           'Product Type': 'Boots',
           'Eu SIZE': '43',
-          'Quantity': '3', // Within limit of 4
+          'Quantity': '2', // Within limit of 4
           'Weight Kg': '1.31',
           'cmb': '0.0099',
           'Color': 'Black',
@@ -213,7 +213,7 @@ describe('Quantity Constraints in Package Generation', () => {
           'Order #': 'TEST-004',
           'Product Type': 'Chunkysneakers',
           'Eu SIZE': '43',
-          'Quantity': '2', // Within limit of 4
+          'Quantity': '2', // Within limit of 4, total = 4 (within most restrictive limit)
           'Weight Kg': '0.49',
           'cmb': '0.0069',
           'Color': 'White',
@@ -222,8 +222,6 @@ describe('Quantity Constraints in Package Generation', () => {
       ]
 
       const configurations = await generator.generateAllCombinations(orders)
-      
-
       
       // Should have at least one single-package configuration
       const singlePackageConfig = configurations.find(config => config.isSinglePackage)
@@ -237,6 +235,7 @@ describe('Quantity Constraints in Package Generation', () => {
         
         expect(bootCount).toBeLessThanOrEqual(4)
         expect(sneakerCount).toBeLessThanOrEqual(4)
+        expect(pkg.items.length).toBeLessThanOrEqual(4) // Total must respect most restrictive limit
       }
     })
   })

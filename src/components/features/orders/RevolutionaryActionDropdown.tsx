@@ -255,16 +255,25 @@ const DetailedView = ({ analysis, result }: { analysis: ShippingAnalysis; result
 )
 
 // Comparison View Component
-const ComparisonView = ({ analyses }: { analyses: ShippingAnalysis[] }) => (
-  <div className="space-y-6">
-    <h4 className="text-lg font-semibold text-white mb-4">⚖️ All Configurations Compared</h4>
-    <div className="space-y-4">
-      {analyses.map((analysis, idx) => (
-        <ComparisonCard key={idx} analysis={analysis} rank={idx + 1} />
-      ))}
+const ComparisonView = ({ analyses }: { analyses: ShippingAnalysis[] }) => {
+  // Sort analyses to put selected/approved one first
+  const sortedAnalyses = [...analyses].sort((a, b) => {
+    if (a.isSelected) return -1;
+    if (b.isSelected) return 1;
+    return 0;
+  });
+
+  return (
+    <div className="space-y-6">
+      <h4 className="text-lg font-semibold text-white mb-4">⚖️ All Configurations Compared</h4>
+      <div className="space-y-4">
+        {sortedAnalyses.map((analysis, idx) => (
+          <ComparisonCard key={idx} analysis={analysis} rank={idx + 1} />
+        ))}
+      </div>
     </div>
-  </div>
-)
+  );
+}
 
 // Helper Components
 const MetricCard = ({ title, value, subtitle, color, bgColor }: {
@@ -512,28 +521,28 @@ const ComparisonCard = ({ analysis, rank }: { analysis: ShippingAnalysis; rank: 
   return (
     <div className={`p-4 rounded-lg border ${ 
       analysis.isSelected 
-        ? 'bg-green-900/20 border-green-500/30' 
+        ? 'bg-green-900/20 border-green-500 shadow-[0_0_20px_rgba(34,197,94,0.5)] ring-2 ring-green-500/30' 
         : rank <= 3 
           ? 'bg-blue-900/20 border-blue-500/30' 
           : 'bg-gray-800/50 border-gray-600'
     }`}>
       <div className="flex justify-between items-start mb-3">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 flex-1">
           <span className={`text-sm px-2 py-1 rounded ${
-            rank === 1 && analysis.isSelected ? 'bg-green-600 text-white' :
-            rank === 1 ? 'bg-yellow-600 text-white' :
-            rank === 2 ? 'bg-gray-500 text-white' :
-            rank === 3 ? 'bg-orange-600 text-white' :
-            'bg-gray-700 text-gray-300'
+            analysis.isSelected ? 'bg-green-600 text-white' : 'bg-gray-700 text-gray-300'
           }`}>
             #{rank}
           </span>
-          <h4 className="font-semibold text-white">{analysis.combination.description}</h4>
+          <h4 className="font-semibold text-white flex-1">{analysis.combination.description}</h4>
           {analysis.isSelected && (
-            <span className="px-2 py-1 bg-gray-700 text-white text-xs rounded">✓ SELECTED</span>
+            <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
+              <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
           )}
         </div>
-        <div className="text-right">
+        <div className="text-right ml-4">
           <div className="text-2xl font-bold text-white">${analysis.totalCost.toFixed(2)}</div>
           {analysis.savings > 0 && (
             <div className="text-green-400 text-sm">
@@ -571,38 +580,81 @@ const ComparisonCard = ({ analysis, rank }: { analysis: ShippingAnalysis; rank: 
             return (
               <div key={pkg.id} className="bg-gray-700/50 rounded-md px-3 py-2">
                 {/* Package Info Row */}
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="text-cyan-400 font-medium text-sm">Pkg {idx + 1}:</span>
-                    <div className="flex items-center gap-1">
-                      {consolidateItems(pkg.items).map((item, itemIdx) => (
-                        <span key={itemIdx} className="text-gray-300 text-sm">
-                          {item.quantity > 1 && (
-                            <span className="text-cyan-300 font-medium">{item.quantity}x </span>
-                          )}
-                          {item.productType}({item.size}){item.weight.toFixed(2)}kg
-                          {itemIdx < consolidateItems(pkg.items).length - 1 && <span className="text-gray-500"> + </span>}
-                        </span>
-                      ))}
-                      <span className="text-cyan-400 ml-2">= {pkg.weight.totalWeight.toFixed(2)}kg</span>
-                      <button
-                        onClick={() => togglePackageOptions(idx)}
-                        className="flex items-center gap-1 px-2 py-1 bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/30 rounded text-xs text-cyan-400 transition-colors ml-2"
-                      >
-                        <div className="flex items-center justify-center w-3 h-3">
-                          <div className={`w-1.5 h-1.5 border-r-2 border-b-2 border-cyan-400 transition-transform ${
-                            showPackageOptions[idx] ? 'transform rotate-225' : 'transform rotate-45'
-                          }`}></div>
-                        </div>
-                        Show All
-                      </button>
+                <div className="flex flex-col">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 flex-1">
+                      <span className="text-cyan-400 font-medium text-sm">Pkg {idx + 1}:</span>
+                      <div className="flex flex-wrap items-center gap-1 flex-1">
+                        {consolidateItems(pkg.items).slice(0, 2).map((item, itemIdx) => (
+                          <span key={itemIdx} className="text-gray-300 text-sm">
+                            {item.quantity > 1 && (
+                              <span className="text-cyan-300 font-medium">{item.quantity}x </span>
+                            )}
+                            {item.productType}({item.size}){item.weight.toFixed(2)}kg
+                            {itemIdx < Math.min(consolidateItems(pkg.items).length - 1, 1) && <span className="text-gray-500"> + </span>}
+                          </span>
+                        ))}
+                        {consolidateItems(pkg.items).length <= 2 && (
+                          <span className="text-cyan-400 ml-2">= {pkg.weight.totalWeight.toFixed(2)}kg</span>
+                        )}
+                      </div>
                     </div>
+                    {consolidateItems(pkg.items).length <= 2 && (
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => togglePackageOptions(idx)}
+                          className="flex items-center gap-1 px-2 py-1 bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/30 rounded text-xs text-cyan-400 transition-colors"
+                        >
+                          <div className="flex items-center justify-center w-3 h-3">
+                            <div className={`w-1.5 h-1.5 border-r-2 border-b-2 border-cyan-400 transition-transform ${
+                              showPackageOptions[idx] ? 'transform rotate-225' : 'transform rotate-45'
+                            }`}></div>
+                          </div>
+                          Show All
+                        </button>
+                        <span className="text-white font-medium text-sm font-mono w-20 text-right">
+                          ${getPackageCost(analysis, idx).toFixed(2)}
+                        </span>
+                      </div>
+                    )}
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-white font-medium text-sm font-mono">
-                      ${getPackageCost(analysis, idx).toFixed(2)}
-                    </span>
-                  </div>
+                  {/* Second row for overflow items */}
+                  {consolidateItems(pkg.items).length > 2 && (
+                    <div className="flex items-center justify-between mt-1">
+                      <div className="flex items-center gap-2 flex-1">
+                        <span className="text-cyan-400 font-medium text-sm opacity-0">Pkg {idx + 1}:</span>
+                        <div className="flex flex-wrap items-center gap-1 flex-1">
+                          {consolidateItems(pkg.items).slice(2).map((item, itemIdx) => (
+                            <span key={itemIdx + 2} className="text-gray-300 text-sm">
+                              <span className="text-gray-500">+ </span>
+                              {item.quantity > 1 && (
+                                <span className="text-cyan-300 font-medium">{item.quantity}x </span>
+                              )}
+                              {item.productType}({item.size}){item.weight.toFixed(2)}kg
+                              {itemIdx < consolidateItems(pkg.items).slice(2).length - 1 && <span className="text-gray-500"> + </span>}
+                            </span>
+                          ))}
+                          <span className="text-cyan-400 ml-2">= {pkg.weight.totalWeight.toFixed(2)}kg</span>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => togglePackageOptions(idx)}
+                          className="flex items-center gap-1 px-2 py-1 bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/30 rounded text-xs text-cyan-400 transition-colors"
+                        >
+                          <div className="flex items-center justify-center w-3 h-3">
+                            <div className={`w-1.5 h-1.5 border-r-2 border-b-2 border-cyan-400 transition-transform ${
+                              showPackageOptions[idx] ? 'transform rotate-225' : 'transform rotate-45'
+                            }`}></div>
+                          </div>
+                          Show All
+                        </button>
+                        <span className="text-white font-medium text-sm font-mono w-20 text-right">
+                          ${getPackageCost(analysis, idx).toFixed(2)}
+                        </span>
+                      </div>
+                    </div>
+                  )}
                 </div>
                 
                 {/* Package-Specific Debug Options */}

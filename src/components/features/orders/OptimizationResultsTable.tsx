@@ -253,6 +253,24 @@ export default function OptimizationResultsTable({
       .join(', ')
   }
 
+  // Helper function to get product type details for tooltip
+  const getProductTypeDetails = (orders: any[]): string => {
+    const productCounts: Record<string, number> = {}
+    
+    // Count products
+    orders.forEach(order => {
+      const productType = order['Product Type']
+      if (productType) {
+        productCounts[productType] = (productCounts[productType] || 0) + 1
+      }
+    })
+
+    // Format as "1x Sneakers\n2x Boots" etc
+    return Object.entries(productCounts)
+      .map(([type, count]) => `${count}x ${type}`)
+      .join('\n')
+  }
+
   // Helper function to get ALL P.Order#s from processed orders
   const getAllPOrderNumbers = (result: OptimizationResult): string => {
     // Try to get from processedOrders first
@@ -456,7 +474,7 @@ export default function OptimizationResultsTable({
                                              minWidth: '250px'
                                            }}>
                                         <div className="font-mono text-sm leading-relaxed">
-                                          {productTypeSummary || 'No Product Type found'}
+                                          {getProductTypeDetails(result.originalOrders) || 'No Product Type found'}
                                         </div>
                                         <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-6 border-r-6 border-t-6 border-transparent border-t-cyan-500"></div>
                                       </div>,
@@ -644,7 +662,7 @@ export default function OptimizationResultsTable({
                                            minWidth: '250px'
                                          }}>
                                       <div className="font-mono text-sm leading-relaxed">
-                                        {productTypeSummary || 'No Product Type found'}
+                                        {getProductTypeDetails(result.originalOrders) || 'No Product Type found'}
                                       </div>
                                       <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-6 border-r-6 border-t-6 border-transparent border-t-cyan-500"></div>
                                     </div>,

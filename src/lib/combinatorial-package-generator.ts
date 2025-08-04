@@ -56,10 +56,23 @@ export class CombinatorialPackageGenerator {
     
     // Convert partitions to package configurations
     const configurations: CombinatorialPackageConfiguration[] = []
+    const seenSignatures = new Set<string>()
     
     for (let i = 0; i < partitions.length; i++) {
       const partition = partitions[i]
-      const config = await this.createPackageConfiguration(partition, i + 1)
+      
+      // Create canonical form of partition for deduplication
+      const canonicalPartition = this.createCanonicalPartition(partition)
+      const signature = this.createPartitionSignature(canonicalPartition)
+      
+      // Skip if we've already seen this configuration
+      if (seenSignatures.has(signature)) {
+        continue
+      }
+      
+      seenSignatures.add(signature)
+      
+      const config = await this.createPackageConfiguration(canonicalPartition, configurations.length + 1)
       if (config) {
         configurations.push(config)
       }
@@ -271,43 +284,24 @@ export class CombinatorialPackageGenerator {
     const combinations: OrderItem[][][] = []
     const n = items.length
     
-    if (n === 2) {
-      // For 2 identical items: [2] or [1,1]
-      combinations.push([items]) // All together
-      combinations.push(items.map(item => [item])) // All separate
-    } else if (n === 3) {
-      // For 3 identical items: [3], [2,1], or [1,1,1]
-      combinations.push([items]) // All together: [3]
-      combinations.push([[items[0], items[1]], [items[2]]]) // 2+1 split: [2,1]
-      combinations.push(items.map(item => [item])) // All separate: [1,1,1]
-    } else if (n === 4) {
-      // For 4 identical items: [4], [3,1], [2,2], [2,1,1], [1,1,1,1]
-      combinations.push([items]) // All together: [4]
-      combinations.push([[items[0], items[1], items[2]], [items[3]]]) // 3+1: [3,1]
-      combinations.push([[items[0], items[1]], [items[2], items[3]]]) // 2+2: [2,2]
-      combinations.push([[items[0], items[1]], [items[2]], [items[3]]]) // 2+1+1: [2,1,1]
-      combinations.push(items.map(item => [item])) // All separate: [1,1,1,1]
-    } else if (n === 5) {
-      // For 5 identical items: [5], [4,1], [3,2], [3,1,1], [2,2,1], [2,1,1,1], [1,1,1,1,1]
-      combinations.push([items]) // All together: [5]
-      combinations.push([[...items.slice(0, 4)], [items[4]]]) // 4+1: [4,1]
-      combinations.push([[...items.slice(0, 3)], [...items.slice(3, 5)]]) // 3+2: [3,2]
-      combinations.push([[...items.slice(0, 3)], [items[3]], [items[4]]]) // 3+1+1: [3,1,1]
-      combinations.push([[items[0], items[1]], [items[2], items[3]], [items[4]]]) // 2+2+1: [2,2,1]
-      combinations.push([[items[0], items[1]], [items[2]], [items[3]], [items[4]]]) // 2+1+1+1: [2,1,1,1]
-      combinations.push(items.map(item => [item])) // All separate: [1,1,1,1,1]
-    } else {
-      // For larger quantities, generate key patterns
-      combinations.push([items]) // All together
-      if (n > 2) {
-        combinations.push([[...items.slice(0, -1)], [items[n-1]]]) // (n-1)+1 split
-      }
-      if (n >= 4) {
-        const half = Math.floor(n / 2)
-        combinations.push([items.slice(0, half), items.slice(half)]) // Roughly equal split
-      }
-      combinations.push(items.map(item => [item])) // All separate
-    }
+    // Use integer partition approach to generate unique distributions
+    const partitions = this.generateValidIntegerPartitions(n, this.getMaxQuantityPerPackage(items[0]))
+    
+    // Convert each partition to actual item distributions
+    partitions.forEach(partition => {
+      let itemIndex = 0
+      const configuration: OrderItem[][] = []
+      
+      partition.forEach(groupSize => {
+        const group: OrderItem[] = []
+        for (let i = 0; i < groupSize; i++) {
+          group.push(items[itemIndex++])
+        }
+        configuration.push(group)
+      })
+      
+      combinations.push(configuration)
+    })
     
     return combinations
   }
@@ -667,34 +661,164 @@ export class CombinatorialPackageGenerator {
   ): OrderItem[][][] {
     const combinations: OrderItem[][][] = []
     
-    // Strategy 1: Split constrained products, then distribute unconstrained items
-    const constrainedPackages: OrderItem[][] = []
+    // Separate constrained and unconstrained products
+    const constrainedProducts: [string, OrderItem[]][] = []
     const unconstrainedItems: OrderItem[] = []
     
     for (const [productKey, productItems] of Array.from(productGroups.entries())) {
       if (mustSplitProducts.has(productKey)) {
-        // Split this product into required packages
-        const maxPerPackage = this.getMaxQuantityPerPackage(productItems[0])
-        for (let i = 0; i < productItems.length; i += maxPerPackage) {
-          const chunk = productItems.slice(i, i + maxPerPackage)
-          constrainedPackages.push(chunk)
-        }
+        constrainedProducts.push([productKey, productItems])
       } else {
-        // These items can be distributed flexibly
         unconstrainedItems.push(...productItems)
       }
     }
     
-    // Generate different ways to distribute unconstrained items
-    if (unconstrainedItems.length === 0) {
-      // Only constrained products
-      combinations.push(constrainedPackages)
-    } else {
-      // Mix unconstrained items with constrained packages in different ways
-      combinations.push(...this.distributeUnconstrainedItems(constrainedPackages, unconstrainedItems))
+    if (constrainedProducts.length === 0) {
+      // No constrained products, use original logic
+      return this.generateCombinations(items)
+    }
+    
+    // Generate all valid ways to partition each constrained product
+    const constrainedPartitions = this.generateConstrainedProductPartitions(constrainedProducts)
+    
+    // For each combination of constrained partitions, distribute unconstrained items
+    for (const constrainedPartition of constrainedPartitions) {
+      if (unconstrainedItems.length === 0) {
+        // Only constrained products
+        combinations.push(constrainedPartition)
+      } else {
+        // Generate all ways to distribute unconstrained items across this partition
+        const distributedCombinations = this.distributeUnconstrainedItems(constrainedPartition, unconstrainedItems)
+        combinations.push(...distributedCombinations)
+      }
     }
     
     return combinations
+  }
+
+  /**
+   * Generate all valid ways to partition constrained products
+   */
+  private generateConstrainedProductPartitions(constrainedProducts: [string, OrderItem[]][]): OrderItem[][][] {
+    if (constrainedProducts.length === 0) return [[]]
+    
+    // For now, handle single constrained product case (most common)
+    // This can be extended to handle multiple constrained products later
+    if (constrainedProducts.length === 1) {
+      const [productKey, items] = constrainedProducts[0]
+      const maxPerPackage = this.getMaxQuantityPerPackage(items[0])
+      return this.generateAllValidPartitions(items, maxPerPackage)
+    }
+    
+    // For multiple constrained products, generate Cartesian product of their partitions
+    return this.generateMultipleConstrainedProductPartitions(constrainedProducts)
+  }
+  
+  /**
+   * Generate all valid ways to partition a single product type respecting quantity constraints
+   */
+  private generateAllValidPartitions(items: OrderItem[], maxPerPackage: number): OrderItem[][][] {
+    const partitions: OrderItem[][][] = []
+    const n = items.length
+    
+    if (n <= maxPerPackage) {
+      // Can fit in single package
+      partitions.push([items])
+    }
+    
+    // Generate all valid integer partitions of n with each part <= maxPerPackage
+    const validPartitionSizes = this.generateValidIntegerPartitions(n, maxPerPackage)
+    
+    for (const partitionSizes of validPartitionSizes) {
+      if (partitionSizes.length === 1 && partitionSizes[0] === n) {
+        continue // Skip single package case, already added above
+      }
+      
+      // Convert partition sizes to actual item partitions
+      const itemPartition: OrderItem[][] = []
+      let itemIndex = 0
+      
+      for (const size of partitionSizes) {
+        itemPartition.push(items.slice(itemIndex, itemIndex + size))
+        itemIndex += size
+      }
+      
+      partitions.push(itemPartition)
+    }
+    
+    return partitions
+  }
+  
+  /**
+   * Generate all valid integer partitions of n where each part is <= maxValue
+   */
+  private generateValidIntegerPartitions(n: number, maxValue: number): number[][] {
+    const partitions: number[][] = []
+    
+    const generatePartitionsRecursive = (remaining: number, maxPart: number, currentPartition: number[]) => {
+      if (remaining === 0) {
+        partitions.push([...currentPartition])
+        return
+      }
+      
+      // Try all possible values for the next part
+      for (let part = Math.min(remaining, maxPart, maxValue); part >= 1; part--) {
+        currentPartition.push(part)
+        generatePartitionsRecursive(remaining - part, part, currentPartition)
+        currentPartition.pop()
+      }
+    }
+    
+    generatePartitionsRecursive(n, maxValue, [])
+    
+    // Remove duplicates by converting to strings, using Set, then back to arrays
+    const uniquePartitions = Array.from(
+      new Set(partitions.map(p => p.join(',')))
+    ).map(s => s.split(',').map(Number))
+    
+    return uniquePartitions
+  }
+  
+  /**
+   * Generate partitions for multiple constrained products (Cartesian product approach)
+   */
+  private generateMultipleConstrainedProductPartitions(constrainedProducts: [string, OrderItem[]][]): OrderItem[][][] {
+    // Generate partitions for each constrained product
+    const allProductPartitions: OrderItem[][][][] = []
+    
+    for (const [productKey, items] of constrainedProducts) {
+      const maxPerPackage = this.getMaxQuantityPerPackage(items[0])
+      const productPartitions = this.generateAllValidPartitions(items, maxPerPackage)
+      allProductPartitions.push(productPartitions)
+    }
+    
+    // Generate Cartesian product of all partition combinations
+    const combinations: OrderItem[][][] = []
+    this.generateCartesianProduct(allProductPartitions, 0, [], combinations)
+    
+    return combinations
+  }
+  
+  /**
+   * Generate Cartesian product of partition combinations
+   */
+  private generateCartesianProduct(
+    allPartitions: OrderItem[][][][], 
+    index: number, 
+    current: OrderItem[][], 
+    result: OrderItem[][][]
+  ): void {
+    if (index === allPartitions.length) {
+      result.push([...current])
+      return
+    }
+    
+    for (const partition of allPartitions[index]) {
+      current.push(...partition)
+      this.generateCartesianProduct(allPartitions, index + 1, current, result)
+      // Remove the added packages
+      current.splice(current.length - partition.length, partition.length)
+    }
   }
 
   /**
@@ -706,56 +830,160 @@ export class CombinatorialPackageGenerator {
   ): OrderItem[][][] {
     const combinations: OrderItem[][][] = []
     
-    // Configuration A: All items in separate packages
-    const configA = [...constrainedPackages, ...unconstrainedItems.map(item => [item])]
-    if (this.isValidPackageConfiguration(configA)) {
-      combinations.push(configA)
+    if (unconstrainedItems.length === 0) {
+      return [constrainedPackages]
     }
     
-    // Configuration B: All unconstrained items together in one package
-    if (unconstrainedItems.length > 0 && this.isValidPackage(unconstrainedItems)) {
-      const configB = [...constrainedPackages, unconstrainedItems]
-      if (this.isValidPackageConfiguration(configB)) {
-        combinations.push(configB)
-      }
-    }
+    // Generate all possible ways to distribute unconstrained items
+    const distributionOptions = this.generateUnconstrainedDistributions(unconstrainedItems, constrainedPackages.length)
     
-    // Configuration C: Try to add unconstrained items to existing constrained packages
-    if (constrainedPackages.length > 0 && unconstrainedItems.length > 0) {
-      for (let i = 0; i < constrainedPackages.length; i++) {
-        const mixedPackage = [...constrainedPackages[i], ...unconstrainedItems]
+    for (const distribution of distributionOptions) {
+      const config = constrainedPackages.map(pkg => [...pkg])
+      let isValid = true
+      
+      // Apply the distribution
+      for (let i = 0; i < distribution.length; i++) {
+        const { packageIndex, items } = distribution[i]
         
-        // Only create this configuration if the mixed package is valid
-        if (this.isValidPackage(mixedPackage)) {
-          const configC = constrainedPackages.map((pkg, index) => 
-            index === i ? mixedPackage : [...pkg]
-          )
-          combinations.push(configC)
+        if (packageIndex === -1) {
+          // Create new package
+          config.push(items)
+        } else {
+          // Add to existing package
+          config[packageIndex].push(...items)
+        }
+        
+        // Validate the package
+        const targetPackage = packageIndex === -1 ? config[config.length - 1] : config[packageIndex]
+        if (!this.isValidPackage(targetPackage)) {
+          isValid = false
+          break
         }
       }
       
-      // Configuration D: Distribute unconstrained items across constrained packages
-      if (constrainedPackages.length > 1 && unconstrainedItems.length > 1) {
-        const configD = constrainedPackages.map(pkg => [...pkg])
-        let isValidDistribution = true
-        
-        unconstrainedItems.forEach((item, index) => {
-          const targetPackage = index % constrainedPackages.length
-          configD[targetPackage].push(item)
-          
-          // Check if this package is still valid after adding the item
-          if (!this.isValidPackage(configD[targetPackage])) {
-            isValidDistribution = false
-          }
-        })
-        
-        if (isValidDistribution) {
-          combinations.push(configD)
-        }
+      if (isValid) {
+        combinations.push(config)
       }
     }
     
     return combinations
+  }
+  
+  /**
+   * Generate all possible ways to distribute unconstrained items
+   */
+  private generateUnconstrainedDistributions(
+    unconstrainedItems: OrderItem[], 
+    numConstrainedPackages: number
+  ): Array<Array<{ packageIndex: number, items: OrderItem[] }>> {
+    const distributions: Array<Array<{ packageIndex: number, items: OrderItem[] }>> = []
+    
+    // Strategy 1: All unconstrained items in separate new packages
+    distributions.push(
+      unconstrainedItems.map(item => ({ packageIndex: -1, items: [item] }))
+    )
+    
+    // Strategy 2: All unconstrained items together in one new package
+    if (unconstrainedItems.length > 1) {
+      distributions.push([{ packageIndex: -1, items: unconstrainedItems }])
+    }
+    
+    // Strategy 3: Add all unconstrained items to each existing constrained package (one at a time)
+    for (let pkgIndex = 0; pkgIndex < numConstrainedPackages; pkgIndex++) {
+      distributions.push([{ packageIndex: pkgIndex, items: unconstrainedItems }])
+    }
+    
+    // Strategy 4: Distribute individual unconstrained items across existing packages
+    if (numConstrainedPackages > 1 && unconstrainedItems.length > 1) {
+      // Round-robin distribution
+      const roundRobinDistribution: Array<{ packageIndex: number, items: OrderItem[] }> = []
+      for (let i = 0; i < unconstrainedItems.length; i++) {
+        const targetPackage = i % numConstrainedPackages
+        const existingEntry = roundRobinDistribution.find(d => d.packageIndex === targetPackage)
+        if (existingEntry) {
+          existingEntry.items.push(unconstrainedItems[i])
+        } else {
+          roundRobinDistribution.push({ packageIndex: targetPackage, items: [unconstrainedItems[i]] })
+        }
+      }
+      distributions.push(roundRobinDistribution)
+    }
+    
+    // Strategy 5: Mix of existing packages and new packages
+    if (unconstrainedItems.length >= 2) {
+      // Put first item in first constrained package, rest in new packages
+      const mixedDistribution = [
+        { packageIndex: 0, items: [unconstrainedItems[0]] },
+        ...unconstrainedItems.slice(1).map(item => ({ packageIndex: -1, items: [item] }))
+      ]
+      distributions.push(mixedDistribution)
+      
+      // Put last item in first constrained package, rest in new packages
+      if (unconstrainedItems.length > 2) {
+        const mixedDistribution2 = [
+          ...unconstrainedItems.slice(0, -1).map(item => ({ packageIndex: -1, items: [item] })),
+          { packageIndex: 0, items: [unconstrainedItems[unconstrainedItems.length - 1]] }
+        ]
+        distributions.push(mixedDistribution2)
+      }
+    }
+    
+    return distributions
+  }
+
+  /**
+   * Create canonical form of a partition (sorted packages with sorted items)
+   */
+  private createCanonicalPartition(partition: OrderItem[][]): OrderItem[][] {
+    // Sort items within each package by product type, then size
+    const sortedPackages = partition.map(pkg => 
+      [...pkg].sort((a, b) => {
+        const typeCompare = a.productType.localeCompare(b.productType)
+        if (typeCompare !== 0) return typeCompare
+        return a.euSize.toString().localeCompare(b.euSize.toString())
+      })
+    )
+    
+    // Sort packages by: 1) number of items (desc), 2) total weight (desc), 3) first item type
+    return sortedPackages.sort((a, b) => {
+      // First by item count
+      if (a.length !== b.length) return b.length - a.length
+      
+      // Then by total weight
+      const weightA = a.reduce((sum, item) => sum + item.weight, 0)
+      const weightB = b.reduce((sum, item) => sum + item.weight, 0)
+      if (Math.abs(weightA - weightB) > 0.01) return weightB - weightA
+      
+      // Finally by first item type for consistency
+      if (a.length > 0 && b.length > 0) {
+        return a[0].productType.localeCompare(b[0].productType)
+      }
+      
+      return 0
+    })
+  }
+
+  /**
+   * Create a unique signature for a partition
+   */
+  private createPartitionSignature(partition: OrderItem[][]): string {
+    const packageSignatures = partition.map(pkg => {
+      // Count items by type and size
+      const itemCounts = new Map<string, number>()
+      pkg.forEach(item => {
+        const key = `${item.productType}-${item.euSize}`
+        itemCounts.set(key, (itemCounts.get(key) || 0) + 1)
+      })
+      
+      // Create package signature with item counts
+      return Array.from(itemCounts.entries())
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([key, count]) => `${count}x${key}`)
+        .join('+')
+    })
+    
+    // Join package signatures with | separator
+    return packageSignatures.join('|')
   }
 }
 
