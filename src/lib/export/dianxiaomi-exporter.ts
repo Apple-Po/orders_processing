@@ -1,5 +1,7 @@
 import { ProcessedOrder } from '@/types'
 import * as XLSX from 'xlsx'
+import { productsService } from '../storage/products'
+import { storage, STORES } from '../storage/base-storage'
 
 // Dianxiaomi template field structure
 export interface DianxiaomiExportField {
@@ -121,7 +123,7 @@ export class DianxiaomiExporter {
 
     for (const order of processedOrders) {
       // Handle each item in the order
-      const orderItems = this.extractOrderItems(order)
+      const orderItems = await this.extractOrderItems(order)
       
       for (const item of orderItems) {
         const exportField = await this.mapOrderToExportField(
@@ -139,10 +141,148 @@ export class DianxiaomiExporter {
   }
 
   /**
-   * Extract product value from order data with multiple fallback options
+   * Product type mapping cache
    */
-  private extractProductValue(data: any): number {
-    // Try multiple possible field names for product value
+  private productTypeMappingCache: Array<{
+    canonical_name: string;
+    aliases: string[];
+  }> | null = null;
+
+  /**
+   * Load product type mappings from storage
+   */
+  private async loadProductTypeMappings(): Promise<Array<{
+    canonical_name: string;
+    aliases: string[];
+  }>> {
+    if (this.productTypeMappingCache) {
+      console.log('Using cached product type mappings:', this.productTypeMappingCache.length, 'mappings');
+      return this.productTypeMappingCache;
+    }
+
+    try {
+      console.log('Loading product type mappings from storage...');
+      const mappings = await storage.get<Array<{
+        canonical_name: string;
+        aliases: string[];
+      }>>(STORES.MAPPINGS, 'product-type-mappings');
+      
+      console.log('Retrieved mappings from storage:', mappings ? mappings.length : 0, 'mappings');
+      this.productTypeMappingCache = mappings || [];
+      
+      if (this.productTypeMappingCache.length === 0) {
+        console.warn('No product type mappings found in storage - attempting to load from API');
+        
+        // Fallback: try to load from API
+        try {
+          const response = await fetch('/api/data/mappings');
+          if (response.ok) {
+            const data = await response.json();
+            this.productTypeMappingCache = data.productTypeMappings || [];
+            console.log('Loaded mappings from API:', this.productTypeMappingCache.length, 'mappings');
+            
+            // Store in cache for future use
+            if (this.productTypeMappingCache.length > 0) {
+              await storage.set(STORES.MAPPINGS, 'product-type-mappings', this.productTypeMappingCache);
+            }
+          }
+        } catch (apiError) {
+          console.error('Failed to load mappings from API:', apiError);
+        }
+      }
+      
+      return this.productTypeMappingCache;
+    } catch (error) {
+      console.error('Error loading product type mappings:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Normalize product type to match database format using existing mappings
+   */
+  private async normalizeProductType(productType: string): Promise<string> {
+    if (!productType) return ''
+    
+    const mappings = await this.loadProductTypeMappings();
+    
+    // Search through all mappings to find a match
+    for (const mapping of mappings) {
+      // Check if the product type matches any alias (case-insensitive)
+      const matchedAlias = mapping.aliases.find(alias => 
+        alias.toLowerCase() === productType.toLowerCase()
+      );
+      
+      if (matchedAlias) {
+        console.log(`Mapped product type: "${productType}" -> "${mapping.canonical_name}" (via alias: "${matchedAlias}")`)
+        return mapping.canonical_name;
+      }
+    }
+    
+    // Fallback: return the original product type (preserve case for database lookup)
+    console.log(`No mapping found, using original: "${productType}"`)
+    return productType
+  }
+
+  /**
+   * Get country-specific product value from Product Values Database
+   */
+  private async getCountrySpecificProductValue(
+    productType: string, 
+    countryCode: string
+  ): Promise<number | null> {
+    try {
+      // Normalize product type to match database format
+      const normalizedProductType = await this.normalizeProductType(productType)
+      
+      // Keep country code as uppercase for database lookup (database uses "US", "CA", etc.)
+      const normalizedCountryCode = countryCode.toUpperCase()
+      
+      console.log(`Looking up product value for: ${normalizedProductType} in ${normalizedCountryCode}`)
+      
+      const productValues = await productsService.getProductValues(normalizedProductType, normalizedCountryCode)
+      if (productValues && productValues.product_value > 0) {
+        console.log(`Found country-specific value: $${productValues.product_value}`)
+        return productValues.product_value
+      }
+      
+      // Try 'others' as fallback if specific country not found
+      if (normalizedCountryCode !== 'others') {
+        console.log(`Trying fallback 'others' for ${normalizedProductType}`)
+        const fallbackValues = await productsService.getProductValues(normalizedProductType, 'others')
+        if (fallbackValues && fallbackValues.product_value > 0) {
+          console.log(`Found fallback value: $${fallbackValues.product_value}`)
+          return fallbackValues.product_value
+        }
+      }
+      
+      console.log(`No product value found for ${normalizedProductType} in ${normalizedCountryCode}`)
+      return null
+    } catch (error) {
+      console.error('Error getting country-specific product value:', error)
+      return null
+    }
+  }
+
+  /**
+   * Extract product value from order data with multiple fallback options
+   * Now includes country-specific values from Product Values Database
+   */
+  private async extractProductValue(
+    data: any, 
+    productType: string = '', 
+    countryCode: string = ''
+  ): Promise<number> {
+    // First, try to get country-specific value from Product Values Database
+    if (productType && countryCode) {
+      const countrySpecificValue = await this.getCountrySpecificProductValue(productType, countryCode)
+      if (countrySpecificValue !== null) {
+        console.log(`Using country-specific value $${countrySpecificValue} for ${productType} in ${countryCode}`)
+        return countrySpecificValue
+      }
+    }
+
+    // Fallback to original CSV data fields
     const possibleFields = [
       'Unit Price',
       'unit_price', 
@@ -161,12 +301,13 @@ export class DianxiaomiExporter {
     for (const field of possibleFields) {
       const value = parseFloat(data[field])
       if (!isNaN(value) && value > 0) {
+        console.log(`Using CSV field value $${value} from field '${field}' for ${productType}`)
         return value
       }
     }
 
     // If no valid price found, log a warning and return a minimum value
-    console.warn(`No valid product value found for SKU: ${data.SKU || 'Unknown'}, Order: ${data['Order #'] || 'Unknown'}`)
+    console.warn(`No valid product value found for SKU: ${data.SKU || 'Unknown'}, Order: ${data['Order #'] || 'Unknown'}, Product: ${productType}, Country: ${countryCode}`)
     
     // Return minimum customs value instead of 0
     return PRODUCT_VALUE_CONFIG.MIN_CUSTOMS_VALUE
@@ -211,14 +352,14 @@ export class DianxiaomiExporter {
   /**
    * Extract individual items from processed order
    */
-  private extractOrderItems(order: ProcessedOrder): Array<{
+  private async extractOrderItems(order: ProcessedOrder): Promise<Array<{
     sku: string
     quantity: number
     unitPrice: number
     productType: string
     color: string
     size: string
-  }> {
+  }>> {
     const items: Array<{
       sku: string
       quantity: number
@@ -233,16 +374,28 @@ export class DianxiaomiExporter {
       const data = order.originalData as any
       const sku = data.SKU || ''
       const quantity = parseInt(data.Quantity) || 1
-      const unitPrice = this.extractProductValue(data)
+      const productType = data['Product Type'] || ''
+      const countryCode = data['Shipping Country'] || ''
+      
+      // Debug logging
+      console.log('Extracting order item:', {
+        sku,
+        productType,
+        countryCode,
+        availableFields: Object.keys(data)
+      })
+      
+      // Get country-specific product value
+      const unitPrice = await this.extractProductValue(data, productType, countryCode)
       
       // Validate the extracted price
-      this.validateProductValue(unitPrice, data['Product Type'] || '', sku)
+      this.validateProductValue(unitPrice, productType, sku)
       
       items.push({
         sku,
         quantity,
         unitPrice,
-        productType: data['Product Type'] || '',
+        productType,
         color: data.Color || '',
         size: data['Eu SIZE'] || ''
       })

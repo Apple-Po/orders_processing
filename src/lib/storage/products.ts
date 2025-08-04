@@ -81,17 +81,33 @@ export class ProductsService {
    */
   async getProductValues(productType: string, countryCode: string): Promise<ProductValues | null> {
     try {
-      const valuesMap = await storage.get<Record<string, ProductValues[]>>(
-        STORES.PRODUCTS, 
-        'product-values'
+      console.log(`ProductsService: Looking up product values for ${productType} in ${countryCode}`);
+      
+      // Get the raw product values array from storage  
+      const productValues = await storage.get<ProductValues[]>(
+        STORES.PRODUCT_VALUES, 
+        'values'
       );
       
-      if (!valuesMap) return null;
+      console.log(`ProductsService: Retrieved ${productValues ? productValues.length : 0} product values from storage`);
       
-      const key = `${productType}-${countryCode}`;
-      const values = valuesMap[key];
+      if (!productValues || productValues.length === 0) {
+        console.log('ProductsService: No product values found in storage');
+        return null;
+      }
       
-      return values && values.length > 0 ? values[0] : null;
+      // Find matching product value
+      const matchingValue = productValues.find(pv => 
+        pv.product_type === productType && pv.country_code === countryCode
+      );
+      
+      if (matchingValue) {
+        console.log(`ProductsService: Found matching value: $${matchingValue.product_value} for ${productType} in ${countryCode}`);
+      } else {
+        console.log(`ProductsService: No matching value found for ${productType} in ${countryCode}`);
+      }
+      
+      return matchingValue || null;
     } catch (error) {
       console.error('Error getting product values:', error);
       return null;
@@ -103,21 +119,14 @@ export class ProductsService {
    */
   async getAllProductValues(productType: string): Promise<ProductValues[]> {
     try {
-      const valuesMap = await storage.get<Record<string, ProductValues[]>>(
-        STORES.PRODUCTS, 
-        'product-values'
+      const productValues = await storage.get<ProductValues[]>(
+        STORES.PRODUCT_VALUES, 
+        'values'
       );
       
-      if (!valuesMap) return [];
+      if (!productValues) return [];
       
-      const results: ProductValues[] = [];
-      Object.entries(valuesMap).forEach(([key, values]) => {
-        if (key.startsWith(`${productType}-`)) {
-          results.push(...values);
-        }
-      });
-      
-      return results;
+      return productValues.filter(pv => pv.product_type === productType);
     } catch (error) {
       console.error('Error getting all product values:', error);
       return [];
@@ -364,17 +373,8 @@ export class ProductsService {
         }
       }
       
-      // Group by product_type and country for efficient lookup
-      const valuesMap: Record<string, ProductValues[]> = {};
-      productValues.forEach(pv => {
-        const key = `${pv.product_type}-${pv.country_code}`;
-        if (!valuesMap[key]) {
-          valuesMap[key] = [];
-        }
-        valuesMap[key].push(pv);
-      });
-      
-      await storage.set(STORES.PRODUCTS, 'product-values', valuesMap);
+      // Store the raw array directly (matching data-loader format)
+      await storage.set(STORES.PRODUCT_VALUES, 'values', productValues);
       return true;
     } catch (error) {
       console.error('Error updating product values:', error);

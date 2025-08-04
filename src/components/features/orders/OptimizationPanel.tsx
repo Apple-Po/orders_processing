@@ -333,6 +333,9 @@ export default function OptimizationPanel({
   const handleOptimization = useCallback(async () => {
     if (!optimizationEngine || isOptimizing) return
 
+    const startTime = Date.now();
+    const minDisplayTime = 3000; // 3 seconds minimum
+    console.log("🚀 LOADING SCREEN SHOULD BE VISIBLE NOW");
     setIsOptimizing(true)
     setHasRun(true)
     onOptimizationStart?.()
@@ -467,7 +470,20 @@ export default function OptimizationPanel({
         status: step.status === 'in_progress' ? 'error' : step.status 
       })))
     } finally {
-      setIsOptimizing(false)
+      // Ensure loading screen shows for minimum time
+      const elapsedTime = Date.now() - startTime
+      const remainingTime = Math.max(0, minDisplayTime - elapsedTime)
+      
+      if (remainingTime > 0) {
+        console.log(`⏰ Keeping loading screen visible for ${remainingTime}ms more`)
+        setTimeout(() => {
+          console.log('✅ Loading screen minimum time complete')
+          setIsOptimizing(false)
+        }, remainingTime)
+      } else {
+        console.log('✅ Optimization completed, hiding loading screen')
+        setIsOptimizing(false)
+      }
     }
   }, [optimizationEngine, processedOrders, onOptimizationComplete, onOptimizationStart, isOptimizing, pOrderResult, updateOptimizationProgress])
 
@@ -487,6 +503,15 @@ export default function OptimizationPanel({
     )
   }
 
+  // Show full-screen processing loader when optimizing
+  if (isOptimizing) {
+    return (
+      <CyberProcessingLoader 
+        title="Optimizing Packages"
+        subtitle="Calculating optimal shipping configurations and costs..."
+      />
+    )
+  }
 
   return (
     <div className="space-y-6">
@@ -498,7 +523,8 @@ export default function OptimizationPanel({
         />
       )}
 
-      {/* Optimization Control */}
+      {/* Optimization Control - Only show if no results yet */}
+      {optimizationResults.length === 0 && (
       <CyberCard title="Packages & Shipping Optimization">
         <div className="space-y-4">
           <div className="flex items-center justify-between">
@@ -526,6 +552,7 @@ export default function OptimizationPanel({
           )}
         </div>
       </CyberCard>
+      )}
 
       {/* Processing Summary */}
       {(uploadedOrders.length > 0 || processingHistory.length > 0) && (
@@ -922,3 +949,9 @@ export default function OptimizationPanel({
     </div>
   )
 }
+
+
+
+
+
+

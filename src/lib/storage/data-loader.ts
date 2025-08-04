@@ -79,6 +79,7 @@ export async function loadMappingData() {
     // Store in IndexedDB
     await storage.set(STORES.SELLER_ALIASES, 'aliases', data.sellerAliases || []);
     await storage.set(STORES.COLOR_CODES, 'codes', data.colorCodes || []);
+    await storage.set(STORES.MAPPINGS, 'product-type-mappings', data.productTypeMappings || []);
     
     return data;
   } catch (error) {
