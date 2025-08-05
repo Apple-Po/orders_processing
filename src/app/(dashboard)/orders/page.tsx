@@ -13,7 +13,7 @@ import OptimizationPanel from '@/components/features/orders/OptimizationPanel'
 import ExportPanel from '@/components/features/orders/ExportPanel'
 import { CyberCard } from '@/components/ui/cyber-card'
 import { CyberButton } from '@/components/ui/cyber-button'
-import { CyberProcessingLoader } from '@/components/ui/cyber-processing-loader'
+import CyberLoader from '@/components/ui/CyberLoader'
 
 
 export default function OrdersPage() {
@@ -24,7 +24,6 @@ export default function OrdersPage() {
   const [processingResult, setProcessingResult] = useState<POrderGenerationResult | null>(null)
   const [optimizationResults, setOptimizationResults] = useState<OptimizationResult[]>([])
   const [isProcessing, setIsProcessing] = useState(false)
-  const [isOptimizing, setIsOptimizing] = useState(false)
   const [currentStep, setCurrentStep] = useState<'upload' | 'date' | 'process' | 'optimize' | 'export' | 'results'>('upload')
   const [uploadFileName, setUploadFileName] = useState<string>('')
   const [processingHistory, setProcessingHistory] = useState<Array<{
@@ -151,7 +150,7 @@ export default function OrdersPage() {
 
   const handleOptimizationComplete = useCallback((results: OptimizationResult[]) => {
     setOptimizationResults(results)
-    setIsOptimizing(false)
+    // OptimizationPanel handles its own loading state
     
     // Add optimization completion to history
     const optimizationStep = {
@@ -167,7 +166,7 @@ export default function OrdersPage() {
   }, [])
 
   const handleOptimizationStart = useCallback(() => {
-    setIsOptimizing(true)
+    // OptimizationPanel handles its own loading state
   }, [])
 
   const handleUploadStart = useCallback(() => {
@@ -226,14 +225,7 @@ export default function OrdersPage() {
 
   return (
     <>
-      {/* Full-screen loading overlay when optimizing */}
-      {isOptimizing && (
-        <CyberProcessingLoader 
-          title="Optimizing Packages & Shipping"
-          subtitle="Analyzing configurations and calculating optimal shipping costs..."
-          className="fixed inset-0 z-50 bg-gray-900"
-        />
-      )}
+
       
       <div className="container mx-auto p-6 space-y-8">
       {/* Header */}
@@ -375,6 +367,7 @@ export default function OrdersPage() {
       {currentStep === 'optimize' && processingResult && (
         <div className="space-y-6">
           <OptimizationPanel
+            key="optimization-panel"
             processedOrders={processingResult.validOrders.filter(order => order.eligibleForPOrder).map(order => order.originalOrder)}
             pOrderResult={processingResult}
             onOptimizationComplete={handleOptimizationComplete}

@@ -1,10 +1,10 @@
 'use client'
 
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 import { CyberCard } from '@/components/ui/cyber-card'
 import { CyberButton } from '@/components/ui/cyber-button'
 import { CyberSpinner } from '@/components/ui/cyber-loading'
-import { CyberProcessingLoader } from '@/components/ui/cyber-processing-loader'
+import CyberLoader from '@/components/ui/CyberLoader'
 import { OrderRow } from '@/types'
 import { CostOptimizationEngine, OptimizationResult, OptimizedPackage, OptimizedConfiguration } from '@/lib/cost-optimization-engine'
 import { ShipmentNumberGenerator } from '@/lib/shipment-number-generator'
@@ -98,8 +98,24 @@ export default function OptimizationPanel({
   validationErrors
 }: OptimizationPanelProps) {
   const [optimizationEngine, setOptimizationEngine] = useState<CostOptimizationEngine | null>(null)
-  const [isInitializing, setIsInitializing] = useState(false)
-  const [isOptimizing, setIsOptimizing] = useState(false)
+  const [isInitializing, setIsInitializing] = useState(false) // Start as false - no initialization needed
+  const [showLoader, setShowLoader] = useState(false)
+  const optimizingRef = useRef(false)
+  
+  // Debug component lifecycle - FIXED VERSION
+  useEffect(() => {
+    console.log('🏗️ OptimizationPanel mounted - FIXED VERSION')
+    return () => {
+      console.log('🗑️ OptimizationPanel unmounted - FIXED VERSION')
+      // Reset ref on unmount to prevent stale state
+      optimizingRef.current = false
+    }
+  }, [])
+
+  // Debug showLoader changes
+  useEffect(() => {
+    console.log(`🔍 showLoader changed to: ${showLoader}`)
+  }, [showLoader])
   const [optimizationResults, setOptimizationResults] = useState<OptimizationResult[]>([])
   const [optimizationSummary, setOptimizationSummary] = useState<any | null>(null) // OptimizationSummary type is not defined in this file
   const [optimizationSteps, setOptimizationSteps] = useState<OptimizationStep[]>(OPTIMIZATION_STEPS)
@@ -113,56 +129,28 @@ export default function OptimizationPanel({
   const [showOptErrorsResize, setShowOptErrorsResize] = useState<boolean>(false)
   const [showValErrorsResize, setShowValErrorsResize] = useState<boolean>(false)
 
-  // Initialize optimization engine
-  useEffect(() => {
-    const initializeEngine = async () => {
-      setIsInitializing(true)
+  // Create optimization engine lazily when needed - no initialization blocking
+  const getOptimizationEngine = useCallback(() => {
+    if (!optimizationEngine) {
       try {
-        // Load configurable rules values
-        let dhlSurcharge = 0
-        let packageSplitThreshold = 0.20
-        
-        try {
-          const configResponse = await fetch('/api/configurable-rules')
-          if (configResponse.ok) {
-            const configRules = await configResponse.json()
-            const dhlRule = configRules.find((rule: any) => rule.id === 'dhl_fuel_surcharge')
-            const packageRule = configRules.find((rule: any) => rule.id === 'package_split_threshold')
-            
-            if (dhlRule) {
-              dhlSurcharge = dhlRule.value
-              console.log(`Using DHL fuel surcharge: ${dhlSurcharge}%`)
-            }
-            
-            if (packageRule) {
-              packageSplitThreshold = packageRule.value / 100 // Convert % to decimal (e.g., 20% -> 0.20)
-              console.log(`Using package split threshold: ${packageRule.value}% cost savings required`)
-            }
-          }
-        } catch (error) {
-          console.warn('Failed to load configurable rules, using defaults:', error)
-        }
-
+        console.log('🚀 Creating optimization engine on demand')
         const engine = new CostOptimizationEngine({
-          packageSplitThreshold: packageSplitThreshold,
+          packageSplitThreshold: 0.20,
           enableRulesEngine: true,
           enableMixedProducts: true,
-          dhlSurchargePercentage: dhlSurcharge,
+          dhlSurchargePercentage: 0,
           prioritizeExpress: false
         })
-        
-        await engine.initialize()
         setOptimizationEngine(engine)
+        console.log('✅ Optimization engine created successfully')
+        return engine
       } catch (error) {
-        console.error('Failed to initialize optimization engine:', error)
-        setOptimizationSteps(prev => prev.map(step => ({ ...step, status: 'error' })))
-      } finally {
-        setIsInitializing(false)
+        console.error('❌ Failed to create optimization engine:', error)
+        return null
       }
     }
-
-    initializeEngine()
-  }, [])
+    return optimizationEngine
+  }, [optimizationEngine])
 
   // Group orders by original order number for optimization
   const groupOrdersByOriginalOrder = useCallback((orders: OrderRow[]): Map<string, OrderRow[]> => {
@@ -331,12 +319,16 @@ export default function OptimizationPanel({
 
   // Run optimization
   const handleOptimization = useCallback(async () => {
-    if (!optimizationEngine || isOptimizing) return
+    const engine = getOptimizationEngine()
+    if (!engine || optimizingRef.current) {
+      console.log('⚠️ Optimization blocked - engine:', !!engine, 'optimizing:', optimizingRef.current)
+      return
+    }
 
-    const startTime = Date.now();
-    const minDisplayTime = 3000; // 3 seconds minimum
-    console.log("🚀 LOADING SCREEN SHOULD BE VISIBLE NOW");
-    setIsOptimizing(true)
+    console.log('🚀 Starting optimization')
+    const startTime = Date.now()
+    optimizingRef.current = true
+    setShowLoader(true)
     setHasRun(true)
     onOptimizationStart?.()
     
@@ -375,7 +367,7 @@ export default function OptimizationPanel({
         const singleGroupMap = new Map([[destination, orderGroup]])
         
         // Run optimization for this specific group with its shipping method
-        const groupResults = await optimizationEngine.optimizeOrders(
+        const groupResults = await engine.optimizeOrders(
           singleGroupMap,
           shippingMethod,
           (progress) => {
@@ -396,7 +388,7 @@ export default function OptimizationPanel({
       setOptimizationSteps(prev => prev.map(step => ({ ...step, status: 'completed', progress: 100 })))
       
       // Generate summary from all results
-      const summary = optimizationEngine.generateSummary(allResults)
+      const summary = engine.generateSummary(allResults)
       
       setOptimizationResults(allResults)
       setOptimizationSummary(summary)
@@ -459,9 +451,20 @@ export default function OptimizationPanel({
         }
       })
 
-      // Update results
+      const totalTime = Date.now() - startTime
+      console.log(`⏱️ Total optimization time: ${totalTime}ms`)
+
+      // Show loader for 2 seconds for visual feedback, then set results
+      console.log('⏱️ Loading: 2000ms for visual feedback')
+      await new Promise(resolve => setTimeout(resolve, 2000))
+      
+      // Hide loader and show results after delay
+      setShowLoader(false)
+      console.log('📊 Setting optimization results')
       setOptimizationResults(resultsWithShipmentNumbers)
+      console.log('📊 Results set, calling onOptimizationComplete callback')
       onOptimizationComplete(resultsWithShipmentNumbers)
+      console.log('📊 Callback completed')
 
     } catch (error) {
       console.error('Optimization failed:', error)
@@ -470,22 +473,12 @@ export default function OptimizationPanel({
         status: step.status === 'in_progress' ? 'error' : step.status 
       })))
     } finally {
-      // Ensure loading screen shows for minimum time
-      const elapsedTime = Date.now() - startTime
-      const remainingTime = Math.max(0, minDisplayTime - elapsedTime)
-      
-      if (remainingTime > 0) {
-        console.log(`⏰ Keeping loading screen visible for ${remainingTime}ms more`)
-        setTimeout(() => {
-          console.log('✅ Loading screen minimum time complete')
-          setIsOptimizing(false)
-        }, remainingTime)
-      } else {
-        console.log('✅ Optimization completed, hiding loading screen')
-        setIsOptimizing(false)
-      }
+      console.log('🔄 Optimization completed, resetting states')
+      optimizingRef.current = false
+      setShowLoader(false)
+      console.log('✅ Both optimizingRef and showLoader set to false')
     }
-  }, [optimizationEngine, processedOrders, onOptimizationComplete, onOptimizationStart, isOptimizing, pOrderResult, updateOptimizationProgress])
+  }, [getOptimizationEngine, processedOrders, onOptimizationComplete, onOptimizationStart, pOrderResult, updateOptimizationProgress])
 
   // Format currency
   const formatCurrency = (amount: number): string => {
@@ -503,59 +496,55 @@ export default function OptimizationPanel({
     )
   }
 
-  // Show full-screen processing loader when optimizing
-  if (isOptimizing) {
-    return (
-      <CyberProcessingLoader 
-        title="Optimizing Packages"
-        subtitle="Calculating optimal shipping configurations and costs..."
-      />
-    )
-  }
 
   return (
     <div className="space-y-6">
       {/* Optimization Results Table */}
-      {optimizationResults.length > 0 && (
+      {optimizationResults.length > 0 && !showLoader && (
         <OptimizationResultsTable 
           results={optimizationResults}
           showDetails={true}
         />
       )}
 
-      {/* Optimization Control - Only show if no results yet */}
-      {optimizationResults.length === 0 && (
-      <CyberCard title="Packages & Shipping Optimization">
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-lg font-semibold text-white">Ready to Optimize</h3>
-              <p className="text-gray-400">
-                {processedOrders.length} orders ready for package optimization
-              </p>
+      {/* Optimization Control - Show loader when showLoader is true, otherwise show control panel */}
+      {showLoader ? (
+        <CyberLoader 
+          title="Optimizing"
+          subtitle="Generating order numbers and validating data..."
+        />
+      ) : (
+        <CyberCard title="Packages & Shipping Optimization">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-semibold text-white">Ready to Optimize</h3>
+                <p className="text-gray-400">
+                  {processedOrders.length} orders ready for package optimization
+                </p>
+              </div>
+              <CyberButton
+                onClick={handleOptimization}
+                disabled={isProcessing || showLoader}
+                className="px-8 py-3 text-lg font-semibold"
+              >
+                RUN OPTIMIZATION
+              </CyberButton>
             </div>
-            <CyberButton
-              onClick={handleOptimization}
-              disabled={!optimizationEngine || isOptimizing || isProcessing}
-              className="px-8 py-3 text-lg font-semibold"
-            >
-              {isOptimizing ? 'OPTIMIZING...' : 'RUN OPTIMIZATION'}
-            </CyberButton>
-          </div>
 
-          {(!optimizationEngine || isProcessing) && (
-            <div className="bg-yellow-900/20 border border-yellow-500/30 rounded-[12px] p-4">
-              <p className="text-yellow-400 text-sm">
-                {!optimizationEngine ? '⚠️ Optimization engine initializing...' : '⚠️ Processing in progress...'}
-              </p>
-            </div>
-          )}
-        </div>
-      </CyberCard>
+            {isProcessing && (
+              <div className="bg-yellow-900/20 border border-yellow-500/30 rounded-[12px] p-4">
+                <p className="text-yellow-400 text-sm">
+                  ⚠️ Processing in progress...
+                </p>
+              </div>
+            )}
+          </div>
+        </CyberCard>
       )}
 
-      {/* Processing Summary */}
-      {(uploadedOrders.length > 0 || processingHistory.length > 0) && (
+      {/* Processing Summary - Only show after optimization has run */}
+      {(uploadedOrders.length > 0 || processingHistory.length > 0) && hasRun && !showLoader && (
         <CyberCard title="Processing Summary">
           {/* Session Stats with Optimization Metrics */}
           {uploadedOrders.length > 0 && (() => {
@@ -939,19 +928,6 @@ export default function OptimizationPanel({
         </CyberCard>
       )}
 
-      {/* Optimization Progress */}
-      {(isOptimizing || hasRun) && (
-        <OptimizationProgress 
-          steps={optimizationSteps}
-          isActive={isOptimizing}
-        />
-      )}
     </div>
   )
 }
-
-
-
-
-
-
