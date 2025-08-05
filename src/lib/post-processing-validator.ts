@@ -1,0 +1,382 @@
+/**
+ * Post-Processing Data Validator
+ * 
+ * Validates order data after P.Order# generation to identify issues
+ * that need to be addressed before proceeding to optimization.
+ */
+
+import { OrderRow } from '@/types'
+import { SpecialRulesEngine } from './special-rules-engine'
+
+export interface ValidationIssue {
+  orderId: string
+  pOrderNumber?: string
+  type: 'error' | 'warning' | 'info'
+  category: 'contact' | 'address' | 'product' | 'shipping' | 'general'
+  field: string
+  message: string
+  suggestion?: string
+  canAutoFix?: boolean
+}
+
+export interface ValidationResult {
+  orderId: string
+  pOrderNumber?: string
+  issues: ValidationIssue[]
+  hasErrors: boolean
+  hasWarnings: boolean
+  canProceed: boolean
+}
+
+export interface ValidationSummary {
+  totalOrders: number
+  ordersWithIssues: number
+  totalIssues: number
+  errorCount: number
+  warningCount: number
+  canProceedToOptimization: boolean
+  results: ValidationResult[]
+}
+
+export class PostProcessingValidator {
+  private specialRulesEngine: SpecialRulesEngine
+
+  constructor() {
+    this.specialRulesEngine = new SpecialRulesEngine()
+  }
+
+  /**
+   * Validate all orders after P.Order# generation
+   */
+  async validateOrders(orders: OrderRow[]): Promise<ValidationSummary> {
+    const results: ValidationResult[] = []
+    let totalIssues = 0
+    let errorCount = 0
+    let warningCount = 0
+
+    for (const order of orders) {
+      const result = await this.validateSingleOrder(order)
+      results.push(result)
+      
+      totalIssues += result.issues.length
+      errorCount += result.issues.filter(issue => issue.type === 'error').length
+      warningCount += result.issues.filter(issue => issue.type === 'warning').length
+    }
+
+    const ordersWithIssues = results.filter(result => result.issues.length > 0).length
+    const canProceedToOptimization = errorCount === 0 // Can proceed if no errors, warnings are okay
+
+    return {
+      totalOrders: orders.length,
+      ordersWithIssues,
+      totalIssues,
+      errorCount,
+      warningCount,
+      canProceedToOptimization,
+      results
+    }
+  }
+
+  /**
+   * Validate a single order
+   */
+  private async validateSingleOrder(order: OrderRow): Promise<ValidationResult> {
+    const issues: ValidationIssue[] = []
+    const orderId = order['Order #']
+    const pOrderNumber = order['P. Order #']
+
+    // Check for missing or empty contact number
+    this.validateContactNumber(order, issues)
+
+    // Check for address completeness
+    this.validateAddress(order, issues)
+
+    // Check for advanced address issues (PO Box, non-English characters)
+    this.validateAdvancedAddressIssues(order, issues)
+
+    // Check for product data completeness
+    this.validateProductData(order, issues)
+
+    // Check for shipping data
+    this.validateShippingData(order, issues)
+
+    const hasErrors = issues.some(issue => issue.type === 'error')
+    const hasWarnings = issues.some(issue => issue.type === 'warning')
+    const canProceed = !hasErrors
+
+    return {
+      orderId,
+      pOrderNumber,
+      issues,
+      hasErrors,
+      hasWarnings,
+      canProceed
+    }
+  }
+
+  /**
+   * Validate contact number
+   */
+  private validateContactNumber(order: OrderRow, issues: ValidationIssue[]): void {
+    const phone = order['Shipping Phone']
+    
+    if (!phone || phone.trim() === '') {
+      issues.push({
+        orderId: order['Order #'],
+        pOrderNumber: order['P. Order #'],
+        type: 'warning',
+        category: 'contact',
+        field: 'Shipping Phone',
+        message: 'Original contact number was missing',
+        suggestion: 'Contact number will be automatically substituted with default number during optimization',
+        canAutoFix: true
+      })
+    } else if (phone && phone.length < 8) {
+      issues.push({
+        orderId: order['Order #'],
+        pOrderNumber: order['P. Order #'],
+        type: 'warning',
+        category: 'contact',
+        field: 'Shipping Phone',
+        message: 'Contact number appears to be too short',
+        suggestion: 'Please verify the contact number is complete'
+      })
+    }
+  }
+
+  /**
+   * Validate address completeness
+   */
+  private validateAddress(order: OrderRow, issues: ValidationIssue[]): void {
+    const requiredFields = [
+      'Shipping Full Name',
+      'Shipping Address 1',
+      'Shipping City',
+      'Shipping Postal Code',
+      'Shipping Country'
+    ]
+
+    for (const field of requiredFields) {
+      const value = order[field as keyof OrderRow]
+      if (!value || (typeof value === 'string' && value.trim() === '')) {
+        issues.push({
+          orderId: order['Order #'],
+          pOrderNumber: order['P. Order #'],
+          type: 'error',
+          category: 'address',
+          field,
+          message: `${field} is required but missing or empty`,
+          suggestion: 'Please provide complete shipping address information'
+        })
+      }
+    }
+
+    // Check for address length limits (common shipping restrictions)
+    const address1 = order['Shipping Address 1']
+    if (address1 && address1.length > 100) {
+      issues.push({
+        orderId: order['Order #'],
+        pOrderNumber: order['P. Order #'],
+        type: 'warning',
+        category: 'address',
+        field: 'Shipping Address 1',
+        message: 'Address line 1 is very long and may be truncated by some carriers',
+        suggestion: 'Consider shortening the address or splitting into Address 2'
+      })
+    }
+  }
+
+  /**
+   * Validate advanced address issues (PO Box, non-English characters)
+   */
+  private validateAdvancedAddressIssues(order: OrderRow, issues: ValidationIssue[]): void {
+    // Check for PO Box addresses
+    const address1 = order['Shipping Address 1'] || ''
+    const address2 = order['Shipping Address 2'] || ''
+    const fullAddress = `${address1} ${address2}`.trim()
+
+    if (this.isPOBoxAddress(fullAddress)) {
+      issues.push({
+        orderId: order['Order #'],
+        pOrderNumber: order['P. Order #'],
+        type: 'warning',
+        category: 'address',
+        field: 'Shipping Address 1',
+        message: 'PO Box address detected - may have carrier restrictions',
+        suggestion: 'Some carriers may not deliver to PO Box addresses. Consider providing a physical address if possible.'
+      })
+    }
+
+    // Check for non-English characters in address fields
+    const addressFields = [
+      { field: 'Shipping Full Name', value: order['Shipping Full Name'] },
+      { field: 'Shipping Address 1', value: order['Shipping Address 1'] },
+      { field: 'Shipping City', value: order['Shipping City'] }
+    ]
+
+    for (const { field, value } of addressFields) {
+      if (value && this.hasNonEnglishCharacters(value)) {
+        issues.push({
+          orderId: order['Order #'],
+          pOrderNumber: order['P. Order #'],
+          type: 'warning',
+          category: 'address',
+          field,
+          message: `${field} contains non-English characters`,
+          suggestion: 'Some carriers prefer English-only addresses. Consider transliterating special characters.'
+        })
+      }
+    }
+  }
+
+  /**
+   * Check if address is a PO Box
+   */
+  private isPOBoxAddress(address: string): boolean {
+    if (!address) return false
+    
+    const poBoxPatterns = [
+      /p\.?o\.?\s*box/i,
+      /post\s*office\s*box/i,
+      /postal\s*box/i,
+      /po\s*box/i,
+      /p\s*o\s*box/i
+    ]
+
+    return poBoxPatterns.some(pattern => pattern.test(address))
+  }
+
+  /**
+   * Check if text contains non-English characters
+   */
+  private hasNonEnglishCharacters(text: string): boolean {
+    if (!text) return false
+    
+    // Check for characters outside basic Latin, numbers, and common punctuation
+    const englishOnlyPattern = /^[a-zA-Z0-9\s\-\.\,\'\"\(\)\&\#\/\@\:]*$/
+    return !englishOnlyPattern.test(text)
+  }
+
+  /**
+   * Validate product data
+   */
+  private validateProductData(order: OrderRow, issues: ValidationIssue[]): void {
+    const requiredFields = [
+      'Product Type',
+      'Color',
+      'Eu SIZE',
+      'Weight Kg'
+    ]
+
+    for (const field of requiredFields) {
+      const value = order[field as keyof OrderRow]
+      if (!value || (typeof value === 'string' && value.trim() === '')) {
+        issues.push({
+          orderId: order['Order #'],
+          pOrderNumber: order['P. Order #'],
+          type: 'error',
+          category: 'product',
+          field,
+          message: `${field} is required but missing or empty`,
+          suggestion: 'Please provide complete product information'
+        })
+      }
+    }
+
+    // Validate weight format
+    const weight = order['Weight Kg']
+    if (weight && !/^\d*\.?\d+$/.test(weight)) {
+      issues.push({
+        orderId: order['Order #'],
+        pOrderNumber: order['P. Order #'],
+        type: 'error',
+        category: 'product',
+        field: 'Weight Kg',
+        message: 'Weight must be a valid number',
+        suggestion: 'Use format like "1.5" or "2" for weight in kilograms'
+      })
+    }
+  }
+
+  /**
+   * Validate shipping data
+   */
+  private validateShippingData(order: OrderRow, issues: ValidationIssue[]): void {
+    const shippingMethod = order['shipping method']
+    const country = order['Shipping Country']
+
+    if (!shippingMethod) {
+      issues.push({
+        orderId: order['Order #'],
+        pOrderNumber: order['P. Order #'],
+        type: 'error',
+        category: 'shipping',
+        field: 'shipping method',
+        message: 'Shipping method is required',
+        suggestion: 'Select either "Standard" or "Express" shipping'
+      })
+    }
+
+    if (!country) {
+      issues.push({
+        orderId: order['Order #'],
+        pOrderNumber: order['P. Order #'],
+        type: 'error',
+        category: 'shipping',
+        field: 'Shipping Country',
+        message: 'Shipping country is required',
+        suggestion: 'Provide 2-letter country code (e.g., "US", "CA", "GB")'
+      })
+    } else if (country.length !== 2) {
+      issues.push({
+        orderId: order['Order #'],
+        pOrderNumber: order['P. Order #'],
+        type: 'warning',
+        category: 'shipping',
+        field: 'Shipping Country',
+        message: 'Country code should be 2 letters',
+        suggestion: 'Use ISO 2-letter country codes (e.g., "US", "CA", "GB")'
+      })
+    }
+  }
+
+  /**
+   * Auto-fix issues where possible
+   */
+  async autoFixIssues(orders: OrderRow[], validationResults: ValidationSummary): Promise<{
+    fixedOrders: OrderRow[]
+    fixedIssuesCount: number
+    remainingIssues: ValidationSummary
+  }> {
+    const fixedOrders = [...orders]
+    let fixedIssuesCount = 0
+
+    for (const result of validationResults.results) {
+      const orderIndex = fixedOrders.findIndex(order => order['Order #'] === result.orderId)
+      if (orderIndex === -1) continue
+
+      const order = fixedOrders[orderIndex]
+      
+      for (const issue of result.issues) {
+        if (issue.canAutoFix && issue.category === 'contact' && issue.field === 'Shipping Phone') {
+          // Apply contact substitution using special rules engine
+          const processedResult = this.specialRulesEngine.processOrder(order)
+          if (processedResult.appliedRules.includes('contact_substitution')) {
+            // Update the order with the processed version
+            Object.assign(order, processedResult.processedOrder)
+            fixedIssuesCount++
+          }
+        }
+      }
+    }
+
+    // Re-validate after fixes
+    const remainingIssues = await this.validateOrders(fixedOrders)
+
+    return {
+      fixedOrders,
+      fixedIssuesCount,
+      remainingIssues
+    }
+  }
+}

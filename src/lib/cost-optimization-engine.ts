@@ -277,6 +277,7 @@ export class CostOptimizationEngine {
       destination,
       state,
       shippingMethod,
+      shippingAddress,
       progressCallback
     )
 
@@ -417,6 +418,7 @@ export class CostOptimizationEngine {
     destination: string,
     state: string,
     shippingMethod: 'Standard' | 'Express' = 'Standard',
+    shippingAddress?: string,
     progressCallback?: OptimizationProgressCallback
   ): Promise<OptimizedConfiguration[]> {
     const optimizedConfigs: OptimizedConfiguration[] = []
@@ -430,7 +432,8 @@ export class CostOptimizationEngine {
         weight: pkg.weight.totalWeight,
         country: destination,
         state: state || undefined, // Only pass state if it exists
-        shippingMethod
+        shippingMethod,
+        shippingAddress: shippingAddress || undefined // Pass shipping address for PO Box checking
       }))
       
       try {

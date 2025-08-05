@@ -3,16 +3,18 @@
 import { useState, useCallback, useMemo } from 'react'
 import { OrderRow } from './CsvUploader'
 import { POrderGenerator, POrderGenerationResult } from '@/lib/porder-generator'
+import { PostProcessingValidator, ValidationSummary } from '@/lib/post-processing-validator'
 import { CyberCard } from '@/components/ui/cyber-card'
 import { CyberButton } from '@/components/ui/cyber-button'
 import CyberLoader from '@/components/ui/CyberLoader'
 import TableControls from '@/components/ui/TableControls'
+import ValidationResultsPanel from './ValidationResultsPanel'
 
 
 interface ProcessingPanelProps {
   orders: OrderRow[]
   selectedDate: Date | null
-  onProcessingComplete: (result: POrderGenerationResult) => void
+  onProcessingComplete: (result: POrderGenerationResult, validationSummary: ValidationSummary) => void
   onProcessingStart?: () => void
   isProcessing?: boolean
 }
@@ -36,11 +38,15 @@ export default function ProcessingPanel({
   const [processingSteps, setProcessingSteps] = useState<ProcessingStep[]>([])
   const [currentStep, setCurrentStep] = useState<number>(0)
   const [processingResult, setProcessingResult] = useState<POrderGenerationResult | null>(null)
+  const [validationSummary, setValidationSummary] = useState<ValidationSummary | null>(null)
   const [processingErrors, setProcessingErrors] = useState<string[]>([])
   const [searchTerm, setSearchTerm] = useState<string>('')
   const [statusFilter, setStatusFilter] = useState<'all' | 'generated' | 'skipped'>('all')
   const [tableHeight, setTableHeight] = useState<number>(460) // Default height increased by 20% (384 * 1.2 = 460)
   const [isResizing, setIsResizing] = useState<boolean>(false)
+  const [showValidation, setShowValidation] = useState<boolean>(false)
+  const [isAutoFixing, setIsAutoFixing] = useState<boolean>(false)
+  const [updatedOrders, setUpdatedOrders] = useState<OrderRow[]>(orders)
 
   const canProcess = useMemo(() => {
     return orders.length > 0 && selectedDate && !isProcessing
@@ -132,6 +138,13 @@ export default function ProcessingPanel({
         id: 'generation',
         title: 'P.Order# Generation',
         description: 'Generating P.Order# numbers with proper formatting',
+        status: 'pending',
+        progress: 0
+      },
+      {
+        id: 'validation',
+        title: 'Data Validation',
+        description: 'Validating processed orders for missing data and issues',
         status: 'pending',
         progress: 0
       },
@@ -238,13 +251,34 @@ export default function ProcessingPanel({
         details: `Generated ${result.stats.generatedPOrders} P.Order# numbers`
       })
 
-      // Step 6: Results Finalization
+      // Step 6: Data Validation
       setCurrentStep(5)
       updateStep(5, { status: 'in_progress', progress: 0 })
       
-      await new Promise(resolve => setTimeout(resolve, 200))
+      // Get orders with P.Order# numbers for validation
+      const ordersWithPOrderNumbers = result.processedOrders.map(processedOrder => ({
+        ...processedOrder.originalOrder,
+        'P. Order #': processedOrder.pOrderNumber || processedOrder.originalOrder['Order #']
+      })) as OrderRow[]
+      
+      // Run validation
+      const validator = new PostProcessingValidator()
+      const validationResult = await validator.validateOrders(ordersWithPOrderNumbers)
+      setValidationSummary(validationResult)
       
       updateStep(5, { 
+        status: 'completed', 
+        progress: 100, 
+        details: `Found ${validationResult.totalIssues} validation issues (${validationResult.errorCount} errors, ${validationResult.warningCount} warnings)`
+      })
+
+      // Step 7: Results Finalization
+      setCurrentStep(6)
+      updateStep(6, { status: 'in_progress', progress: 0 })
+      
+      await new Promise(resolve => setTimeout(resolve, 200))
+      
+      updateStep(6, { 
         status: 'completed', 
         progress: 100,
         details: `Processing complete with ${result.errors.length} errors`
@@ -252,7 +286,14 @@ export default function ProcessingPanel({
 
       setProcessingResult(result)
       setProcessingErrors(result.errors)
-      onProcessingComplete(result)
+      setUpdatedOrders(ordersWithPOrderNumbers)
+      
+      // Show validation results if there are any issues
+      if (validationResult.totalIssues > 0) {
+        setShowValidation(true)
+      }
+      
+      onProcessingComplete(result, validationResult)
 
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Unknown processing error'
@@ -310,6 +351,46 @@ export default function ProcessingPanel({
     a.click()
     URL.revokeObjectURL(url)
   }, [processingErrors])
+
+  // Validation handling functions
+  const handleOrdersUpdated = useCallback((newOrders: OrderRow[]) => {
+    setUpdatedOrders(newOrders)
+  }, [])
+
+  const handleAutoFix = useCallback(async () => {
+    if (!validationSummary) return
+    
+    setIsAutoFixing(true)
+    try {
+      const validator = new PostProcessingValidator()
+      const { fixedOrders, fixedIssuesCount, remainingIssues } = await validator.autoFixIssues(updatedOrders, validationSummary)
+      
+      setUpdatedOrders(fixedOrders)
+      setValidationSummary(remainingIssues)
+      
+      // Show success message
+      console.log(`Auto-fixed ${fixedIssuesCount} issues`)
+    } catch (error) {
+      console.error('Auto-fix failed:', error)
+    } finally {
+      setIsAutoFixing(false)
+    }
+  }, [validationSummary, updatedOrders])
+
+  const handleProceedToOptimization = useCallback(() => {
+    if (validationSummary?.canProceedToOptimization && processingResult) {
+      // Update the processing result with the updated orders
+      const updatedResult = {
+        ...processingResult,
+        processedOrders: processingResult.processedOrders.map(processedOrder => {
+          const updatedOrder = updatedOrders.find(order => order['Order #'] === processedOrder.originalOrder['Order #'])
+          return updatedOrder ? { ...processedOrder, originalOrder: updatedOrder } : processedOrder
+        })
+      }
+      onProcessingComplete(updatedResult, validationSummary)
+      setShowValidation(false)
+    }
+  }, [validationSummary, processingResult, updatedOrders, onProcessingComplete])
 
   return (
     <div className="space-y-6">
@@ -503,6 +584,18 @@ export default function ProcessingPanel({
             ))}
           </div>
         </CyberCard>
+      )}
+
+      {/* Validation Results Panel */}
+      {showValidation && validationSummary && (
+        <ValidationResultsPanel
+          validationSummary={validationSummary}
+          orders={updatedOrders}
+          onOrdersUpdated={handleOrdersUpdated}
+          onAutoFix={handleAutoFix}
+          onProceedToOptimization={handleProceedToOptimization}
+          isAutoFixing={isAutoFixing}
+        />
       )}
     </div>
   )

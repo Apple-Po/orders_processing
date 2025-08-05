@@ -74,6 +74,7 @@ interface StateAwarePackage {
   country: string
   state?: string
   shippingMethod?: 'Standard' | 'Express'
+  shippingAddress?: string
 }
 
 interface CarrierAPIResponse {
@@ -214,7 +215,8 @@ export class DynamicShippingEngine {
     weight: number, 
     country: string,
     state?: string,
-    shippingMethod: 'Standard' | 'Express' = 'Standard'
+    shippingMethod: 'Standard' | 'Express' = 'Standard',
+    shippingAddress?: string
   ): Promise<PackageShippingOptions> {
     if (!this.isInitialized) {
       await this.initialize()
@@ -222,7 +224,7 @@ export class DynamicShippingEngine {
 
     // Use the new state-aware shipping calculator if available
     if (this.shippingCalculator) {
-      return this.calculateShippingStateAware(packageId, weight, country, state, shippingMethod)
+      return this.calculateShippingStateAware(packageId, weight, country, state, shippingMethod, shippingAddress)
     }
 
     // Fallback to legacy method for backward compatibility
@@ -237,7 +239,8 @@ export class DynamicShippingEngine {
     weight: number, 
     country: string,
     state?: string,
-    shippingMethod: 'Standard' | 'Express' = 'Standard'
+    shippingMethod: 'Standard' | 'Express' = 'Standard',
+    shippingAddress?: string
   ): Promise<PackageShippingOptions> {
     try {
       // Create a mock package for the shipping calculator
@@ -255,7 +258,8 @@ export class DynamicShippingEngine {
         mockPackage,
         country,
         shippingMethod,
-        state
+        state,
+        shippingAddress
       )
 
       // Convert shipping quotes to ShippingResult format
@@ -408,7 +412,8 @@ export class DynamicShippingEngine {
           pkg.weight, 
           pkg.country, 
           pkg.state,
-          pkg.shippingMethod
+          pkg.shippingMethod,
+          pkg.shippingAddress
         )
       )
     )

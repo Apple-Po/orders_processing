@@ -4,6 +4,7 @@ import { useState, useCallback, useMemo } from 'react'
 import { OrderRow } from '@/components/features/orders/CsvUploader'
 import { POrderGenerationResult } from '@/lib/porder-generator'
 import { OptimizationResult } from '@/lib/cost-optimization-engine'
+import { ValidationSummary } from '@/lib/post-processing-validator'
 import { indexedDBStorage } from '@/lib/indexeddb-storage'
 import { CyberDateSelector } from '@/components/ui/cyber-date-selector'
 import TableControls from '@/components/ui/TableControls'
@@ -118,7 +119,7 @@ export default function OrdersPage() {
     setCurrentStep('process')
   }, [])
 
-  const handleProcessingComplete = useCallback(async (result: POrderGenerationResult) => {
+  const handleProcessingComplete = useCallback(async (result: POrderGenerationResult, validationSummary?: ValidationSummary) => {
     setProcessingResult(result)
     setIsProcessing(false) // Stop the loader
     
@@ -131,7 +132,23 @@ export default function OrdersPage() {
     }
     setProcessingHistory(prev => [...prev, processingStep])
     
-    setCurrentStep('optimize')
+    // Add validation step to history if validation was performed
+    if (validationSummary) {
+      const validationStep = {
+        step: 'Data Validation',
+        status: validationSummary.errorCount > 0 ? 'error' as const : 'completed' as const,
+        timestamp: new Date(),
+        details: validationSummary.errorCount > 0 
+          ? `❌ Found ${validationSummary.errorCount} errors that must be fixed before optimization`
+          : `✅ Validation complete: ${validationSummary.warningCount} warnings found`
+      }
+      setProcessingHistory(prev => [...prev, validationStep])
+    }
+    
+    // Only proceed to optimization if validation passed or no validation issues
+    if (!validationSummary || validationSummary.canProceedToOptimization) {
+      setCurrentStep('optimize')
+    }
     
     // Store in IndexedDB
     try {
