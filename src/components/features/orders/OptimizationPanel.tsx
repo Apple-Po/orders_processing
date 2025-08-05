@@ -129,8 +129,8 @@ export default function OptimizationPanel({
   const [showOptErrorsResize, setShowOptErrorsResize] = useState<boolean>(false)
   const [showValErrorsResize, setShowValErrorsResize] = useState<boolean>(false)
 
-  // Create optimization engine lazily when needed - no initialization blocking
-  const getOptimizationEngine = useCallback(() => {
+  // Create and initialize optimization engine lazily when needed
+  const getOptimizationEngine = useCallback(async () => {
     if (!optimizationEngine) {
       try {
         console.log('🚀 Creating optimization engine on demand')
@@ -141,11 +141,13 @@ export default function OptimizationPanel({
           dhlSurchargePercentage: 0,
           prioritizeExpress: false
         })
+        console.log('🔧 Initializing optimization engine...')
+        await engine.initialize()
         setOptimizationEngine(engine)
-        console.log('✅ Optimization engine created successfully')
+        console.log('✅ Optimization engine created and initialized successfully')
         return engine
       } catch (error) {
-        console.error('❌ Failed to create optimization engine:', error)
+        console.error('❌ Failed to create/initialize optimization engine:', error)
         return null
       }
     }
@@ -319,9 +321,14 @@ export default function OptimizationPanel({
 
   // Run optimization
   const handleOptimization = useCallback(async () => {
-    const engine = getOptimizationEngine()
-    if (!engine || optimizingRef.current) {
-      console.log('⚠️ Optimization blocked - engine:', !!engine, 'optimizing:', optimizingRef.current)
+    if (optimizingRef.current) {
+      console.log('⚠️ Optimization blocked - already optimizing')
+      return
+    }
+
+    const engine = await getOptimizationEngine()
+    if (!engine) {
+      console.log('⚠️ Optimization blocked - failed to get engine')
       return
     }
 
