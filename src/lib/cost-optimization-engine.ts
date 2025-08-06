@@ -281,14 +281,8 @@ export class CostOptimizationEngine {
       progressCallback
     )
 
-    // Collect package-level errors and add to allErrors
-    optimizedConfigurations.forEach(config => {
-      config.packages.forEach(pkg => {
-        if (pkg.errors && pkg.errors.length > 0) {
-          allErrors.push(...pkg.errors)
-        }
-      })
-    })
+    // Note: We'll collect errors from the optimal configuration later, 
+    // not from all configurations to avoid false error reporting
 
     // Step 4: Find optimal configuration
     progressCallback?.({
@@ -301,6 +295,24 @@ export class CostOptimizationEngine {
     })
     
     const optimalConfig = this.findOptimalConfiguration(optimizedConfigurations)
+    
+    // Collect errors only from the optimal configuration (if it exists)
+    if (optimalConfig) {
+      optimalConfig.packages.forEach(pkg => {
+        if (pkg.errors && pkg.errors.length > 0) {
+          allErrors.push(...pkg.errors)
+        }
+      })
+    } else {
+      // If no optimal configuration found, collect errors from all configurations
+      optimizedConfigurations.forEach(config => {
+        config.packages.forEach(pkg => {
+          if (pkg.errors && pkg.errors.length > 0) {
+            allErrors.push(...pkg.errors)
+          }
+        })
+      })
+    }
     
     progressCallback?.({
       currentStep: 'selection',

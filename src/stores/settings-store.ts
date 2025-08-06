@@ -29,6 +29,33 @@ const defaultSettings: UserSettings = {
   export_preferences: {
     include_failed_orders: true,
     auto_download_reports: false
+  },
+  hs_code_formats: {
+    DHL: {
+      format_pattern: 'XXXX.XX.XX',
+      separator: '.',
+      total_digits: 8
+    },
+    YUN: {
+      format_pattern: 'XXXXXXXX',
+      separator: '',
+      total_digits: 8
+    },
+    'SF Express': {
+      format_pattern: 'XXXX-XX-XX',
+      separator: '-',
+      total_digits: 8
+    },
+    'China Post': {
+      format_pattern: 'XXXXXXXX',
+      separator: '',
+      total_digits: 8
+    },
+    default: {
+      format_pattern: 'XXXX.XX.XX',
+      separator: '.',
+      total_digits: 8
+    }
   }
 };
 
@@ -43,6 +70,7 @@ export const useSettingsStore = create<SettingsState>()(
 
         // Load settings from JSON file
         loadSettings: async () => {
+          console.log('Settings Store - Loading settings, current hs_code_formats:', get().hs_code_formats);
           set({ isLoading: true, error: null });
           
           try {
@@ -88,6 +116,10 @@ export const useSettingsStore = create<SettingsState>()(
               export_preferences: {
                 ...currentSettings.export_preferences,
                 ...newSettings.export_preferences
+              },
+              hs_code_formats: {
+                ...currentSettings.hs_code_formats,
+                ...newSettings.hs_code_formats
               }
             };
             
@@ -137,7 +169,8 @@ export const useSettingsStore = create<SettingsState>()(
             dhl_surcharge_percentage: currentSettings.dhl_surcharge_percentage,
             default_contact_number: currentSettings.default_contact_number,
             processing_date_preference: currentSettings.processing_date_preference,
-            export_preferences: currentSettings.export_preferences
+            export_preferences: currentSettings.export_preferences,
+            hs_code_formats: currentSettings.hs_code_formats
           };
           
           return JSON.stringify(settingsToExport, null, 2);
@@ -180,6 +213,7 @@ export const useSettingsStore = create<SettingsState>()(
           default_contact_number: state.default_contact_number,
           processing_date_preference: state.processing_date_preference,
           export_preferences: state.export_preferences,
+          hs_code_formats: state.hs_code_formats,
           lastSaved: state.lastSaved
         })
       }

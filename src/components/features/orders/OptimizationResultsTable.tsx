@@ -18,6 +18,7 @@ const SHIPPING_METHOD_MAP = {
   'Yun Island': 'Yun Island',
   'Yun A01': 'Yun A01',
   'CP e-packet': 'CP e-packet',
+  'e-packet': 'e-packet', // Raw method name from carrier data
   'DHL': 'DHL'
 } as const
 

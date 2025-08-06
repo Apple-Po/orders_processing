@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback, useMemo } from 'react'
+import { useState, useCallback, useMemo, useEffect } from 'react'
 import { OrderRow } from './CsvUploader'
 import { POrderGenerator, POrderGenerationResult } from '@/lib/porder-generator'
 import { PostProcessingValidator, ValidationSummary } from '@/lib/post-processing-validator'
@@ -47,8 +47,19 @@ export default function ProcessingPanel({
   const [tableHeight, setTableHeight] = useState<number>(460) // Default height increased by 20% (384 * 1.2 = 460)
   const [isResizing, setIsResizing] = useState<boolean>(false)
   const [showValidation, setShowValidation] = useState<boolean>(false)
-  const [isAutoFixing, setIsAutoFixing] = useState<boolean>(false)
   const [updatedOrders, setUpdatedOrders] = useState<OrderRow[]>(orders)
+
+  // Keep updatedOrders in sync with orders prop and reset related state
+  useEffect(() => {
+    setUpdatedOrders(orders)
+    // Reset validation and processing state when new orders are loaded
+    setValidationSummary(null)
+    setProcessingResult(null)
+    setShowValidation(false)
+    setProcessingErrors([])
+    setProcessingSteps([])
+    setCurrentStep(0)
+  }, [orders])
 
   const canProcess = useMemo(() => {
     return orders.length > 0 && selectedDate && !isProcessing
@@ -358,45 +369,7 @@ export default function ProcessingPanel({
     URL.revokeObjectURL(url)
   }, [processingErrors])
 
-  // Validation handling functions
-  const handleOrdersUpdated = useCallback((newOrders: OrderRow[]) => {
-    setUpdatedOrders(newOrders)
-  }, [])
-
-  const handleAutoFix = useCallback(async () => {
-    if (!validationSummary) return
-    
-    setIsAutoFixing(true)
-    try {
-      const validator = new PostProcessingValidator()
-      const { fixedOrders, fixedIssuesCount, remainingIssues } = await validator.autoFixIssues(updatedOrders, validationSummary)
-      
-      setUpdatedOrders(fixedOrders)
-      setValidationSummary(remainingIssues)
-      
-      // Show success message
-      console.log(`Auto-fixed ${fixedIssuesCount} issues`)
-    } catch (error) {
-      console.error('Auto-fix failed:', error)
-    } finally {
-      setIsAutoFixing(false)
-    }
-  }, [validationSummary, updatedOrders])
-
-  const handleProceedToOptimization = useCallback(() => {
-    if (validationSummary?.canProceedToOptimization && processingResult) {
-      // Update the processing result with the updated orders
-      const updatedResult = {
-        ...processingResult,
-        processedOrders: processingResult.processedOrders.map(processedOrder => {
-          const updatedOrder = updatedOrders.find(order => order['Order #'] === processedOrder.originalOrder['Order #'])
-          return updatedOrder ? { ...processedOrder, originalOrder: updatedOrder } : processedOrder
-        })
-      }
-      onProcessingComplete(updatedResult, validationSummary)
-      setShowValidation(false)
-    }
-  }, [validationSummary, processingResult, updatedOrders, onProcessingComplete])
+  // Validation handling functions - removed since buttons are no longer used
 
   return (
     <div className="space-y-6">
@@ -597,10 +570,6 @@ export default function ProcessingPanel({
         <ValidationResultsPanel
           validationSummary={validationSummary}
           orders={updatedOrders}
-          onOrdersUpdated={handleOrdersUpdated}
-          onAutoFix={handleAutoFix}
-          onProceedToOptimization={handleProceedToOptimization}
-          isAutoFixing={isAutoFixing}
         />
       )}
     </div>

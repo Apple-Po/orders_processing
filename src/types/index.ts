@@ -34,6 +34,8 @@ export interface ProcessedOrder {
     carrierBreakdown?: { carrier: string, method: string, cost: number, packageId: string }[]
     individualPackageCosts?: number[]
   }
+  // Include complete optimization result for export processing
+  optimizationResult?: any
   processingStatus: 'success' | 'failed' | 'warning'
   appliedRules: string[]
   warnings: string[]

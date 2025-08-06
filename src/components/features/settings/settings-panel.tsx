@@ -35,6 +35,11 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose })
   };
   
   const [tempSettings, setTempSettings] = useState(currentSettings);
+  
+  // Update tempSettings when store data changes
+  React.useEffect(() => {
+    setTempSettings(currentSettings);
+  }, [JSON.stringify(currentSettings)]);
 
   const handleSave = async () => {
     // Update core settings

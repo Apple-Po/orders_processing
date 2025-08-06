@@ -445,27 +445,47 @@ export class PostProcessingValidator {
     const fixedOrders = [...orders]
     let fixedIssuesCount = 0
 
+    console.log('AutoFix: Starting with', validationResults.results.length, 'order results')
+
     for (const result of validationResults.results) {
       const orderIndex = fixedOrders.findIndex(order => order['Order #'] === result.orderId)
-      if (orderIndex === -1) continue
+      if (orderIndex === -1) {
+        console.log('AutoFix: Order not found:', result.orderId)
+        continue
+      }
 
       const order = fixedOrders[orderIndex]
+      console.log('AutoFix: Processing order', result.orderId, 'with', result.issues.length, 'issues')
       
       for (const issue of result.issues) {
+        console.log('AutoFix: Checking issue:', issue.field, issue.canAutoFix, issue.category)
+        
         if (issue.canAutoFix && issue.category === 'contact' && issue.field === 'Shipping Phone') {
+          console.log('AutoFix: Attempting to fix contact issue for order', result.orderId)
+          console.log('AutoFix: Original phone:', order['Shipping Phone'])
+          
           // Apply contact substitution using special rules engine
           const processedResult = this.specialRulesEngine.processOrder(order)
+          console.log('AutoFix: SpecialRulesEngine result:', processedResult)
+          
           if (processedResult.appliedRules.includes('contact_substitution')) {
             // Update the order with the processed version
             Object.assign(order, processedResult.processedOrder)
+            console.log('AutoFix: Fixed phone number for order', result.orderId, 'to:', order['Shipping Phone'])
             fixedIssuesCount++
+          } else {
+            console.log('AutoFix: Contact substitution rule was not applied')
           }
         }
       }
     }
 
+    console.log('AutoFix: Fixed', fixedIssuesCount, 'issues, re-validating...')
+
     // Re-validate after fixes
     const remainingIssues = await this.validateOrders(fixedOrders)
+
+    console.log('AutoFix: Remaining issues after fix:', remainingIssues.totalIssues)
 
     return {
       fixedOrders,

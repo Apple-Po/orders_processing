@@ -12,6 +12,7 @@ const CARRIER_CODES = {
   'Yun A01': 'ya',
   // Other carriers
   'CP e-packet': 'e',
+  'e-packet': 'e', // Raw method name from carrier data
   'DHL': 'd'
 } as const
 

@@ -18,6 +18,13 @@ interface ConfigurableRule {
   conditions: any
   action: any
   updatedAt: string
+  formats?: {
+    [carrierName: string]: {
+      format_pattern: string
+      separator: string
+      total_digits: number
+    }
+  }
 }
 
 const RULES_FILE = path.join(process.cwd(), 'storage', 'data', 'rules', 'configurable-rules.json')
@@ -88,11 +95,13 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: 'Rule ID is required' }, { status: 400 })
     }
     
-    // Validate value within bounds
-    if (updatedRule.value < updatedRule.min || updatedRule.value > updatedRule.max) {
-      return NextResponse.json({ 
-        error: `Value must be between ${updatedRule.min} and ${updatedRule.max}` 
-      }, { status: 400 })
+    // Validate value within bounds (skip for HS code formats which use formats field)
+    if (updatedRule.type !== 'hs_code_formats') {
+      if (updatedRule.value < updatedRule.min || updatedRule.value > updatedRule.max) {
+        return NextResponse.json({ 
+          error: `Value must be between ${updatedRule.min} and ${updatedRule.max}` 
+        }, { status: 400 })
+      }
     }
     
     // Read current rules

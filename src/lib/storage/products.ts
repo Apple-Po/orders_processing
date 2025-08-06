@@ -27,8 +27,13 @@ export class ProductsService {
    */
   async getAllProducts(): Promise<Product[]> {
     try {
-      const products = await storage.getAll<Product>(STORES.PRODUCTS);
-      // Filter out metadata entries
+      // Products are stored under the 'database' key by the data loader
+      const products = await storage.get<Product[]>(STORES.PRODUCTS, 'database');
+      if (!products || !Array.isArray(products)) {
+        console.log('ProductsService: No products found in database, returning empty array');
+        return [];
+      }
+      // Filter out metadata entries and ensure valid products
       return products.filter(p => typeof p === 'object' && p.id && p.product_type);
     } catch (error) {
       console.error('Error getting all products:', error);
@@ -130,6 +135,39 @@ export class ProductsService {
     } catch (error) {
       console.error('Error getting all product values:', error);
       return [];
+    }
+  }
+
+  /**
+   * Get HS code for a specific product type from the product database
+   */
+  async getHSCodeByProductType(productType: string): Promise<string | null> {
+    try {
+      console.log(`ProductsService: Looking up HS code for product type: ${productType}`);
+      
+      // Get all products first to debug
+      const allProducts = await this.getAllProducts();
+      console.log(`ProductsService: Total products in database: ${allProducts.length}`);
+      
+      // Get products by type (we just need one to get the HS code since all products of the same type have the same HS code)
+      const products = await this.getProductsByType(productType);
+      console.log(`ProductsService: Found ${products.length} products for type: ${productType}`);
+      
+      if (products.length > 0) {
+        const hsCode = products[0].hs_code;
+        if (hsCode) {
+          console.log(`ProductsService: Found HS code ${hsCode} for product type: ${productType}`);
+          return hsCode;
+        } else {
+          console.log(`ProductsService: Product found but no HS code field for: ${productType}`);
+        }
+      }
+      
+      console.log(`ProductsService: No HS code found for product type: ${productType}`);
+      return null;
+    } catch (error) {
+      console.error('Error getting HS code by product type:', error);
+      return null;
     }
   }
 

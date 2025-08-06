@@ -519,27 +519,49 @@ export default function OrdersPage() {
           </CyberCard>
 
           <ExportPanel
-            processedOrders={processingResult?.validOrders?.map(order => {
-              const originalOrderNumber = order.originalOrder['Order #'].replace(/-S\d+.*$/, '')
-              const optimizationResult = optimizationResults.find(opt => opt.orderId === originalOrderNumber)
-              return {
-                pOrderNumber: order.pOrderNumber || order.originalOrder['Order #'],
-                originalData: order.originalOrder,
-                optimizedShipping: optimizationResult ? {
-                  selectedCarrier: optimizationResult.optimalConfiguration?.carrierBreakdown?.[0]?.carrier || 'Unknown',
-                  totalCost: optimizationResult.optimalShippingCost || 0,
-                  totalWeight: optimizationResult.optimalConfiguration?.totalWeight || 0,
-                  packageCount: optimizationResult.optimalConfiguration?.packages.length || 1,
-                  serviceName: optimizationResult.optimalConfiguration?.carrierBreakdown?.[0]?.method || '',
-                  shipmentNumber: optimizationResult.optimalConfiguration?.packages?.[0]?.selectedShipping?.shipmentNumber || ''
-                } : undefined,
-                processingStatus: 'success' as const,
-                appliedRules: optimizationResult?.appliedRules || [],
-                warnings: optimizationResult?.warnings || [],
-                errors: order.skipReason ? [order.skipReason] : [],
-                processingTime: Date.now()
+            processedOrders={(() => {
+              if (!processingResult?.validOrders || optimizationResults.length === 0) {
+                return []
               }
-            }) || []}
+              
+              console.log('🔍 Creating export data:', {
+                validOrdersCount: processingResult.validOrders.length,
+                optimizationResultsCount: optimizationResults.length
+              })
+              
+              return processingResult.validOrders.map(order => {
+                const originalOrderNumber = order.originalOrder['Order #'].replace(/-S\d+.*$/, '')
+                const optimizationResult = optimizationResults.find(opt => opt.orderId === originalOrderNumber)
+                
+                console.log(`🔍 Mapping order ${order.pOrderNumber} (${originalOrderNumber}):`, {
+                  hasOptimizationResult: !!optimizationResult,
+                  packagesCount: optimizationResult?.optimalConfiguration?.packages?.length || 0,
+                  shipmentNumbers: optimizationResult?.optimalConfiguration?.packages?.map(p => p.selectedShipping?.shipmentNumber) || []
+                })
+                
+                return {
+                  pOrderNumber: order.pOrderNumber || order.originalOrder['Order #'],
+                  originalData: order.originalOrder,
+                  optimizedShipping: optimizationResult ? {
+                    selectedCarrier: optimizationResult.optimalConfiguration?.carrierBreakdown?.[0]?.carrier || 'Unknown',
+                    totalCost: optimizationResult.optimalShippingCost || 0,
+                    totalWeight: optimizationResult.optimalConfiguration?.totalWeight || 0,
+                    packageCount: optimizationResult.optimalConfiguration?.packages.length || 1,
+                    serviceName: optimizationResult.optimalConfiguration?.carrierBreakdown?.[0]?.method || '',
+                    shipmentNumber: optimizationResult.optimalConfiguration?.packages?.[0]?.selectedShipping?.shipmentNumber || '',
+                    // Include complete carrier breakdown for split packages
+                    carrierBreakdown: optimizationResult.optimalConfiguration?.carrierBreakdown || []
+                  } : undefined,
+                  // Embed the complete optimization result for export processing
+                  optimizationResult: optimizationResult,
+                  processingStatus: 'success' as const,
+                  appliedRules: optimizationResult?.appliedRules || [],
+                  warnings: optimizationResult?.warnings || [],
+                  errors: order.skipReason ? [order.skipReason] : [],
+                  processingTime: Date.now()
+                }
+              })
+            })()}
             onClose={() => setCurrentStep('results')}
           />
           

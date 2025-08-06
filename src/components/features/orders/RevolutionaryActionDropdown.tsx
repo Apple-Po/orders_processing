@@ -36,14 +36,19 @@ type ViewMode = 'summary' | 'detailed' | 'comparison'
 const RevolutionaryActionDropdown = ({ result, onClose }: RevolutionaryActionDropdownProps) => {
   const [viewMode, setViewMode] = useState<ViewMode>('summary')
   
-  // Convert optimized configurations to shipping analyses
-  const shippingAnalyses: ShippingAnalysis[] = result.configurations.map((config, idx) => {
-    // Calculate savings compared to the most expensive option
-    const allCosts = result.configurations.map(c => c.totalShippingCost).filter(cost => cost > 0)
-    const maxCost = Math.max(...allCosts)
-    const currentCost = config.totalShippingCost
-    const savings = maxCost - currentCost
-    const savingsPercentage = maxCost > 0 ? (savings / maxCost) * 100 : 0
+  // Convert optimized configurations to shipping analyses, filtering out invalid ones
+  const shippingAnalyses: ShippingAnalysis[] = result.configurations
+    .filter(config => {
+      // Filter out configurations with no shipping cost (failed configurations)
+      return config.totalShippingCost > 0 && config.packages.every(pkg => pkg.canShip)
+    })
+    .map((config, idx) => {
+      // Calculate savings compared to the most expensive option
+      const allCosts = result.configurations.map(c => c.totalShippingCost).filter(cost => cost > 0)
+      const maxCost = Math.max(...allCosts)
+      const currentCost = config.totalShippingCost
+      const savings = maxCost - currentCost
+      const savingsPercentage = maxCost > 0 ? (savings / maxCost) * 100 : 0
     
     return {
       combination: config,

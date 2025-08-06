@@ -141,20 +141,81 @@ export class DianxiaomiExporter {
       }
       shipmentNumber: string
       countryCode: string
+      packageIndex?: number
     }> = []
 
     for (const order of processedOrders) {
       const orderItems = await this.extractOrderItems(order)
-      const shipmentNumber = order.optimizedShipping?.shipmentNumber || ''
       const countryCode = (order.originalData as any)?.['Shipping Country'] || ''
       
-      for (const item of orderItems) {
-        allItems.push({
-          order,
-          item,
-          shipmentNumber,
-          countryCode
+      // Debug: Log order information
+      console.log(`🔍 Processing order ${order.pOrderNumber}:`, {
+        hasOptimizationResult: !!order.optimizationResult,
+        packagesCount: order.optimizationResult?.optimalConfiguration?.packages?.length || 'N/A',
+        carrierBreakdownLength: order.optimizedShipping?.carrierBreakdown?.length || 'N/A',
+        shipmentNumber: order.optimizedShipping?.shipmentNumber
+      })
+      
+      // Check if this order has split packages with individual shipment numbers
+      const optimizationResult = order.optimizationResult
+      const hasMultiplePackages = optimizationResult?.optimalConfiguration?.packages?.length > 1
+      
+      if (hasMultiplePackages && optimizationResult?.optimalConfiguration?.packages) {
+        // For split packages, extract shipment numbers from each package
+        const packages = optimizationResult.optimalConfiguration.packages
+        const shipmentNumbers: string[] = []
+        
+        // Extract shipment numbers from optimization packages
+        packages.forEach((pkg: any, index: number) => {
+          if (pkg.selectedShipping?.shipmentNumber) {
+            shipmentNumbers.push(pkg.selectedShipping.shipmentNumber)
+          } else {
+            // Fallback: generate shipment number if not present
+            const baseOrderNumber = order.pOrderNumber.replace(/-[A-Za-z]\d+$/, '')
+            const carrierCode = pkg.selectedShipping?.carrier === 'China Post' ? 'e' : 
+                               pkg.selectedShipping?.carrier === 'SF Express' ? 'sd' :
+                               pkg.selectedShipping?.carrier === 'YUN' ? 'y' : 
+                               pkg.selectedShipping?.carrier === 'DHL' ? 'd' : 'e'
+            const shipmentNumber = `${baseOrderNumber}-${carrierCode}${index + 1}`
+            shipmentNumbers.push(shipmentNumber)
+          }
         })
+        
+        console.log(`🔍 Split package detected for ${order.pOrderNumber}:`, {
+          packagesCount: packages.length,
+          shipmentNumbers: shipmentNumbers,
+          itemsCount: orderItems.length
+        })
+        
+        // Distribute items across packages (simple round-robin distribution)
+        orderItems.forEach((item, itemIndex) => {
+          const packageIndex = itemIndex % packages.length
+          const shipmentNumber = shipmentNumbers[packageIndex]
+          
+          console.log(`🔍 Item ${itemIndex + 1} (${item.sku}) → Package ${packageIndex + 1} (${shipmentNumber})`)
+          
+          allItems.push({
+            order,
+            item,
+            shipmentNumber,
+            countryCode,
+            packageIndex
+          })
+        })
+      } else {
+        // Single package - use the single shipment number
+        const shipmentNumber = order.optimizedShipping?.shipmentNumber || order.pOrderNumber
+        
+        console.log(`🔍 Single package for ${order.pOrderNumber}: ${shipmentNumber}`)
+        
+        for (const item of orderItems) {
+          allItems.push({
+            order,
+            item,
+            shipmentNumber,
+            countryCode
+          })
+        }
       }
     }
 
@@ -610,7 +671,7 @@ export class DianxiaomiExporter {
       declared_weight_g: declaredWeightG,
       material: '',
       purpose: '',
-      hs_code: this.getHSCode(item.productType),
+      hs_code: await this.getHSCode(item.productType, order.optimizedShipping?.selectedCarrier),
       customs_attributes: '',
       seller_tax_number_ioss: iossNumber
     }
@@ -654,22 +715,104 @@ export class DianxiaomiExporter {
   }
 
   /**
-   * Get HS code based on product type
+   * Get HS code format configuration from configurable rules
    */
-  private getHSCode(productType: string): string {
-    const lowerType = productType.toLowerCase()
+  private async getHSCodeFormats(): Promise<{[carrierName: string]: {format_pattern: string, separator: string, total_digits: number}} | null> {
+    try {
+      const response = await fetch('/api/configurable-rules')
+      if (response.ok) {
+        const rules = await response.json()
+        const hsCodeRule = rules.find((rule: any) => rule.type === 'hs_code_formats')
+        return hsCodeRule?.formats || null
+      }
+      return null
+    } catch (error) {
+      console.error('Error fetching HS code formats from configurable rules:', error)
+      return null
+    }
+  }
+
+  /**
+   * Format HS code according to carrier-specific format settings
+   */
+  private async formatHSCode(baseHSCode: string, carrierName: string): Promise<string> {
+    try {
+      const formats = await this.getHSCodeFormats()
+      const formatConfig = formats?.[carrierName] || formats?.['default']
+      
+      if (!formatConfig) {
+        return baseHSCode // Return original if no format config
+      }
+
+      // Remove any existing separators to get clean digits
+      const cleanCode = baseHSCode.replace(/[^0-9]/g, '')
+      
+      // Ensure we have the right number of digits
+      const paddedCode = cleanCode.padStart(formatConfig.total_digits, '0').substring(0, formatConfig.total_digits)
+      
+      // Apply the format pattern
+      let formattedCode = ''
+      let digitIndex = 0
+      
+      for (let i = 0; i < formatConfig.format_pattern.length; i++) {
+        const char = formatConfig.format_pattern[i]
+        if (char === 'X' && digitIndex < paddedCode.length) {
+          formattedCode += paddedCode[digitIndex]
+          digitIndex++
+        } else if (char !== 'X') {
+          formattedCode += char
+        }
+      }
+      
+      return formattedCode || baseHSCode
+    } catch (error) {
+      console.error('Error formatting HS code:', error)
+      return baseHSCode // Return original on error
+    }
+  }
+
+  /**
+   * Get HS code based on product type and format for specific carrier
+   */
+  private async getHSCode(productType: string, carrierName?: string): Promise<string> {
+    let baseHSCode = '9999.99.99' // Default/unknown
     
-    if (lowerType.includes('shoe') || lowerType.includes('boot') || lowerType.includes('sneaker')) {
-      return '6404.19.90'
-    }
-    if (lowerType.includes('shirt') || lowerType.includes('clothing')) {
-      return '6109.10.00'
-    }
-    if (lowerType.includes('bag')) {
-      return '4202.92.90'
+    try {
+      // First, normalize the product type using existing mappings (e.g. "Slipon" -> "Slipons")
+      const normalizedProductType = await this.normalizeProductType(productType)
+      console.log(`DianxiaomiExporter: Normalized product type: "${productType}" -> "${normalizedProductType}"`)
+      
+      // Try to get HS code from product database using normalized product type
+      const dbHSCode = await productsService.getHSCodeByProductType(normalizedProductType)
+      if (dbHSCode) {
+        console.log(`DianxiaomiExporter: Using HS code from database: ${dbHSCode} for ${normalizedProductType}`)
+        baseHSCode = dbHSCode
+      } else {
+        // Fallback to hardcoded logic if normalized product type not found in database
+        console.log(`DianxiaomiExporter: Product type ${normalizedProductType} not found in database, using hardcoded logic`)
+        const lowerType = normalizedProductType.toLowerCase()
+        
+        if (lowerType.includes('shoe') || lowerType.includes('boot') || lowerType.includes('sneaker')) {
+          baseHSCode = '6404.19.90'
+        } else if (lowerType.includes('shirt') || lowerType.includes('clothing')) {
+          baseHSCode = '6109.10.00'
+        } else if (lowerType.includes('bag')) {
+          baseHSCode = '4202.92.90'
+        }
+        
+        console.log(`DianxiaomiExporter: Using hardcoded HS code: ${baseHSCode} for ${normalizedProductType}`)
+      }
+    } catch (error) {
+      console.error(`DianxiaomiExporter: Error looking up HS code for ${productType}:`, error)
+      // Keep default 9999.99.99 on error
     }
     
-    return '9999.99.99' // Default/unknown
+    // Apply carrier-specific formatting if carrier is specified
+    if (carrierName) {
+      return await this.formatHSCode(baseHSCode, carrierName)
+    }
+    
+    return baseHSCode
   }
 
   /**

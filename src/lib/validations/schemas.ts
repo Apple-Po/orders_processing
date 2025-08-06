@@ -106,6 +106,59 @@ export const UserSettingsSchema = z.object({
   }).default({
     include_failed_orders: true,
     auto_download_reports: false
+  }),
+  hs_code_formats: z.object({
+    DHL: z.object({
+      format_pattern: z.string().default('XXXX.XX.XX'),
+      separator: z.string().default('.'),
+      total_digits: z.number().default(8)
+    }),
+    YUN: z.object({
+      format_pattern: z.string().default('XXXXXXXX'),
+      separator: z.string().default(''),
+      total_digits: z.number().default(8)
+    }),
+    'SF Express': z.object({
+      format_pattern: z.string().default('XXXX-XX-XX'),
+      separator: z.string().default('-'),
+      total_digits: z.number().default(8)
+    }),
+    'China Post': z.object({
+      format_pattern: z.string().default('XXXXXXXX'),
+      separator: z.string().default(''),
+      total_digits: z.number().default(8)
+    }),
+    default: z.object({
+      format_pattern: z.string().default('XXXX.XX.XX'),
+      separator: z.string().default('.'),
+      total_digits: z.number().default(8)
+    })
+  }).default({
+    DHL: {
+      format_pattern: 'XXXX.XX.XX',
+      separator: '.',
+      total_digits: 8
+    },
+    YUN: {
+      format_pattern: 'XXXXXXXX',
+      separator: '',
+      total_digits: 8
+    },
+    'SF Express': {
+      format_pattern: 'XXXX-XX-XX',
+      separator: '-',
+      total_digits: 8
+    },
+    'China Post': {
+      format_pattern: 'XXXXXXXX',
+      separator: '',
+      total_digits: 8
+    },
+    default: {
+      format_pattern: 'XXXX.XX.XX',
+      separator: '.',
+      total_digits: 8
+    }
   })
 });
 

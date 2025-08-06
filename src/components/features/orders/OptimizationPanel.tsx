@@ -30,7 +30,7 @@ const SHIPPING_METHOD_MAP = {
   // Common optimization result variations that need mapping
   'China Post e-packet': 'CP e-packet',
   'China Post': 'CP e-packet', // Default China Post to e-packet
-  'e-packet': 'CP e-packet'
+  'e-packet': 'e-packet' // Raw method name from carrier data
 } as const
 
 type ShippingMethod = keyof typeof SHIPPING_METHOD_MAP
@@ -580,10 +580,6 @@ export default function OptimizationPanel({
         <ValidationResultsPanel
           validationSummary={validationSummary}
           orders={uploadedOrders}
-          onOrdersUpdated={() => {}} // No updates needed in optimization panel
-          onAutoFix={() => {}} // Auto-fix not available here
-          onProceedToOptimization={() => {}} // Not needed here
-          isAutoFixing={false}
         />
       )}
 

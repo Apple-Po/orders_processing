@@ -39,10 +39,10 @@ export interface ValidationSummary {
 interface ValidationResultsPanelProps {
   validationSummary: ValidationSummary
   orders: OrderRow[]
-  onOrdersUpdated: (orders: OrderRow[]) => void
-  onAutoFix: () => void
-  onProceedToOptimization: () => void
-  isAutoFixing: boolean
+  onOrdersUpdated?: (orders: OrderRow[]) => void
+  onAutoFix?: () => void
+  onProceedToOptimization?: () => void
+  isAutoFixing?: boolean
 }
 
 const ISSUE_TYPE_COLORS = {
@@ -65,7 +65,7 @@ export default function ValidationResultsPanel({
   onOrdersUpdated,
   onAutoFix,
   onProceedToOptimization,
-  isAutoFixing
+  isAutoFixing = false
 }: ValidationResultsPanelProps) {
   const [searchTerm, setSearchTerm] = useState('')
   const [filterType, setFilterType] = useState<'all' | 'error' | 'warning'>('all')
@@ -156,24 +156,7 @@ export default function ValidationResultsPanel({
   return (
     <CyberCard title="All Validation Issues" className={isResizing ? 'cursor-row-resize' : ''}>
       <div className="space-y-6">
-        {/* Action Buttons */}
-        <div className="flex gap-4">
-          {autoFixableIssues > 0 && (
-            <CyberButton
-              onClick={onAutoFix}
-              disabled={isAutoFixing}
-              variant="outline"
-            >
-              {isAutoFixing ? 'Auto-Fixing...' : `Auto-Fix ${autoFixableIssues} Issues`}
-            </CyberButton>
-          )}
-          <CyberButton
-            onClick={onProceedToOptimization}
-            disabled={!validationSummary.canProceedToOptimization}
-          >
-            {validationSummary.canProceedToOptimization ? 'Proceed to Optimization' : 'Fix Errors First'}
-          </CyberButton>
-        </div>
+        {/* Action Buttons - Removed for simplicity */}
 
         {/* Statistics */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
