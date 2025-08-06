@@ -150,6 +150,9 @@ export class SpecialRulesEngine {
         case 'country_value_override':
           return this.applyCountryValueOverride(order)
         
+        case 'shipping_method_validation':
+          return this.applyShippingMethodValidation(order)
+        
         default:
           result.warnings.push(`Unknown rule: ${rule.id}`)
           return result
@@ -488,6 +491,14 @@ export class SpecialRulesEngine {
         active: true,
         type: 'country_override',
         priority: 8
+      },
+      {
+        id: 'shipping_method_validation',
+        name: 'Shipping Method Country Validation',
+        description: 'Validate shipping method compatibility with destination country',
+        active: true,
+        type: 'shipping_validation',
+        priority: 9
       }
     ]
 
@@ -566,6 +577,40 @@ export class SpecialRulesEngine {
     })
 
     return stats
+  }
+
+  /**
+   * Apply shipping method validation
+   */
+  private applyShippingMethodValidation(order: OrderRow): RuleExecutionResult {
+    const result: RuleExecutionResult = {
+      applied: false,
+      errors: [],
+      warnings: [],
+      changes: []
+    }
+
+    try {
+      const shippingMethod = order['shipping method'] as 'Standard' | 'Express'
+      const country = order['Shipping Country']
+
+      if (!shippingMethod || !country) {
+        // Skip validation if required fields are missing (will be caught by other validation)
+        return result
+      }
+
+      // Import shipping validation functions
+      const { isCountryValidForShippingMethod, getShippingValidationError } = require('@/config/shipping-countries')
+      
+      if (!isCountryValidForShippingMethod(shippingMethod, country)) {
+        result.errors.push(getShippingValidationError(shippingMethod, country))
+        result.applied = true
+      }
+    } catch (error) {
+      result.errors.push(`Shipping validation failed: ${error instanceof Error ? error.message : 'Unknown error'}`)
+    }
+
+    return result
   }
 }
 

@@ -64,10 +64,16 @@ export class ShipmentNumberGenerator {
    * Gets the carrier code for a shipping method
    */
   private getCarrierCode(shippingMethod: string): CarrierCode {
+    console.log(`🔍 ShipmentGenerator: Looking up carrier code for "${shippingMethod}"`)
+    console.log(`🔍 Available CARRIER_CODES:`, Object.keys(CARRIER_CODES))
+    
     const code = CARRIER_CODES[shippingMethod as keyof typeof CARRIER_CODES]
     if (!code) {
+      console.error(`❌ ShipmentGenerator: Invalid shipping method "${shippingMethod}" - no carrier code found`)
       throw new Error(`Invalid shipping method: ${shippingMethod}`)
     }
+    
+    console.log(`✅ ShipmentGenerator: Found carrier code "${code}" for method "${shippingMethod}"`)
     return code
   }
 

@@ -357,7 +357,7 @@ export default function OrdersPage() {
       )}
 
       {/* Step 3: Process Orders */}
-      {(currentStep === 'process' || (processingResult && ['optimize', 'export', 'results'].includes(currentStep))) && (
+      {currentStep === 'process' && (
         <div className="space-y-6">
           <ProcessingPanel
             orders={uploadedOrders}
@@ -394,7 +394,6 @@ export default function OrdersPage() {
             selectedDate={selectedDate}
             selectedDateLabel={selectedDateLabel}
             processingHistory={processingHistory}
-            validationErrors={validationErrors}
           />
           
           <div className="flex justify-between">

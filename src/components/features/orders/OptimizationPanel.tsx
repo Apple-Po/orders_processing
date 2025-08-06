@@ -24,7 +24,11 @@ const SHIPPING_METHOD_MAP = {
   'Yun A01': 'Yun A01',
   // Other carriers
   'CP e-packet': 'CP e-packet',
-  'DHL': 'DHL'
+  'DHL': 'DHL',
+  // Common optimization result variations that need mapping
+  'China Post e-packet': 'CP e-packet',
+  'China Post': 'CP e-packet', // Default China Post to e-packet
+  'e-packet': 'CP e-packet'
 } as const
 
 type ShippingMethod = keyof typeof SHIPPING_METHOD_MAP
@@ -44,7 +48,7 @@ interface OptimizationPanelProps {
     timestamp: Date
     details?: string
   }>
-  validationErrors: any[]
+
 }
 
 const OPTIMIZATION_STEPS: OptimizationStep[] = [
@@ -94,8 +98,7 @@ export default function OptimizationPanel({
   uploadedOrders,
   selectedDate,
   selectedDateLabel,
-  processingHistory,
-  validationErrors
+  processingHistory
 }: OptimizationPanelProps) {
   const [optimizationEngine, setOptimizationEngine] = useState<CostOptimizationEngine | null>(null)
   const [isInitializing, setIsInitializing] = useState(false) // Start as false - no initialization needed
@@ -123,11 +126,8 @@ export default function OptimizationPanel({
   
   // Error section resize state
   const [optimizationErrorsHeight, setOptimizationErrorsHeight] = useState<number>(240) // 15rem = 240px
-  const [validationErrorsHeight, setValidationErrorsHeight] = useState<number>(320) // 20rem = 320px
   const [isResizingOptErrors, setIsResizingOptErrors] = useState<boolean>(false)
-  const [isResizingValErrors, setIsResizingValErrors] = useState<boolean>(false)
   const [showOptErrorsResize, setShowOptErrorsResize] = useState<boolean>(false)
-  const [showValErrorsResize, setShowValErrorsResize] = useState<boolean>(false)
 
   // Create and initialize optimization engine lazily when needed
   const getOptimizationEngine = useCallback(async () => {
@@ -227,47 +227,9 @@ export default function OptimizationPanel({
     document.addEventListener('mouseup', handleMouseUp, { capture: true })
   }, [optimizationErrorsHeight])
 
-  const handleValidationErrorsResize = useCallback((e: React.MouseEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-    
-    setIsResizingValErrors(true)
-    
-    const startY = e.clientY
-    const startHeight = validationErrorsHeight
-    
-    // Disable text selection during drag
-    document.body.style.userSelect = 'none'
-    document.body.style.cursor = 'ns-resize'
-    
-    const handleMouseMove = (e: MouseEvent) => {
-      e.preventDefault()
-      const deltaY = e.clientY - startY
-      const newHeight = Math.max(120, Math.min(600, startHeight + deltaY)) // Min 120px, max 600px
-      
-      // Use requestAnimationFrame for smoother updates
-      requestAnimationFrame(() => {
-        setValidationErrorsHeight(newHeight)
-      })
-    }
-    
-    const handleMouseUp = () => {
-      setIsResizingValErrors(false)
-      
-      // Restore default cursor and text selection
-      document.body.style.userSelect = ''
-      document.body.style.cursor = ''
-      
-      document.removeEventListener('mousemove', handleMouseMove, { capture: true })
-      document.removeEventListener('mouseup', handleMouseUp, { capture: true })
-    }
-    
-    // Use capture: true for better event handling
-    document.addEventListener('mousemove', handleMouseMove, { capture: true })
-    document.addEventListener('mouseup', handleMouseUp, { capture: true })
-  }, [validationErrorsHeight])
 
-  // Check if scrollbars are needed for error sections
+
+  // Check if scrollbars are needed for optimization errors section
   useEffect(() => {
     const checkOptErrorsScrollbar = () => {
       const optimizationErrors = optimizationResults.flatMap(result => 
@@ -291,15 +253,8 @@ export default function OptimizationPanel({
       setShowOptErrorsResize(estimatedHeight > optimizationErrorsHeight)
     }
 
-    const checkValErrorsScrollbar = () => {
-      // Estimate content height (each validation error item is roughly 90px with spacing)
-      const estimatedHeight = validationErrors.length * 95
-      setShowValErrorsResize(estimatedHeight > validationErrorsHeight)
-    }
-
     checkOptErrorsScrollbar()
-    checkValErrorsScrollbar()
-  }, [optimizationResults, validationErrors, optimizationErrorsHeight, validationErrorsHeight])
+  }, [optimizationResults, optimizationErrorsHeight])
 
   // Helper function to determine shipping method from order group
   const determineShippingMethod = useCallback((orderGroup: OrderRow[]): 'Express' | 'Standard' => {
@@ -317,6 +272,32 @@ export default function OptimizationPanel({
     
     // Default to Standard if no Express found
     return 'Standard'
+  }, [])
+
+  // Enhanced error message formatter for optimization errors - SHORT AND DIRECT
+  const enhanceErrorMessage = useCallback((originalError: string, orderId: string): string => {
+    // Weight limit errors
+    if (originalError.includes('Weight') && originalError.includes('outside limits')) {
+      return 'Weight Limitation Error'
+    }
+    
+    // No shipping options available (including CN shipping restrictions)
+    if (originalError.includes('not available') || originalError.includes('is not available')) {
+      return 'No Shipping Options Available'
+    }
+    
+    // No valid package configurations
+    if (originalError.includes('No valid package configurations')) {
+      return 'Package Configuration Error'
+    }
+    
+    // Missing required fields
+    if (originalError.includes('Missing') && (originalError.includes('Product Type') || originalError.includes('EU SIZE') || originalError.includes('Seller'))) {
+      return 'Missing Required Information'
+    }
+    
+    // Generic fallback - return short version
+    return 'Optimization Error'
   }, [])
 
   // Run optimization
@@ -366,7 +347,7 @@ export default function OptimizationPanel({
       
       for (const [destination, orderGroup] of Array.from(orderGroups.entries())) {
         // Determine the shipping method for this specific group
-        const shippingMethod = orderGroup[0]['shipping method']
+        const shippingMethod = orderGroup[0]['shipping method'] as 'Express' | 'Standard'
         
         console.log(`Processing group ${destination}: ${shippingMethod} shipping (${orderGroup.length} orders)`)
         
@@ -375,7 +356,7 @@ export default function OptimizationPanel({
         
         // Run optimization for this specific group with its shipping method
         const groupResults = await engine.optimizeOrders(
-          singleGroupMap,
+          singleGroupMap as any, // Type assertion to handle compatibility
           shippingMethod,
           (progress) => {
             // Update progress based on current group + overall progress
@@ -412,23 +393,49 @@ export default function OptimizationPanel({
         const packages = optimalConfiguration.packages as OptimizedPackage[]
         return packages.map(pkg => {
           // Get the shipping method from the selected shipping option
-          const shippingMethod = pkg.selectedShipping?.method
-          if (!shippingMethod || !(shippingMethod in SHIPPING_METHOD_MAP)) {
-            console.error(`Invalid shipping method: ${shippingMethod}`)
+          const rawShippingMethod = pkg.selectedShipping?.method
+          console.log(`🔍 Shipment Debug - Order: ${orderId}, Raw Method: "${rawShippingMethod}"`)
+          console.log(`🔍 Selected Shipping Object:`, pkg.selectedShipping)
+          
+          if (!rawShippingMethod) {
+            console.error(`❌ No shipping method found for ${orderId}`)
             return null
+          }
+
+          // Normalize the shipping method name to match SHIPPING_METHOD_MAP
+          let normalizedMethod = rawShippingMethod
+          if (!(rawShippingMethod in SHIPPING_METHOD_MAP)) {
+            console.log(`🔧 Method "${rawShippingMethod}" not in MAP, looking for mapping...`)
+            console.log(`🔍 Available SHIPPING_METHOD_MAP keys:`, Object.keys(SHIPPING_METHOD_MAP))
+            
+            // If the method doesn't match exactly, it will be null and filtered out
+            console.error(`❌ No mapping found for shipping method "${rawShippingMethod}" for order ${orderId}`)
+            return null
+          } else {
+            normalizedMethod = SHIPPING_METHOD_MAP[rawShippingMethod as keyof typeof SHIPPING_METHOD_MAP]
+            console.log(`✅ Mapped shipping method for ${orderId}: "${rawShippingMethod}" -> "${normalizedMethod}"`)
           }
 
           return {
             originalOrder: orderId,
-            items: originalOrders,
+            items: originalOrders as any, // Type assertion for compatibility
             weight: pkg.weight.totalWeight,
-            shippingMethod: shippingMethod as ShippingMethod
+            shippingMethod: normalizedMethod as ShippingMethod
           }
         }).filter((pkg): pkg is NonNullable<typeof pkg> => pkg !== null)
       })
 
       // Generate shipment numbers
-      const shipmentResults = generator.generateShipmentNumbers(packageGroups)
+      console.log(`🚢 Generating shipment numbers for ${packageGroups.length} package groups:`)
+      packageGroups.forEach((pkg, index) => {
+        console.log(`  Package ${index + 1}: Order ${pkg.originalOrder}, Method: "${pkg.shippingMethod}", Weight: ${pkg.weight}kg`)
+      })
+      
+      const shipmentResults = generator.generateShipmentNumbers(packageGroups as any)
+      console.log(`🚢 Generated ${shipmentResults.length} shipment numbers:`)
+      shipmentResults.forEach(result => {
+        console.log(`  ${result.shipmentNumber} (Order: ${result.originalOrder}, Carrier: ${result.carrierCode})`)
+      })
       
       // Add shipment numbers to optimization results
       const resultsWithShipmentNumbers = allResults.map(result => {
@@ -485,7 +492,7 @@ export default function OptimizationPanel({
       setShowLoader(false)
       console.log('✅ Both optimizingRef and showLoader set to false')
     }
-  }, [getOptimizationEngine, processedOrders, onOptimizationComplete, onOptimizationStart, pOrderResult, updateOptimizationProgress])
+  }, [getOptimizationEngine, processedOrders, onOptimizationComplete, onOptimizationStart, pOrderResult, updateOptimizationProgress, enhanceErrorMessage])
 
   // Format currency
   const formatCurrency = (amount: number): string => {
@@ -549,6 +556,8 @@ export default function OptimizationPanel({
           </div>
         </CyberCard>
       )}
+
+
 
       {/* Processing Summary - Only show after optimization has run */}
       {(uploadedOrders.length > 0 || processingHistory.length > 0) && hasRun && !showLoader && (
@@ -669,140 +678,96 @@ export default function OptimizationPanel({
             </div>
           )}
 
-          {/* Optimization Errors Section */}
-          {optimizationResults.length > 0 && (() => {
-            const optimizationErrors = optimizationResults.flatMap(result => 
-              result.errors.map(error => ({
-                orderId: result.orderId.replace(/-S\d+.*$/, ''),
-                error,
-                type: 'Optimization Error'
-              }))
-            ).concat(
-              optimizationResults.flatMap(result => 
-                result.warnings.map(warning => ({
-                  orderId: result.orderId.replace(/-S\d+.*$/, ''),
-                  error: warning,
-                  type: 'Warning'
-                }))
-              )
-            )
-            
-            return optimizationErrors.length > 0 ? (
-              <div className="mt-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <p className="text-orange-400 font-medium">
-                    ⚠️ {optimizationErrors.filter(e => e.type === 'Optimization Error').length} Optimization Error{optimizationErrors.filter(e => e.type === 'Optimization Error').length !== 1 ? 's' : ''} Found
-                    {optimizationErrors.filter(e => e.type === 'Warning').length > 0 && 
-                      `, ${optimizationErrors.filter(e => e.type === 'Warning').length} Warning${optimizationErrors.filter(e => e.type === 'Warning').length !== 1 ? 's' : ''}`
-                    }
-                  </p>
-                </div>
-                
-                <div className="relative">
-                  <div 
-                    className={`overflow-y-auto space-y-2 pr-2 ${
-                      isResizingOptErrors ? '' : 'transition-all duration-200'
-                    }`}
-                    style={{ 
-                      height: `${optimizationErrorsHeight}px`,
-                      maxHeight: `${optimizationErrorsHeight}px`
-                    }}
-                  >
-                  {optimizationErrors.map((error, index) => (
-                    <div key={index} className={`border rounded-[12px] p-3 ${
-                      error.type === 'Optimization Error' 
-                        ? 'bg-red-900/20 border-red-500/30' 
-                        : 'bg-yellow-900/20 border-yellow-500/30'
-                    }`}>
-                      <div className="flex items-start justify-between">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
-                            <span className={`font-mono text-sm ${
-                              error.type === 'Optimization Error' ? 'text-red-400' : 'text-yellow-400'
-                            }`}>
-                              Order {error.orderId}
-                            </span>
-                            <span className="text-gray-400">•</span>
-                            <span className={`text-xs px-2 py-1 rounded ${
-                              error.type === 'Optimization Error' 
-                                ? 'bg-red-900/30 text-red-400' 
-                                : 'bg-yellow-900/30 text-yellow-400'
-                            }`}>
-                              {error.type}
-                            </span>
-                          </div>
-                          <p className={`text-sm ${
-                            error.type === 'Optimization Error' ? 'text-red-300' : 'text-yellow-300'
-                          }`}>
-                            {error.error}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                  </div>
-                  
-                  {/* Drag Resize Handle - Only show when scrollbar is present */}
-                  {showOptErrorsResize && (
-                    <div 
-                      className={`absolute bottom-0 right-0 w-4 h-4 cursor-ns-resize bg-cyan-500/20 hover:bg-cyan-500/40 rounded-tl-lg border-l-2 border-t-2 border-cyan-500/50 transition-colors ${isResizingOptErrors ? 'bg-cyan-500/60' : ''}`}
-                      onMouseDown={handleOptimizationErrorsResize}
-                      title="Drag to resize error section height"
-                    >
-                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                        <div className="w-2 h-2 border-r-2 border-b-2 border-cyan-500/70 transform rotate-45"></div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            ) : null
-          })()}
 
-          {validationErrors.length > 0 && (
-            <div className="mt-4 space-y-3">
+        </CyberCard>
+      )}
+
+      {/* Optimization Issues - Show after optimization has run */}
+      {optimizationResults.length > 0 && (() => {
+        const optimizationErrors = optimizationResults.flatMap(result => 
+          result.errors.map(error => ({
+            orderId: result.orderId.replace(/-S\d+.*$/, ''),
+            error: enhanceErrorMessage(error, result.orderId),
+            originalError: error, // Keep original for debugging
+            type: 'Optimization Error'
+          }))
+        ).concat(
+          optimizationResults.flatMap(result => 
+            result.warnings.map(warning => ({
+              orderId: result.orderId.replace(/-S\d+.*$/, ''),
+              error: warning, // Keep warnings as-is for now
+              originalError: warning,
+              type: 'Warning'
+            }))
+          )
+        )
+        
+        return optimizationErrors.length > 0 ? (
+          <CyberCard title="All Optimization Issues">{/* DEBUG: Optimization Errors */}
+            <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <p className="text-red-400 font-medium">
-                  ⚠️ {validationErrors.length} Validation Error{validationErrors.length !== 1 ? 's' : ''} Found
+                <p className="text-orange-400 font-medium">
+                  🚚 {optimizationErrors.filter(e => e.type === 'Optimization Error').length} Shipping & Optimization Error{optimizationErrors.filter(e => e.type === 'Optimization Error').length !== 1 ? 's' : ''} Found
+                  {optimizationErrors.filter(e => e.type === 'Warning').length > 0 && 
+                    `, ${optimizationErrors.filter(e => e.type === 'Warning').length} Warning${optimizationErrors.filter(e => e.type === 'Warning').length !== 1 ? 's' : ''}`
+                  }
                 </p>
               </div>
+              <p className="text-sm text-gray-400 mb-4">
+                Issues discovered during shipping cost calculation and optimization
+              </p>
               
               <div className="relative">
                 <div 
                   className={`overflow-y-auto space-y-2 pr-2 ${
-                    isResizingValErrors ? '' : 'transition-all duration-200'
+                    isResizingOptErrors ? '' : 'transition-all duration-200'
                   }`}
                   style={{ 
-                    height: `${validationErrorsHeight}px`,
-                    maxHeight: `${validationErrorsHeight}px`
+                    height: `${optimizationErrorsHeight}px`,
+                    maxHeight: `${optimizationErrorsHeight}px`
                   }}
                 >
-                {validationErrors.map((error, index) => (
-                  <div key={index} className="bg-red-900/20 border border-red-500/30 rounded-[12px] p-3">
+                {optimizationErrors.map((error, index) => (
+                  <div key={index} className={`border rounded-[12px] p-3 ${
+                    error.type === 'Optimization Error' 
+                      ? 'bg-red-900/20 border-red-500/30' 
+                      : 'bg-yellow-900/20 border-yellow-500/30'
+                  }`}>
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="text-red-400 font-mono text-sm">Row {error.row}</span>
+                          <span className={`font-mono text-sm ${
+                            error.type === 'Optimization Error' ? 'text-red-400' : 'text-yellow-400'
+                          }`}>
+                            Order {error.orderId}
+                          </span>
                           <span className="text-gray-400">•</span>
-                          <span className="text-cyan-400 font-mono text-sm">{error.field}</span>
+                          <span className={`text-xs px-2 py-1 rounded ${
+                            error.type === 'Optimization Error' 
+                              ? 'bg-red-900/30 text-red-400' 
+                              : 'bg-yellow-900/30 text-yellow-400'
+                          }`}>
+                            {error.type}
+                          </span>
                         </div>
-                        <p className="text-red-300 text-sm">{error.message}</p>
-                        {error.value && (
-                          <p className="text-gray-400 text-xs mt-1 font-mono">
-                            Value: "{error.value}"
-                          </p>
-                        )}
+                        <div className={`text-sm ${
+                          error.type === 'Optimization Error' ? 'text-red-300' : 'text-yellow-300'
+                        }`}>
+                          <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed">
+                            {error.error}
+                          </pre>
+                        </div>
                       </div>
                     </div>
                   </div>
-                                  ))}
+                ))}
                 </div>
                 
                 {/* Drag Resize Handle - Only show when scrollbar is present */}
-                {showValErrorsResize && (
+                {showOptErrorsResize && (
                   <div 
-                    className={`absolute bottom-0 right-0 w-4 h-4 cursor-ns-resize bg-cyan-500/20 hover:bg-cyan-500/40 rounded-tl-lg border-l-2 border-t-2 border-cyan-500/50 transition-colors ${isResizingValErrors ? 'bg-cyan-500/60' : ''}`}
-                    onMouseDown={handleValidationErrorsResize}
+                    className={`absolute bottom-0 right-0 w-4 h-4 cursor-ns-resize bg-cyan-500/20 hover:bg-cyan-500/40 rounded-tl-lg border-l-2 border-t-2 border-cyan-500/50 transition-colors ${isResizingOptErrors ? 'bg-cyan-500/60' : ''}`}
+                    onMouseDown={handleOptimizationErrorsResize}
                     title="Drag to resize error section height"
                   >
                     <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
@@ -812,9 +777,9 @@ export default function OptimizationPanel({
                 )}
               </div>
             </div>
-          )}
-        </CyberCard>
-      )}
+          </CyberCard>
+        ) : null
+      })()}
 
       {/* P.Order# Progress - Processing Steps */}
       {pOrderResult && (

@@ -7,7 +7,7 @@ import { z } from 'zod'
 import { CyberCard } from '@/components/ui/cyber-card'
 import { CyberButton } from '@/components/ui/cyber-button'
 import { CyberSpinner } from '@/components/ui/cyber-loading'
-import { isCountryValidForShippingMethod, getShippingValidationError } from '@/config/shipping-countries'
+// Removed shipping method + country validation - this is now handled during optimization stage
 
 // Zod schema for OD export validation
 const OrderRowSchema = z.object({
@@ -20,7 +20,7 @@ const OrderRowSchema = z.object({
   'Quantity': z.string().regex(/^\d+$/, 'Quantity must be a number'),
   'P. Order #': z.string().optional(),
   'Eu SIZE': z.string().min(1, 'EU SIZE is required'),
-  'Weight Kg': z.string().regex(/^\d*\.?\d+$/, 'Weight must be a valid number'),
+  'Weight Kg': z.string().optional(),
   'cmb': z.string().optional(),
   'shipping method': z.enum(['Standard', 'Express'], { 
     errorMap: () => ({ message: 'Shipping method must be Standard or Express' })
@@ -36,13 +36,8 @@ const OrderRowSchema = z.object({
   'Email Address': z.string().optional(),
   'EU Country': z.string().optional(),
   'Old Tracking Numbers': z.string().optional()
-}).refine((data) => {
-  // Cross-field validation: shipping method + country combination
-  return isCountryValidForShippingMethod(data['shipping method'], data['Shipping Country'])
-}, (data) => ({
-  message: getShippingValidationError(data['shipping method'], data['Shipping Country']),
-  path: ['shipping method'] // This will show the error on the shipping method field
-}))
+})
+// Note: Shipping method + country compatibility validation moved to optimization stage
 
 export type OrderRow = z.infer<typeof OrderRowSchema>
 
@@ -80,17 +75,54 @@ export default function CsvUploader({ onDataParsed, onUploadStart, onUploadCompl
     const errors: ValidationError[] = []
 
     data.forEach((row, index) => {
+      // Skip completely empty rows
+      if (!row || (typeof row === 'object' && Object.values(row).every(val => !val || String(val).trim() === ''))) {
+        return
+      }
+
       try {
         const validatedRow = OrderRowSchema.parse(row)
         validRows.push(validatedRow)
       } catch (error) {
         if (error instanceof z.ZodError) {
+          // Create a "best effort" order object with available data
+          const rawRow = row as any
+          const partialOrder: any = {
+            'Supplier': rawRow['Supplier'] || '',
+            'Seller': rawRow['Seller'] || '',
+            'Order #': rawRow['Order #'] || `INVALID-${index + 2}`,
+            'Product Type': rawRow['Product Type'] || '',
+            'Variant Name': rawRow['Variant Name'] || '',
+            'Color': rawRow['Color'] || '',
+            'Quantity': rawRow['Quantity'] || '',
+            'P. Order #': rawRow['P. Order #'] || '',
+            'Eu SIZE': rawRow['Eu SIZE'] || '',
+            'Weight Kg': rawRow['Weight Kg'] || '', // Allow empty weights
+            'cmb': rawRow['cmb'] || '',
+            'shipping method': rawRow['shipping method'] || '',
+            'Shipping Full Name': rawRow['Shipping Full Name'] || '',
+            'Shipping Address 1': rawRow['Shipping Address 1'] || '',
+            'Shipping Address 2': rawRow['Shipping Address 2'] || '',
+            'Shipping City': rawRow['Shipping City'] || '',
+            'Shipping State/Province': rawRow['Shipping State/Province'] || '',
+            'Shipping Postal Code': rawRow['Shipping Postal Code'] || '',
+            'Shipping Country': rawRow['Shipping Country'] || '',
+            'Shipping Phone': rawRow['Shipping Phone'] || '',
+            'Email Address': rawRow['Email Address'] || '',
+            'EU Country': rawRow['EU Country'] || '',
+            'Old Tracking Numbers': rawRow['Old Tracking Numbers'] || ''
+          }
+
+          // Add the partial order so it can be validated later
+          validRows.push(partialOrder as OrderRow)
+
+          // Still track validation errors for reference
           error.errors.forEach(err => {
             errors.push({
               row: index + 2, // +2 to account for header row and 0-based index
               field: err.path.join('.'),
               message: err.message,
-              value: String((row as any)[err.path[0]] || '')
+              value: String(rawRow[err.path[0]] || '')
             })
           })
         }

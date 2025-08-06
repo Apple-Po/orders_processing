@@ -140,7 +140,7 @@ export default function ValidationResultsPanel({
 
   if (!validationSummary) {
     return (
-      <CyberCard title="Data Validation Results" className="text-center py-8">
+      <CyberCard title="All Validation Issues" className="text-center py-8">
         <div className="text-gray-400">
           <div className="text-2xl mb-2">🔍</div>
           <p>No validation data available</p>
@@ -154,7 +154,7 @@ export default function ValidationResultsPanel({
     .filter(issue => issue.canAutoFix).length
 
   return (
-    <CyberCard title="Data Validation Results" className={isResizing ? 'cursor-row-resize' : ''}>
+    <CyberCard title="All Validation Issues" className={isResizing ? 'cursor-row-resize' : ''}>
       <div className="space-y-6">
         {/* Action Buttons */}
         <div className="flex gap-4">

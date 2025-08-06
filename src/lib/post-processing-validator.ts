@@ -100,6 +100,9 @@ export class PostProcessingValidator {
     // Check for shipping data
     this.validateShippingData(order, issues)
 
+    // Check for general data completeness (same validation as optimization engine)
+    this.validateGeneralData(order, issues)
+
     const hasErrors = issues.some(issue => issue.type === 'error')
     const hasWarnings = issues.some(issue => issue.type === 'warning')
     const canProceed = !hasErrors
@@ -283,18 +286,63 @@ export class PostProcessingValidator {
       }
     }
 
-    // Validate weight format
+    // Enhanced weight validation - handle both string and number types
     const weight = order['Weight Kg']
-    if (weight && !/^\d*\.?\d+$/.test(weight)) {
+    const orderId = order['Order #']
+    
+    // Check if weight is missing or empty (critical for cost calculations)
+    if (weight === undefined || weight === null || weight === '' || 
+        (typeof weight === 'string' && weight.trim() === '')) {
       issues.push({
         orderId: order['Order #'],
         pOrderNumber: order['P. Order #'],
         type: 'error',
         category: 'product',
         field: 'Weight Kg',
-        message: 'Weight must be a valid number',
-        suggestion: 'Use format like "1.5" or "2" for weight in kilograms'
+        message: 'Weight is required for carrier cost calculations',
+        suggestion: 'Enter the product weight in kilograms (e.g., "1.5")'
       })
+    } else {
+      // Validate weight format and value
+      let weightValue: number
+      let isValidFormat = true
+
+      // Handle both string and number types
+      if (typeof weight === 'string') {
+        const trimmedWeight = weight.trim()
+        // Check if it's a valid number format
+        if (!/^\d*\.?\d+$/.test(trimmedWeight)) {
+          isValidFormat = false
+        } else {
+          weightValue = parseFloat(trimmedWeight)
+        }
+      } else if (typeof weight === 'number') {
+        weightValue = weight
+      } else {
+        isValidFormat = false
+      }
+
+      if (!isValidFormat) {
+        issues.push({
+          orderId: order['Order #'],
+          pOrderNumber: order['P. Order #'],
+          type: 'error',
+          category: 'product',
+          field: 'Weight Kg',
+          message: 'Weight must be a valid number',
+          suggestion: 'Use format like "1.5" or "2" for weight in kilograms'
+        })
+      } else if (isNaN(weightValue!) || weightValue! <= 0) {
+        issues.push({
+          orderId: order['Order #'],
+          pOrderNumber: order['P. Order #'],
+          type: 'error',
+          category: 'product',
+          field: 'Weight Kg',
+          message: 'Weight must be greater than 0',
+          suggestion: 'Enter a positive weight value in kilograms'
+        })
+      }
     }
   }
 
@@ -336,6 +384,52 @@ export class PostProcessingValidator {
         field: 'Shipping Country',
         message: 'Country code should be 2 letters',
         suggestion: 'Use ISO 2-letter country codes (e.g., "US", "CA", "GB")'
+      })
+    }
+  }
+
+  /**
+   * Validate general order data completeness (same validation as optimization engine)
+   */
+  private validateGeneralData(order: OrderRow, issues: ValidationIssue[]): void {
+    const orderId = order['Order #']
+
+    // Check for missing Order #
+    if (!order['Order #'] || order['Order #'].trim() === '') {
+      issues.push({
+        orderId: orderId || 'Unknown',
+        pOrderNumber: order['P. Order #'],
+        type: 'error',
+        category: 'general',
+        field: 'Order #',
+        message: 'Order number is required',
+        suggestion: 'Provide a valid order number'
+      })
+    }
+
+    // Check for missing P. Order # (same validation as optimization engine)
+    if (!order['P. Order #'] || order['P. Order #'].trim() === '') {
+      issues.push({
+        orderId: orderId,
+        pOrderNumber: order['P. Order #'],
+        type: 'error',
+        category: 'general',
+        field: 'P. Order #',
+        message: 'P. Order # is required for processing',
+        suggestion: 'Ensure P. Order # generation completed successfully'
+      })
+    }
+
+    // Check for missing Seller (same validation as optimization engine)
+    if (!order.Seller || order.Seller.trim() === '') {
+      issues.push({
+        orderId: orderId,
+        pOrderNumber: order['P. Order #'],
+        type: 'error',
+        category: 'general',
+        field: 'Seller',
+        message: 'Seller is required for processing',
+        suggestion: 'Provide a valid seller code'
       })
     }
   }

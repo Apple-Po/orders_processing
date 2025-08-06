@@ -55,7 +55,7 @@ export function ExportPanel({ processedOrders, onClose }: ExportPanelProps) {
     generateStatistics()
   }, [loadExportHistory, generateStatistics])
 
-  // Sort orders for Dianxiaomi export: by shipping method count (low to high), then by P.Order#
+  // Sort orders for Dianxiaomi export: by shipping method count (low to high), then by P.Order# generation sequence
   const sortOrdersForDianxiaomi = (orders: ProcessedOrder[]): ProcessedOrder[] => {
     // Filter out DHL orders (they have separate Express export template)
     const standardOrders = orders.filter(order => {
@@ -63,86 +63,40 @@ export function ExportPanel({ processedOrders, onClose }: ExportPanelProps) {
       return !shippingMethod.includes('DHL')
     })
 
-    // Group by shipping method
+    console.log(`🔍 Sorting ${standardOrders.length} standard orders (${orders.length - standardOrders.length} DHL orders excluded)`)
+
+    // Group by shipping method while preserving the original P.Order# sequence
     const methodGroups = new Map<string, ProcessedOrder[]>()
     
-    standardOrders.forEach(order => {
+    // Process orders in their original sequence (already in P.Order# generation order)
+    standardOrders.forEach((order, index) => {
       const shippingMethod = order.optimizedShipping?.serviceName || 'Unknown'
       if (!methodGroups.has(shippingMethod)) {
         methodGroups.set(shippingMethod, [])
       }
+      
+      // Add order to group - the array order will maintain P.Order# sequence
       methodGroups.get(shippingMethod)!.push(order)
-    })
-
-    // Sort each group by P.Order# generation sequence (preserve original processing order)
-    methodGroups.forEach((orders, method) => {
-      orders.sort((a, b) => {
-        // Use the pOrderNumber field which contains the generated P.Order# (like PGB-0801-1-1-2-37B)
-        const pOrderA = a.pOrderNumber || ''
-        const pOrderB = b.pOrderNumber || ''
-        
-        console.log(`🔍 Comparing P.Order#s: ${pOrderA} vs ${pOrderB}`)
-        
-        // Parse P.Order# format: PREFIX-DATE-ORDER-ITEM-TOTAL-SIZE+COLOR
-        // Example: PGB-0801-1-1-2-37B means PGB supplier, date 0801, order 1, item 1 of 2, size 37B
-        const parseGeneratedPOrder = (pOrder: string) => {
-          const parts = pOrder.split('-')
-          if (parts.length >= 4) {
-            return {
-              prefix: parts[0] || '',           // PGB, RW, DUH, etc.
-              date: parts[1] || '',             // 0801
-              orderNum: parseInt(parts[2]) || 0, // 1, 2, 3, etc. (this is the generation sequence!)
-              itemNum: parseInt(parts[3]) || 0,  // 1, 2, 3, etc. (item within order)
-              totalItems: parseInt(parts[4]) || 0, // total items in order
-              sizeColor: parts.slice(5).join('-') || '' // size and color
-            }
-          }
-          return {
-            prefix: pOrder,
-            date: '',
-            orderNum: 0,
-            itemNum: 0,
-            totalItems: 0,
-            sizeColor: ''
-          }
-        }
-        
-        const parsedA = parseGeneratedPOrder(pOrderA)
-        const parsedB = parseGeneratedPOrder(pOrderB)
-        
-        // Sort by generation sequence:
-        // 1. First by prefix (supplier/product type)
-        if (parsedA.prefix !== parsedB.prefix) {
-          return parsedA.prefix.localeCompare(parsedB.prefix)
-        }
-        
-        // 2. Then by date
-        if (parsedA.date !== parsedB.date) {
-          return parsedA.date.localeCompare(parsedB.date)
-        }
-        
-        // 3. Then by order number (this preserves generation sequence!)
-        if (parsedA.orderNum !== parsedB.orderNum) {
-          return parsedA.orderNum - parsedB.orderNum
-        }
-        
-        // 4. Finally by item number within the order
-        return parsedA.itemNum - parsedB.itemNum
-      })
+      
+      console.log(`📋 Order ${index + 1}: ${order.pOrderNumber} → ${shippingMethod}`)
     })
 
     // Sort method groups by count (ascending - smallest first)
     const sortedGroups = Array.from(methodGroups.entries())
       .sort(([, ordersA], [, ordersB]) => ordersA.length - ordersB.length)
 
-    // Flatten back to single array
+    console.log(`📊 Shipping method groups (by count):`)
+    sortedGroups.forEach(([method, orders]) => {
+      console.log(`   ${method}: ${orders.length} orders - P.Order#s: ${orders.map(o => o.pOrderNumber).slice(0, 3).join(', ')}${orders.length > 3 ? '...' : ''}`)
+    })
+
+    // Flatten back to single array - P.Order# sequence is preserved within each group
     const sortedOrders: ProcessedOrder[] = []
     sortedGroups.forEach(([method, orders]) => {
-      console.log(`📦 ${method}: ${orders.length} orders`)
-      console.log(`   P.Order#s: ${orders.map(o => o.pOrderNumber).join(', ')}`)
       sortedOrders.push(...orders)
     })
 
+    console.log(`✅ Final sorted sequence: ${sortedOrders.slice(0, 5).map(o => o.pOrderNumber).join(', ')}${sortedOrders.length > 5 ? '...' : ''}`)
     return sortedOrders
   }
 

@@ -134,6 +134,37 @@ export class ProductsService {
   }
 
   /**
+   * Get shipment required value for a specific product type and country
+   */
+  async getShipmentRequiredValue(productType: string, countryCode: string): Promise<number> {
+    try {
+      console.log(`ProductsService: Looking up shipment required value for ${productType} in ${countryCode}`);
+      
+      const productValues = await this.getProductValues(productType, countryCode);
+      if (productValues && productValues.shipment_required_value > 0) {
+        console.log(`ProductsService: Found shipment required value: ${productValues.shipment_required_value} for ${productType} in ${countryCode}`);
+        return productValues.shipment_required_value;
+      }
+      
+      // Try 'others' as fallback if specific country not found
+      if (countryCode !== 'others') {
+        console.log(`ProductsService: Trying fallback 'others' for ${productType}`);
+        const fallbackValues = await this.getProductValues(productType, 'others');
+        if (fallbackValues && fallbackValues.shipment_required_value > 0) {
+          console.log(`ProductsService: Found fallback shipment required value: ${fallbackValues.shipment_required_value}`);
+          return fallbackValues.shipment_required_value;
+        }
+      }
+      
+      console.log(`ProductsService: No shipment required value found for ${productType} in ${countryCode}`);
+      return 0;
+    } catch (error) {
+      console.error('Error getting shipment required value:', error);
+      return 0;
+    }
+  }
+
+  /**
    * Get package extras for a specific product type
    */
   async getPackageExtras(productType: string): Promise<PackageExtraItem[]> {

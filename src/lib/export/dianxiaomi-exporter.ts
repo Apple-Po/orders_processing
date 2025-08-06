@@ -121,23 +121,152 @@ export class DianxiaomiExporter {
 
     const exportData: DianxiaomiExportField[] = []
 
+    // First pass: collect all items with their shipment information
+    const allItems: Array<{
+      order: ProcessedOrder
+      item: {
+        sku: string
+        quantity: number
+        unitPrice: number
+        productType: string
+        color: string
+        size: string
+      }
+      shipmentNumber: string
+      countryCode: string
+    }> = []
+
     for (const order of processedOrders) {
-      // Handle each item in the order
       const orderItems = await this.extractOrderItems(order)
+      const shipmentNumber = order.optimizedShipping?.shipmentNumber || ''
+      const countryCode = (order.originalData as any)?.['Shipping Country'] || ''
       
       for (const item of orderItems) {
-        const exportField = await this.mapOrderToExportField(
+        allItems.push({
           order,
           item,
-          shopAccount,
-          defaultWarehouse,
-          includeShipping
-        )
-        exportData.push(exportField)
+          shipmentNumber,
+          countryCode
+        })
       }
     }
 
+    // Apply shipment-level value distribution
+    const itemsWithAdjustedValues = await this.applyShipmentValueDistribution(allItems)
+
+    // Second pass: generate export fields with adjusted values
+    for (const { order, item, adjustedUnitPrice } of itemsWithAdjustedValues) {
+      const exportField = await this.mapOrderToExportField(
+        order,
+        { ...item, unitPrice: adjustedUnitPrice },
+        shopAccount,
+        defaultWarehouse,
+        includeShipping
+      )
+      exportData.push(exportField)
+    }
+
     return exportData
+  }
+
+  /**
+   * Apply shipment-level value distribution for regions with maximum value limits
+   */
+  private async applyShipmentValueDistribution(
+    allItems: Array<{
+      order: ProcessedOrder
+      item: {
+        sku: string
+        quantity: number
+        unitPrice: number
+        productType: string
+        color: string
+        size: string
+      }
+      shipmentNumber: string
+      countryCode: string
+    }>
+  ): Promise<Array<{
+    order: ProcessedOrder
+    item: {
+      sku: string
+      quantity: number
+      unitPrice: number
+      productType: string
+      color: string
+      size: string
+    }
+    adjustedUnitPrice: number
+  }>> {
+    // Group items by shipment
+    const shipmentGroups = new Map<string, typeof allItems>()
+    
+    for (const itemData of allItems) {
+      const key = itemData.shipmentNumber
+      if (!shipmentGroups.has(key)) {
+        shipmentGroups.set(key, [])
+      }
+      shipmentGroups.get(key)!.push(itemData)
+    }
+
+    const result: Array<{
+      order: ProcessedOrder
+      item: {
+        sku: string
+        quantity: number
+        unitPrice: number
+        productType: string
+        color: string
+        size: string
+      }
+      adjustedUnitPrice: number
+    }> = []
+
+    // Process each shipment group
+    for (const [shipmentNumber, items] of shipmentGroups) {
+      if (items.length === 0) continue
+
+      // Get country and product type from first item (all items in shipment should have same country)
+      const firstItem = items[0]
+      const countryCode = firstItem.countryCode.toUpperCase()
+      const productType = firstItem.item.productType
+
+      console.log(`Processing shipment ${shipmentNumber} with ${items.length} items for ${productType} to ${countryCode}`)
+
+      // Check if this country/product has shipment value requirements
+      const shipmentRequiredValue = await productsService.getShipmentRequiredValue(productType, countryCode)
+      
+      if (shipmentRequiredValue > 0) {
+        // Apply maximum value distribution for AU/CA/EU countries
+        console.log(`Applying shipment value distribution: ${shipmentRequiredValue} across ${items.length} items`)
+        
+        // Calculate value per item to reach the maximum shipment value
+        const valuePerItem = parseFloat((shipmentRequiredValue / items.length).toFixed(2))
+        
+        console.log(`Setting each item value to $${valuePerItem} (${shipmentRequiredValue} ÷ ${items.length})`)
+        
+        for (const itemData of items) {
+          result.push({
+            order: itemData.order,
+            item: itemData.item,
+            adjustedUnitPrice: valuePerItem
+          })
+        }
+      } else {
+        // Use original values for US and other countries
+        console.log(`Using original values for ${countryCode} (no shipment limit)`)
+        
+        for (const itemData of items) {
+          result.push({
+            order: itemData.order,
+            item: itemData.item,
+            adjustedUnitPrice: itemData.item.unitPrice
+          })
+        }
+      }
+    }
+
+    return result
   }
 
   /**

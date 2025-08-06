@@ -255,15 +255,20 @@ export default function ProcessingPanel({
       setCurrentStep(5)
       updateStep(5, { status: 'in_progress', progress: 0 })
       
-      // Get orders with P.Order# numbers for validation
-      const ordersWithPOrderNumbers = result.processedOrders.map(processedOrder => ({
-        ...processedOrder.originalOrder,
-        'P. Order #': processedOrder.pOrderNumber || processedOrder.originalOrder['Order #']
-      })) as OrderRow[]
+      // Validate ALL uploaded orders, not just processed ones
+      // This ensures we catch issues with ineligible suppliers, empty weights, etc.
+      const allOrdersWithPOrderNumbers = orders.map(originalOrder => {
+        // Find the processed version if it exists
+        const processedOrder = result.processedOrders.find(p => p.originalOrder === originalOrder)
+        return {
+          ...originalOrder,
+          'P. Order #': processedOrder?.pOrderNumber || originalOrder['Order #']
+        }
+      }) as OrderRow[]
       
-      // Run validation
+      // Run validation on ALL orders
       const validator = new PostProcessingValidator()
-      const validationResult = await validator.validateOrders(ordersWithPOrderNumbers)
+      const validationResult = await validator.validateOrders(allOrdersWithPOrderNumbers)
       setValidationSummary(validationResult)
       
       updateStep(5, { 
@@ -286,7 +291,7 @@ export default function ProcessingPanel({
 
       setProcessingResult(result)
       setProcessingErrors(result.errors)
-      setUpdatedOrders(ordersWithPOrderNumbers)
+      setUpdatedOrders(allOrdersWithPOrderNumbers)
       
       // Show validation results if there are any issues
       if (validationResult.totalIssues > 0) {

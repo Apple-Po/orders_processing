@@ -320,15 +320,15 @@ const ShippingOptionCard = ({ option }: { option: any }) => (
   <div className="bg-green-900/20 border border-green-500/30 rounded-lg p-4">
     <div className="flex justify-between items-start mb-2">
       <div>
-        <div className="text-green-400 font-semibold">{option.carrier}</div>
-        <div className="text-sm text-gray-400">{option.service}</div>
+        <div className="text-green-400 font-semibold">{option?.carrier || 'Unknown Carrier'}</div>
+        <div className="text-sm text-gray-400">{option?.service || 'Unknown Service'}</div>
       </div>
       <div className="text-right">
-        <div className="text-xl font-bold text-green-400">${option.cost.toFixed(2)}</div>
-        <div className="text-sm text-gray-400">{option.estimatedDays}</div>
+        <div className="text-xl font-bold text-green-400">${option?.cost ? option.cost.toFixed(2) : '0.00'}</div>
+        <div className="text-sm text-gray-400">{option?.estimatedDays || 'Unknown'}</div>
       </div>
     </div>
-    {option.restrictions.length > 0 && (
+    {option?.restrictions && option.restrictions.length > 0 && (
       <div className="text-xs text-yellow-400">
         ⚠️ {option.restrictions.join(', ')}
       </div>
