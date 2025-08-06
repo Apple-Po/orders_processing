@@ -281,6 +281,15 @@ export class CostOptimizationEngine {
       progressCallback
     )
 
+    // Collect package-level errors and add to allErrors
+    optimizedConfigurations.forEach(config => {
+      config.packages.forEach(pkg => {
+        if (pkg.errors && pkg.errors.length > 0) {
+          allErrors.push(...pkg.errors)
+        }
+      })
+    })
+
     // Step 4: Find optimal configuration
     progressCallback?.({
       currentStep: 'selection',
@@ -451,7 +460,17 @@ export class CostOptimizationEngine {
             shippingOptions: shippingData?.allOptions || [],
             selectedShipping: shippingData?.cheapestOption || null,
             canShip: !!shippingData?.cheapestOption,
-            errors: shippingData?.cheapestOption ? [] : [`No shipping options available for ${destination}${state ? ` (${state})` : ''}`]
+            errors: (() => {
+              if (shippingData?.cheapestOption) return []
+              
+              // Generate specific error message based on package weight
+              const packageWeight = pkg.weight.totalWeight
+              if (packageWeight > 25) {
+                return [`Weight ${packageWeight}kg outside limits for ${destination}`]
+              } else {
+                return [`No shipping options available for ${destination}${state ? ` (${state})` : ''}`]
+              }
+            })()
           }
         })
         

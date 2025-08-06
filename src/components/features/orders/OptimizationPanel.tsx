@@ -7,9 +7,11 @@ import { CyberSpinner } from '@/components/ui/cyber-loading'
 import CyberLoader from '@/components/ui/CyberLoader'
 import { OrderRow } from '@/types'
 import { CostOptimizationEngine, OptimizationResult, OptimizedPackage, OptimizedConfiguration } from '@/lib/cost-optimization-engine'
+import { ValidationSummary } from '@/lib/post-processing-validator'
 import { ShipmentNumberGenerator } from '@/lib/shipment-number-generator'
 import OptimizationProgress from './OptimizationProgress'
 import OptimizationResultsTable from './OptimizationResultsTable'
+import ValidationResultsPanel from './ValidationResultsPanel'
 import { OptimizationStep } from './OptimizationProgress'
 
 // Map shipping methods to carrier codes
@@ -48,6 +50,7 @@ interface OptimizationPanelProps {
     timestamp: Date
     details?: string
   }>
+  validationSummary?: ValidationSummary | null
 
 }
 
@@ -98,7 +101,8 @@ export default function OptimizationPanel({
   uploadedOrders,
   selectedDate,
   selectedDateLabel,
-  processingHistory
+  processingHistory,
+  validationSummary
 }: OptimizationPanelProps) {
   const [optimizationEngine, setOptimizationEngine] = useState<CostOptimizationEngine | null>(null)
   const [isInitializing, setIsInitializing] = useState(false) // Start as false - no initialization needed
@@ -276,7 +280,7 @@ export default function OptimizationPanel({
 
   // Enhanced error message formatter for optimization errors - SHORT AND DIRECT
   const enhanceErrorMessage = useCallback((originalError: string, orderId: string): string => {
-    // Weight limit errors
+    // Weight limit errors - matches "Weight 29.99kg outside limits for CA"
     if (originalError.includes('Weight') && originalError.includes('outside limits')) {
       return 'Weight Limitation Error'
     }
@@ -331,6 +335,17 @@ export default function OptimizationPanel({
           'P. Order #': order.pOrderNumber || order.originalOrder['Order #'] // Use original order # for non-eligible orders
         })) as OrderRow[]
       
+      // Debug: Check if 183-9303 is in the processed orders
+      console.log('🔍 DEBUG: All processed orders:', pOrderResult.processedOrders.map(o => ({
+        orderId: o.originalOrder['Order #'],
+        supplier: o.originalOrder.Supplier,
+        pOrderNumber: o.pOrderNumber,
+        eligibleForPOrder: o.eligibleForPOrder
+      })))
+      
+      const order183_9303 = ordersWithPOrderNumbers.find(order => order['Order #'] === '183-9303')
+      console.log('🔍 DEBUG: Order 183-9303 in optimization:', order183_9303)
+      
       // Group orders by original order number
       const orderGroups = new Map<string, OrderRow[]>()
       ordersWithPOrderNumbers.forEach(order => {
@@ -338,7 +353,15 @@ export default function OptimizationPanel({
         const existingGroup = orderGroups.get(orderId) || []
         existingGroup.push(order)
         orderGroups.set(orderId, existingGroup)
+        
+        // Debug: Track 183-9303 specifically
+        if (orderId === '183-9303') {
+          console.log('🔍 DEBUG: Found 183-9303 in grouping:', { orderId, order })
+        }
       })
+      
+      console.log('🔍 DEBUG: Order groups created:', Array.from(orderGroups.keys()))
+      console.log('🔍 DEBUG: 183-9303 group exists:', orderGroups.has('183-9303'))
       
       // Process each order group with its appropriate shipping method
       const allResults: OptimizationResult[] = []
@@ -346,6 +369,10 @@ export default function OptimizationPanel({
       let processedGroups = 0
       
       for (const [destination, orderGroup] of Array.from(orderGroups.entries())) {
+        // Debug: Track 183-9303 processing
+        if (destination === '183-9303') {
+          console.log('🔍 DEBUG: Processing 183-9303 group:', { destination, orderGroup })
+        }
         // Determine the shipping method for this specific group
         const shippingMethod = orderGroup[0]['shipping method'] as 'Express' | 'Standard'
         
@@ -368,6 +395,20 @@ export default function OptimizationPanel({
           }
         )
         
+        // Debug: Track 183-9303 optimization result
+        if (destination === '183-9303') {
+          console.log('🔍 DEBUG: 183-9303 optimization result:', {
+            groupResultsLength: groupResults.length,
+            groupResults: groupResults.map(r => ({
+              orderId: r.orderId,
+              hasOptimalConfiguration: !!r.optimalConfiguration,
+              errors: r.errors,
+              warnings: r.warnings,
+              configurations: r.configurations?.length || 0
+            }))
+          })
+        }
+        
         allResults.push(...groupResults)
         processedGroups++
       }
@@ -378,17 +419,40 @@ export default function OptimizationPanel({
       // Generate summary from all results
       const summary = engine.generateSummary(allResults)
       
+      // Keep all results for error display (including failed optimizations)
       setOptimizationResults(allResults)
       setOptimizationSummary(summary)
-      onOptimizationComplete(allResults)
       
       // Generate shipment numbers
       const generator = new ShipmentNumberGenerator()
       
+      // Debug: Check if 183-9303 is in allResults
+      console.log('🔍 DEBUG: All results before package generation:', allResults.map(r => ({
+        orderId: r.orderId,
+        hasOptimalConfiguration: !!r.optimalConfiguration,
+        errors: r.errors,
+        warnings: r.warnings
+      })))
+      
+      const result183_9303 = allResults.find(r => r.orderId === '183-9303')
+      console.log('🔍 DEBUG: 183-9303 in allResults:', result183_9303 ? {
+        orderId: result183_9303.orderId,
+        hasOptimalConfiguration: !!result183_9303.optimalConfiguration,
+        errors: result183_9303.errors,
+        warnings: result183_9303.warnings,
+        configurations: result183_9303.configurations?.length || 0
+      } : 'NOT FOUND')
+      
       // Convert optimization results to package groups
       const packageGroups = allResults.flatMap(result => {
         const { orderId, optimalConfiguration, originalOrders } = result
-        if (!optimalConfiguration) return []
+        if (!optimalConfiguration) {
+          // Debug: Track orders without optimal configuration
+          if (orderId === '183-9303') {
+            console.log('🔍 DEBUG: 183-9303 has NO optimalConfiguration - will be filtered out!')
+          }
+          return []
+        }
 
         const packages = optimalConfiguration.packages as OptimizedPackage[]
         return packages.map(pkg => {
@@ -474,9 +538,7 @@ export default function OptimizationPanel({
       
       // Hide loader and show results after delay
       setShowLoader(false)
-      console.log('📊 Setting optimization results')
-      setOptimizationResults(resultsWithShipmentNumbers)
-      console.log('📊 Results set, calling onOptimizationComplete callback')
+      console.log('📊 Calling onOptimizationComplete callback with successful results')
       onOptimizationComplete(resultsWithShipmentNumbers)
       console.log('📊 Callback completed')
 
@@ -513,6 +575,18 @@ export default function OptimizationPanel({
 
   return (
     <div className="space-y-6">
+      {/* Validation Issues Section - Show validation results from P.Order# processing */}
+      {validationSummary && (
+        <ValidationResultsPanel
+          validationSummary={validationSummary}
+          orders={uploadedOrders}
+          onOrdersUpdated={() => {}} // No updates needed in optimization panel
+          onAutoFix={() => {}} // Auto-fix not available here
+          onProceedToOptimization={() => {}} // Not needed here
+          isAutoFixing={false}
+        />
+      )}
+
       {/* Optimization Results Table */}
       {optimizationResults.length > 0 && !showLoader && (
         <OptimizationResultsTable 
@@ -684,6 +758,15 @@ export default function OptimizationPanel({
 
       {/* Optimization Issues - Show after optimization has run */}
       {optimizationResults.length > 0 && (() => {
+        // Debug: Check what's in optimizationResults
+        console.log('🔍 DEBUG: optimizationResults for error display:', optimizationResults.map(r => ({
+          orderId: r.orderId,
+          hasOptimalConfig: !!r.optimalConfiguration,
+          errorsCount: r.errors.length,
+          errors: r.errors,
+          warningsCount: r.warnings.length
+        })))
+        
         const optimizationErrors = optimizationResults.flatMap(result => 
           result.errors.map(error => ({
             orderId: result.orderId.replace(/-S\d+.*$/, ''),
@@ -701,6 +784,11 @@ export default function OptimizationPanel({
             }))
           )
         )
+        
+        // Debug: Check if 183-9303 is in the errors
+        console.log('🔍 DEBUG: Final optimizationErrors:', optimizationErrors)
+        const has183_9303 = optimizationErrors.find(e => e.orderId === '183-9303')
+        console.log('🔍 DEBUG: 183-9303 in optimizationErrors:', has183_9303)
         
         return optimizationErrors.length > 0 ? (
           <CyberCard title="All Optimization Issues">{/* DEBUG: Optimization Errors */}

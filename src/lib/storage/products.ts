@@ -140,14 +140,25 @@ export class ProductsService {
     try {
       console.log(`ProductsService: Looking up shipment required value for ${productType} in ${countryCode}`);
       
-      const productValues = await this.getProductValues(productType, countryCode);
+      // Map European countries to 'europe' for database lookup (same logic as DianxiaomiExporter)
+      const upperCountryCode = countryCode.toUpperCase();
+      // Import EUROPEAN_COUNTRIES from dianxiaomi-exporter for consistency
+      const { EUROPEAN_COUNTRIES } = await import('../export/dianxiaomi-exporter');
+      const isEuropeanCountry = EUROPEAN_COUNTRIES.includes(upperCountryCode);
+      const lookupCountryCode = isEuropeanCountry ? 'europe' : upperCountryCode;
+      
+      if (isEuropeanCountry) {
+        console.log(`ProductsService: Mapping ${upperCountryCode} to europe for shipment value lookup`);
+      }
+      
+      const productValues = await this.getProductValues(productType, lookupCountryCode);
       if (productValues && productValues.shipment_required_value > 0) {
-        console.log(`ProductsService: Found shipment required value: ${productValues.shipment_required_value} for ${productType} in ${countryCode}`);
+        console.log(`ProductsService: Found shipment required value: ${productValues.shipment_required_value} for ${productType} in ${lookupCountryCode}`);
         return productValues.shipment_required_value;
       }
       
       // Try 'others' as fallback if specific country not found
-      if (countryCode !== 'others') {
+      if (lookupCountryCode !== 'others') {
         console.log(`ProductsService: Trying fallback 'others' for ${productType}`);
         const fallbackValues = await this.getProductValues(productType, 'others');
         if (fallbackValues && fallbackValues.shipment_required_value > 0) {
@@ -156,7 +167,7 @@ export class ProductsService {
         }
       }
       
-      console.log(`ProductsService: No shipment required value found for ${productType} in ${countryCode}`);
+      console.log(`ProductsService: No shipment required value found for ${productType} in ${lookupCountryCode}`);
       return 0;
     } catch (error) {
       console.error('Error getting shipment required value:', error);

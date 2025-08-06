@@ -20,6 +20,7 @@ import CyberLoader from '@/components/ui/CyberLoader'
 export default function OrdersPage() {
   const [uploadedOrders, setUploadedOrders] = useState<OrderRow[]>([])
   const [validationErrors, setValidationErrors] = useState<any[]>([])
+  const [validationSummary, setValidationSummary] = useState<ValidationSummary | null>(null)
   const [selectedDate, setSelectedDate] = useState<Date | null>(null)
   const [selectedDateLabel, setSelectedDateLabel] = useState<string>('')
   const [processingResult, setProcessingResult] = useState<POrderGenerationResult | null>(null)
@@ -121,6 +122,7 @@ export default function OrdersPage() {
 
   const handleProcessingComplete = useCallback(async (result: POrderGenerationResult, validationSummary?: ValidationSummary) => {
     setProcessingResult(result)
+    setValidationSummary(validationSummary || null)
     setIsProcessing(false) // Stop the loader
     
     // Add processing completion to history
@@ -357,7 +359,7 @@ export default function OrdersPage() {
       )}
 
       {/* Step 3: Process Orders */}
-      {currentStep === 'process' && (
+      {(currentStep === 'process' || (processingResult && ['optimize', 'export', 'results'].includes(currentStep))) && (
         <div className="space-y-6">
           <ProcessingPanel
             orders={uploadedOrders}
@@ -365,6 +367,7 @@ export default function OrdersPage() {
             onProcessingComplete={handleProcessingComplete}
             onProcessingStart={() => setIsProcessing(true)}
             isProcessing={isProcessing}
+            hideValidationPanel={currentStep === 'optimize' || currentStep === 'export' || currentStep === 'results'}
           />
           
           {currentStep === 'process' && (
@@ -385,7 +388,7 @@ export default function OrdersPage() {
         <div className="space-y-6">
           <OptimizationPanel
             key="optimization-panel"
-            processedOrders={processingResult.validOrders.filter(order => order.eligibleForPOrder).map(order => order.originalOrder)}
+            processedOrders={processingResult.validOrders.map(order => order.originalOrder)}
             pOrderResult={processingResult}
             onOptimizationComplete={handleOptimizationComplete}
             onOptimizationStart={handleOptimizationStart}
@@ -394,6 +397,7 @@ export default function OrdersPage() {
             selectedDate={selectedDate}
             selectedDateLabel={selectedDateLabel}
             processingHistory={processingHistory}
+            validationSummary={validationSummary}
           />
           
           <div className="flex justify-between">
@@ -515,7 +519,7 @@ export default function OrdersPage() {
           </CyberCard>
 
           <ExportPanel
-            processedOrders={processingResult?.validOrders?.filter(order => order.eligibleForPOrder).map(order => {
+            processedOrders={processingResult?.validOrders?.map(order => {
               const originalOrderNumber = order.originalOrder['Order #'].replace(/-S\d+.*$/, '')
               const optimizationResult = optimizationResults.find(opt => opt.orderId === originalOrderNumber)
               return {
@@ -529,7 +533,7 @@ export default function OrdersPage() {
                   serviceName: optimizationResult.optimalConfiguration?.carrierBreakdown?.[0]?.method || '',
                   shipmentNumber: optimizationResult.optimalConfiguration?.packages?.[0]?.selectedShipping?.shipmentNumber || ''
                 } : undefined,
-                processingStatus: order.eligibleForPOrder ? 'success' : 'failed' as const,
+                processingStatus: 'success' as const,
                 appliedRules: optimizationResult?.appliedRules || [],
                 warnings: optimizationResult?.warnings || [],
                 errors: order.skipReason ? [order.skipReason] : [],

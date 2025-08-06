@@ -17,6 +17,7 @@ interface ProcessingPanelProps {
   onProcessingComplete: (result: POrderGenerationResult, validationSummary: ValidationSummary) => void
   onProcessingStart?: () => void
   isProcessing?: boolean
+  hideValidationPanel?: boolean
 }
 
 interface ProcessingStep {
@@ -33,7 +34,8 @@ export default function ProcessingPanel({
   selectedDate, 
   onProcessingComplete,
   onProcessingStart,
-  isProcessing = false 
+  isProcessing = false,
+  hideValidationPanel = false
 }: ProcessingPanelProps) {
   const [processingSteps, setProcessingSteps] = useState<ProcessingStep[]>([])
   const [currentStep, setCurrentStep] = useState<number>(0)
@@ -212,9 +214,8 @@ export default function ProcessingPanel({
       
       await new Promise(resolve => setTimeout(resolve, 200))
       
-      const eligibleOrders = orders.filter(order => 
-        ['HFCH', 'PECH'].includes(order.Supplier)
-      )
+      // Process all suppliers - let P.Order# generator handle eligibility
+      const eligibleOrders = orders
       
       updateStep(1, { 
         status: 'completed', 
@@ -592,7 +593,7 @@ export default function ProcessingPanel({
       )}
 
       {/* Validation Results Panel */}
-      {showValidation && validationSummary && (
+      {showValidation && validationSummary && !hideValidationPanel && (
         <ValidationResultsPanel
           validationSummary={validationSummary}
           orders={updatedOrders}

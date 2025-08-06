@@ -464,7 +464,7 @@ export class SpecialRulesEngine {
         id: 'english_only_address',
         name: 'English Only Address',
         description: 'Ensure addresses contain only English characters',
-        active: true,
+        active: false, // Disabled - handled by PostProcessingValidator
         type: 'address_formatting',
         priority: 5
       },
@@ -480,7 +480,7 @@ export class SpecialRulesEngine {
         id: 'po_box_handling',
         name: 'PO Box Handling',
         description: 'Handle PO Box addresses with carrier restrictions',
-        active: true,
+        active: false, // Disabled - handled by PostProcessingValidator
         type: 'carrier_priority',
         priority: 7
       },

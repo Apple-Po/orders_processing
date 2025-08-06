@@ -75,12 +75,19 @@ export const PRODUCT_NAME_MAPPING = {
   'default': { chinese: '商品-混合材料-通用', english: 'Product' }
 }
 
-// IOSS number configuration for EU countries
-export const EU_COUNTRIES = [
+// European countries configuration (for IOSS and product value grouping)
+export const EUROPEAN_COUNTRIES = [
+  // EU Member States
   'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR',
   'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL',
-  'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE'
+  'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE',
+  // Additional European Countries
+  'GB', 'NO', 'CH', 'IS', 'AL', 'AD', 'BA', 'BY', 'LI', 'MD', 
+  'MC', 'ME', 'MK', 'RS', 'SM', 'UA', 'VA'
 ]
+
+// Legacy alias for backward compatibility
+export const EU_COUNTRIES = EUROPEAN_COUNTRIES
 
 export const IOSS_NUMBER = 'IM2500022141'
 
@@ -364,19 +371,21 @@ export class DianxiaomiExporter {
       // Normalize product type to match database format
       const normalizedProductType = await this.normalizeProductType(productType)
       
-      // Keep country code as uppercase for database lookup (database uses "US", "CA", etc.)
-      const normalizedCountryCode = countryCode.toUpperCase()
+      // Map European countries to 'europe' for database lookup
+      const upperCountryCode = countryCode.toUpperCase()
+      const isEuropeanCountry = EUROPEAN_COUNTRIES.includes(upperCountryCode)
+      const lookupCountryCode = isEuropeanCountry ? 'europe' : upperCountryCode
       
-      console.log(`Looking up product value for: ${normalizedProductType} in ${normalizedCountryCode}`)
+      console.log(`Looking up product value for: ${normalizedProductType} in ${lookupCountryCode}${isEuropeanCountry ? ` (${upperCountryCode} mapped to europe)` : ''}`)
       
-      const productValues = await productsService.getProductValues(normalizedProductType, normalizedCountryCode)
+      const productValues = await productsService.getProductValues(normalizedProductType, lookupCountryCode)
       if (productValues && productValues.product_value > 0) {
         console.log(`Found country-specific value: $${productValues.product_value}`)
         return productValues.product_value
       }
       
       // Try 'others' as fallback if specific country not found
-      if (normalizedCountryCode !== 'others') {
+      if (lookupCountryCode !== 'others') {
         console.log(`Trying fallback 'others' for ${normalizedProductType}`)
         const fallbackValues = await productsService.getProductValues(normalizedProductType, 'others')
         if (fallbackValues && fallbackValues.product_value > 0) {
@@ -385,7 +394,7 @@ export class DianxiaomiExporter {
         }
       }
       
-      console.log(`No product value found for ${normalizedProductType} in ${normalizedCountryCode}`)
+      console.log(`No product value found for ${normalizedProductType} in ${lookupCountryCode}`)
       return null
     } catch (error) {
       console.error('Error getting country-specific product value:', error)
