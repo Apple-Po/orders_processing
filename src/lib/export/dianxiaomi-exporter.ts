@@ -165,20 +165,21 @@ export class DianxiaomiExporter {
         const packages = optimizationResult.optimalConfiguration.packages
         const shipmentNumbers: string[] = []
         
-        // Extract shipment numbers from optimization packages
+        // Generate shipment numbers for each package using the same logic as ShipmentNumberGenerator
         packages.forEach((pkg: any, index: number) => {
-          if (pkg.selectedShipping?.shipmentNumber) {
-            shipmentNumbers.push(pkg.selectedShipping.shipmentNumber)
-          } else {
-            // Fallback: generate shipment number if not present
-            const baseOrderNumber = order.pOrderNumber.replace(/-[A-Za-z]\d+$/, '')
-            const carrierCode = pkg.selectedShipping?.carrier === 'China Post' ? 'e' : 
-                               pkg.selectedShipping?.carrier === 'SF Express' ? 'sd' :
-                               pkg.selectedShipping?.carrier === 'YUN' ? 'y' : 
-                               pkg.selectedShipping?.carrier === 'DHL' ? 'd' : 'e'
-            const shipmentNumber = `${baseOrderNumber}-${carrierCode}${index + 1}`
-            shipmentNumbers.push(shipmentNumber)
-          }
+          // Get carrier from the selected shipping for this package
+          const carrier = pkg.selectedShipping?.carrier || 'Unknown'
+          
+          // Generate carrier code based on carrier name (same logic as ShipmentNumberGenerator)
+          const carrierCode = this.getShipmentCarrierCode(carrier)
+          
+          // Generate shipment number: P.Order# + carrier code + package sequence
+          const packageSequence = index + 1
+          const shipmentNumber = `${order.pOrderNumber}-${carrierCode}${packageSequence}`
+          
+          console.log(`🔍 Generated shipment number: ${shipmentNumber} for package ${packageSequence} with carrier ${carrier}`)
+          
+          shipmentNumbers.push(shipmentNumber)
         })
         
         console.log(`🔍 Split package detected for ${order.pOrderNumber}:`, {
@@ -223,13 +224,14 @@ export class DianxiaomiExporter {
     const itemsWithAdjustedValues = await this.applyShipmentValueDistribution(allItems)
 
     // Second pass: generate export fields with adjusted values
-    for (const { order, item, adjustedUnitPrice } of itemsWithAdjustedValues) {
+    for (const { order, item, adjustedUnitPrice, shipmentNumber } of itemsWithAdjustedValues) {
       const exportField = await this.mapOrderToExportField(
         order,
         { ...item, unitPrice: adjustedUnitPrice },
         shopAccount,
         defaultWarehouse,
-        includeShipping
+        includeShipping,
+        shipmentNumber
       )
       exportData.push(exportField)
     }
@@ -265,6 +267,7 @@ export class DianxiaomiExporter {
       size: string
     }
     adjustedUnitPrice: number
+    shipmentNumber: string
   }>> {
     // Group items by shipment
     const shipmentGroups = new Map<string, typeof allItems>()
@@ -288,6 +291,7 @@ export class DianxiaomiExporter {
         size: string
       }
       adjustedUnitPrice: number
+      shipmentNumber: string
     }> = []
 
     // Process each shipment group
@@ -317,7 +321,8 @@ export class DianxiaomiExporter {
           result.push({
             order: itemData.order,
             item: itemData.item,
-            adjustedUnitPrice: valuePerItem
+            adjustedUnitPrice: valuePerItem,
+            shipmentNumber: itemData.shipmentNumber
           })
         }
       } else {
@@ -328,7 +333,8 @@ export class DianxiaomiExporter {
           result.push({
             order: itemData.order,
             item: itemData.item,
-            adjustedUnitPrice: itemData.item.unitPrice
+            adjustedUnitPrice: itemData.item.unitPrice,
+            shipmentNumber: itemData.shipmentNumber
           })
         }
       }
@@ -618,7 +624,8 @@ export class DianxiaomiExporter {
     },
     shopAccount: string,
     defaultWarehouse: string,
-    includeShipping: boolean
+    includeShipping: boolean,
+    shipmentNumber?: string
   ): Promise<DianxiaomiExportField> {
     const data = order.originalData as any
     
@@ -637,7 +644,7 @@ export class DianxiaomiExporter {
     const iossNumber = EU_COUNTRIES.includes(data?.['Shipping Country'] || '') ? IOSS_NUMBER : ''
 
     return {
-      shipment_number: order.optimizedShipping?.shipmentNumber || '',
+      shipment_number: shipmentNumber || order.optimizedShipping?.shipmentNumber || '',
       order_number: order.pOrderNumber || '',
       shop_account: shopAccount,
       p_order_number: order.pOrderNumber || '',
@@ -702,6 +709,41 @@ export class DianxiaomiExporter {
       }
     }
     return 'YUN' // Default to YUN if no match
+  }
+
+  /**
+   * Get shipment carrier code for shipment number generation (matches ShipmentNumberGenerator logic)
+   */
+  private getShipmentCarrierCode(carrierName: string): string {
+    console.log(`🔍 DianxiaomiExporter: Looking up shipment carrier code for "${carrierName}"`)
+    
+    // Map carrier names from optimization result to shipment codes
+    // These are the carrier names that come from the optimization engine
+    const shipmentCarrierMapping: {[key: string]: string} = {
+      'China Post': 'e',       // e-packet
+      'SF Express': 'sd',      // SF EXDCD 
+      'YUN': 'y',             // Yun
+      'DHL': 'd'              // DHL
+    }
+    
+    // Try exact match first
+    const exactCode = shipmentCarrierMapping[carrierName]
+    if (exactCode) {
+      console.log(`✅ DianxiaomiExporter: Found exact carrier code "${exactCode}" for carrier "${carrierName}"`)
+      return exactCode
+    }
+    
+    // Try partial match
+    for (const [key, code] of Object.entries(shipmentCarrierMapping)) {
+      if (carrierName.includes(key) || key.includes(carrierName)) {
+        console.log(`✅ DianxiaomiExporter: Found partial carrier code "${code}" for carrier "${carrierName}" (matched with "${key}")`)
+        return code
+      }
+    }
+    
+    // Default fallback
+    console.warn(`⚠️ DianxiaomiExporter: No carrier code found for "${carrierName}", defaulting to 'e'`)
+    return 'e' // Default to e-packet
   }
 
   /**
