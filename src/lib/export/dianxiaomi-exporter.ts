@@ -75,7 +75,14 @@ export const PRODUCT_NAME_MAPPING = {
   'default': { chinese: '商品-混合材料-通用', english: 'Product' }
 }
 
-// European countries configuration (for IOSS and product value grouping)
+// EU Member States (27 countries) - for IOSS application only
+export const EU_MEMBER_STATES = [
+  'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR',
+  'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL',
+  'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE'
+]
+
+// European countries configuration (for product value grouping)
 export const EUROPEAN_COUNTRIES = [
   // EU Member States
   'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR',
@@ -86,10 +93,14 @@ export const EUROPEAN_COUNTRIES = [
   'MC', 'ME', 'MK', 'RS', 'SM', 'UA', 'VA'
 ]
 
-// Legacy alias for backward compatibility
-export const EU_COUNTRIES = EUROPEAN_COUNTRIES
+// IOSS number mapping by seller
+export const IOSS_MAPPING = {
+  'YWV': 'IM2500020361',
+  'default': 'IM2500022141'
+}
 
-export const IOSS_NUMBER = 'IM2500022141'
+// Legacy alias for backward compatibility (now points to EU_MEMBER_STATES)
+export const EU_COUNTRIES = EU_MEMBER_STATES
 
 // Product value configuration
 export const PRODUCT_VALUE_CONFIG = {
@@ -640,8 +651,10 @@ export class DianxiaomiExporter {
       ? Math.round(order.optimizedShipping.totalWeight * 1000) 
       : 500
 
-    // Get IOSS number for EU countries
-    const iossNumber = EU_COUNTRIES.includes(data?.['Shipping Country'] || '') ? IOSS_NUMBER : ''
+    // Get seller-specific IOSS number for EU member states only
+    const seller = data?.Seller || ''
+    const countryCode = data?.['Shipping Country'] || ''
+    const iossNumber = this.getIOSSNumber(seller, countryCode)
 
     return {
       shipment_number: shipmentNumber || order.optimizedShipping?.shipmentNumber || '',
@@ -768,6 +781,20 @@ export class DianxiaomiExporter {
     }
     
     return customsName
+  }
+
+  /**
+   * Get IOSS number based on seller and country
+   * Only applies IOSS to EU member states with seller-specific numbers
+   */
+  private getIOSSNumber(seller: string, countryCode: string): string {
+    // Only apply IOSS to EU member states
+    if (!EU_MEMBER_STATES.includes(countryCode.toUpperCase())) {
+      return ''
+    }
+    
+    // Return seller-specific IOSS or default
+    return IOSS_MAPPING[seller] || IOSS_MAPPING.default
   }
 
   /**
