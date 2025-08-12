@@ -673,7 +673,7 @@ export class DianxiaomiExporter {
       image_url: '',
       sales_link: '',
       chinese_customs_name: productNames.chinese,
-      english_customs_name: `${productNames.english}-${item.sku}`,
+      english_customs_name: this.formatCustomsName(item.productType, order.pOrderNumber),
       declared_value_usd: this.calculateDeclaredValue(item.unitPrice, item.quantity),
       declared_weight_g: declaredWeightG,
       material: '',
@@ -754,6 +754,20 @@ export class DianxiaomiExporter {
     if (size) attrs.push(`Size: ${size}`)
     if (color) attrs.push(`Color: ${color}`)
     return attrs.join(', ')
+  }
+
+  /**
+   * Format customs name with ProductType-P.OrderNumber format, limited to 20 characters
+   */
+  private formatCustomsName(productType: string, pOrderNumber: string): string {
+    const customsName = `${productType}-${pOrderNumber}`
+    
+    // Limit to 20 characters maximum
+    if (customsName.length > 20) {
+      return customsName.substring(0, 20)
+    }
+    
+    return customsName
   }
 
   /**
@@ -861,14 +875,14 @@ export class DianxiaomiExporter {
    * Convert export data to TSV format
    */
   public convertToTSV(exportData: DianxiaomiExportField[]): string {
-    // Keep original headers - don't change them
+    // Headers from updated Dianxiaomi template (columns A to AL)
     const headers = [
       '*订单号', '*店铺账号', '*sku', '属性 (可填写SKU尺寸、颜色等)', '*数量 （大于0的整数）',
       '*单价', '总运费', '币种（默认USD）', '买家指定物流', '发货仓库', '*买家姓名',
       '*地址1', '地址2', '*城市', '*省/州', '*国家二字码', '*邮编', '电话', '手机',
-      'E-mail', '买家税号', '门牌号', '公司名', '订单备注', '图片网址', '售出链接',
+      'E-mail', '买家税号', '门牌号', '公司名', '买家备注', '图片网址', '售出链接',
       '中文报关名', '英文报关名', '申报金额（USD）', '申报重量（g）', '材质', '用途',
-      '海关编码', '报关属性', '卖家税号（IOSS）'
+      '海关编码', '报关属性', '卖家税号（IOSS）', '下单时间（北京时间）', '客服备注', '拣货备注'
     ]
 
     // Convert data to TSV rows with correct column mapping
@@ -896,7 +910,7 @@ export class DianxiaomiExporter {
       item.buyer_tax_number, // Column U: 买家税号 -> Buyer Tax Number
       item.house_number, // Column V: 门牌号 -> House Number
       item.company_name, // Column W: 公司名 -> Company Name
-      item.order_notes, // Column X: 订单备注 -> Order Notes
+      item.order_notes, // Column X: 买家备注 -> Order Notes
       item.image_url, // Column Y: 图片网址 -> Image URL
       item.sales_link, // Column Z: 售出链接 -> Sales Link
       item.chinese_customs_name, // Column AA: 中文报关名 -> Chinese Customs Name
@@ -907,7 +921,10 @@ export class DianxiaomiExporter {
       item.purpose, // Column AF: 用途 -> Purpose
       item.hs_code, // Column AG: 海关编码 -> HS Code
       item.customs_attributes, // Column AH: 报关属性 -> Customs Attributes
-      item.seller_tax_number_ioss // Column AI: 卖家税号 -> Seller Tax Number IOSS
+      item.seller_tax_number_ioss, // Column AI: 卖家税号 -> Seller Tax Number IOSS
+      '', // Column AJ: 下单时间（北京时间） -> Order Time (Beijing Time)
+      '', // Column AK: 客服备注 -> Customer Service Notes
+      '' // Column AL: 拣货备注 -> Picking Notes
     ])
 
     // Combine headers and rows
@@ -919,14 +936,14 @@ export class DianxiaomiExporter {
    * Convert export data to Excel (XLSX) format
    */
   public convertToXLSX(exportData: DianxiaomiExportField[]): ArrayBuffer {
-    // Keep original headers - don't change them
+    // Headers from updated Dianxiaomi template (columns A to AL)
     const headers = [
       '*订单号', '*店铺账号', '*sku', '属性 (可填写SKU尺寸、颜色等)', '*数量 （大于0的整数）',
       '*单价', '总运费', '币种（默认USD）', '买家指定物流', '发货仓库', '*买家姓名',
       '*地址1', '地址2', '*城市', '*省/州', '*国家二字码', '*邮编', '电话', '手机',
-      'E-mail', '买家税号', '门牌号', '公司名', '订单备注', '图片网址', '售出链接',
+      'E-mail', '买家税号', '门牌号', '公司名', '买家备注', '图片网址', '售出链接',
       '中文报关名', '英文报关名', '申报金额（USD）', '申报重量（g）', '材质', '用途',
-      '海关编码', '报关属性', '卖家税号（IOSS）'
+      '海关编码', '报关属性', '卖家税号（IOSS）', '下单时间（北京时间）', '客服备注', '拣货备注'
     ]
 
     // Convert data to Excel-compatible rows with correct column mapping
@@ -954,7 +971,7 @@ export class DianxiaomiExporter {
       item.buyer_tax_number, // Column U: 买家税号 -> Buyer Tax Number
       item.house_number, // Column V: 门牌号 -> House Number
       item.company_name, // Column W: 公司名 -> Company Name
-      item.order_notes, // Column X: 订单备注 -> Order Notes
+      item.order_notes, // Column X: 买家备注 -> Order Notes
       item.image_url, // Column Y: 图片网址 -> Image URL
       item.sales_link, // Column Z: 售出链接 -> Sales Link
       item.chinese_customs_name, // Column AA: 中文报关名 -> Chinese Customs Name
@@ -965,7 +982,10 @@ export class DianxiaomiExporter {
       item.purpose, // Column AF: 用途 -> Purpose
       item.hs_code, // Column AG: 海关编码 -> HS Code
       item.customs_attributes, // Column AH: 报关属性 -> Customs Attributes
-      item.seller_tax_number_ioss // Column AI: 卖家税号 -> Seller Tax Number IOSS
+      item.seller_tax_number_ioss, // Column AI: 卖家税号 -> Seller Tax Number IOSS
+      '', // Column AJ: 下单时间（北京时间） -> Order Time (Beijing Time)
+      '', // Column AK: 客服备注 -> Customer Service Notes
+      '' // Column AL: 拣货备注 -> Picking Notes
     ])
 
     // Combine headers and rows
@@ -1011,7 +1031,10 @@ export class DianxiaomiExporter {
       { wch: 15 }, // Purpose
       { wch: 12 }, // HS Code
       { wch: 20 }, // Customs Attributes
-      { wch: 20 }  // Seller Tax Number IOSS
+      { wch: 20 }, // Seller Tax Number IOSS
+      { wch: 20 }, // Order Time (Beijing Time)
+      { wch: 25 }, // Customer Service Notes
+      { wch: 25 }  // Picking Notes
     ]
 
     worksheet['!cols'] = columnWidths
