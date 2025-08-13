@@ -208,19 +208,68 @@ export class POrderGenerator {
   }
 
   /**
-   * Get seller alias from seller name (returns original seller if no mapping found)
+   * Get seller alias from seller name with dynamic generation for new sellers
    */
   private getSellerAlias(seller: string): string {
     const sellerKey = seller?.trim()
+    if (!sellerKey) return 'UNKNOWN'
     
-    // Check if seller exists in mappings (using hasOwnProperty to handle empty string aliases)
-    if (sellerKey && SELLER_ALIASES.hasOwnProperty(sellerKey)) {
+    // Check if seller exists in existing mappings
+    if (SELLER_ALIASES.hasOwnProperty(sellerKey)) {
       return SELLER_ALIASES[sellerKey] // This can be empty string for YWV
     }
     
-    // Return original seller name so processing can continue
-    // The validation system will catch this as an invalid P.Order#
-    return sellerKey || 'UNKNOWN'
+    // Generate unique code for new seller
+    const generatedCode = this.generateUniqueSellerCode(sellerKey)
+    
+    // Store the generated code for consistency within this processing session
+    SELLER_ALIASES[sellerKey] = generatedCode
+    
+    console.log(`🔄 Generated new seller code: ${sellerKey} → ${generatedCode}`)
+    return generatedCode
+  }
+
+  /**
+   * Generate unique 2-letter seller code using smart hybrid system
+   */
+  private generateUniqueSellerCode(seller: string): string {
+    if (seller.length < 2) return seller.toUpperCase().padEnd(2, 'X')
+    
+    const existingCodes = new Set(Object.values(SELLER_ALIASES).filter(code => code !== ''))
+    const sellerUpper = seller.toUpperCase()
+    
+    // Generation Rules (in priority order):
+    const strategies = [
+      // 1. First + Last letter (YWV→YV, RAU→RU, IAW→IW)
+      () => sellerUpper[0] + sellerUpper[sellerUpper.length - 1],
+      
+      // 2. First + Second letter
+      () => sellerUpper.substring(0, 2),
+      
+      // 3. Second + Last letter
+      () => sellerUpper[1] + sellerUpper[sellerUpper.length - 1],
+      
+      // 4. First letter + numbers as last resort
+      () => {
+        const firstLetter = sellerUpper[0]
+        for (let i = 1; i <= 99; i++) {
+          const code = firstLetter + i.toString().padStart(1, '0')
+          if (!existingCodes.has(code)) return code
+        }
+        return 'XX' // Ultimate fallback
+      }
+    ]
+    
+    // Try each strategy until we find a unique code
+    for (const strategy of strategies) {
+      const code = strategy()
+      if (!existingCodes.has(code)) {
+        return code
+      }
+    }
+    
+    // Ultimate fallback (should never reach here)
+    return 'XX'
   }
 
   /**
@@ -466,6 +515,53 @@ export class POrderGenerator {
   }
 
   /**
+   * Analyze seller codes and report what will be generated
+   */
+  private analyzeSellerCodes(orders: OrderRow[]): { 
+    existing: Array<{seller: string, code: string}>,
+    newGenerations: Array<{seller: string, code: string, strategy: string}>
+  } {
+    const uniqueSellers = [...new Set(orders.map(order => order.Seller?.trim()).filter(Boolean))]
+    const existing: Array<{seller: string, code: string}> = []
+    const newGenerations: Array<{seller: string, code: string, strategy: string}> = []
+    
+    const existingCodes = new Set(Object.values(SELLER_ALIASES).filter(code => code !== ''))
+    
+    uniqueSellers.forEach(seller => {
+      if (SELLER_ALIASES.hasOwnProperty(seller)) {
+        existing.push({ seller, code: SELLER_ALIASES[seller] || '(empty)' })
+      } else {
+        // Simulate code generation to report what will be generated
+        const sellerUpper = seller.toUpperCase()
+        const strategies = [
+          { name: 'First+Last', code: () => sellerUpper[0] + sellerUpper[sellerUpper.length - 1] },
+          { name: 'First+Second', code: () => sellerUpper.substring(0, 2) },
+          { name: 'Second+Last', code: () => sellerUpper[1] + sellerUpper[sellerUpper.length - 1] },
+          { name: 'Numbered', code: () => {
+            const firstLetter = sellerUpper[0]
+            for (let i = 1; i <= 99; i++) {
+              const code = firstLetter + i.toString()
+              if (!existingCodes.has(code)) return code
+            }
+            return 'XX'
+          }}
+        ]
+        
+        for (const strategy of strategies) {
+          const code = strategy.code()
+          if (!existingCodes.has(code)) {
+            newGenerations.push({ seller, code, strategy: strategy.name })
+            existingCodes.add(code) // Prevent conflicts within this analysis
+            break
+          }
+        }
+      }
+    })
+    
+    return { existing, newGenerations }
+  }
+
+  /**
    * Main processing method
    */
   public async processOrders(orders: OrderRow[]): Promise<POrderGenerationResult> {
@@ -477,6 +573,23 @@ export class POrderGenerator {
     try {
       // Load seller aliases first
       await this.loadSellerAliases()
+      
+      // Analyze seller codes and report what will be generated
+      const analysis = this.analyzeSellerCodes(orders)
+      
+      if (analysis.existing.length > 0) {
+        console.log('📋 Existing seller mappings:')
+        analysis.existing.forEach(({ seller, code }) => 
+          console.log(`  ${seller} → ${code === '(empty)' ? '(no prefix)' : code}`)
+        )
+      }
+      
+      if (analysis.newGenerations.length > 0) {
+        console.log('🔄 New seller codes to be generated:')
+        analysis.newGenerations.forEach(({ seller, code, strategy }) => 
+          console.log(`  ${seller} → ${code} (${strategy})`)
+        )
+      }
       
       // Note: We no longer validate all sellers upfront and stop processing
       // Instead, we let individual orders fail validation during processing
