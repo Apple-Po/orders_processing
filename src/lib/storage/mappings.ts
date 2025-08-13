@@ -8,15 +8,64 @@ import {
 
 export class MappingsService {
   /**
+   * Clear cached seller aliases and force reload from API
+   */
+  async clearSellerAliasCache(): Promise<void> {
+    try {
+      await storage.delete(STORES.SELLER_ALIASES, 'aliases');
+      console.log('MappingsService: Cleared seller alias cache');
+    } catch (error) {
+      console.error('Error clearing seller alias cache:', error);
+    }
+  }
+
+  /**
    * Get all seller aliases
    */
   async getSellerAliases(): Promise<Record<string, SellerAlias>> {
     try {
-      const aliases = await storage.get<Record<string, SellerAlias>>(
-        STORES.MAPPINGS,
-        'seller-aliases'
+      // First try to get from IndexedDB
+      let aliases = await storage.get<SellerAlias[]>(
+        STORES.SELLER_ALIASES,
+        'aliases'
       );
-      return aliases || {};
+      
+      // If no aliases found in storage, try loading from API
+      if (!aliases || !Array.isArray(aliases) || aliases.length === 0) {
+        console.log('MappingsService: No seller aliases found in storage, loading from API');
+        try {
+          const response = await fetch('/api/data/mappings');
+          if (response.ok) {
+            const data = await response.json();
+            const apiAliases = data.sellerAliases || [];
+            
+            // Store in IndexedDB for future use
+            if (apiAliases.length > 0) {
+              aliases = apiAliases;
+              await storage.set(STORES.SELLER_ALIASES, 'aliases', aliases);
+              console.log('MappingsService: Stored', apiAliases.length, 'seller aliases from API');
+            }
+          }
+        } catch (apiError) {
+          console.error('Error fetching seller aliases from API:', apiError);
+        }
+      }
+      
+      if (!aliases || !Array.isArray(aliases)) {
+        console.log('MappingsService: No seller aliases available');
+        return {};
+      }
+      
+      // Convert array to record keyed by seller_name
+      const aliasRecord: Record<string, SellerAlias> = {};
+      aliases.forEach(alias => {
+        if (alias && alias.seller_name && alias.seller_alias !== undefined) {
+          aliasRecord[alias.seller_name] = alias;
+        }
+      });
+      
+      console.log('MappingsService: Loaded', Object.keys(aliasRecord).length, 'seller aliases');
+      return aliasRecord;
     } catch (error) {
       console.error('Error getting seller aliases:', error);
       return {};

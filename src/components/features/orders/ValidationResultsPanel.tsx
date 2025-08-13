@@ -56,7 +56,8 @@ const CATEGORY_ICONS = {
   address: '📍',
   product: '📦', 
   shipping: '🚚',
-  general: '⚠️'
+  general: '⚠️',
+  seller: '👤'
 }
 
 export default function ValidationResultsPanel({

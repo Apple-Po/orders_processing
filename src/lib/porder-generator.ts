@@ -1,14 +1,8 @@
 import { OrderRow } from '@/components/features/orders/CsvUploader'
+import { mappingsService } from '@/lib/storage/mappings'
 
-// Seller alias mapping as per documentation
-const SELLER_ALIASES: Record<string, string> = {
-  'OFS': 'OF',
-  'RAW': 'RW', 
-  'LLA': 'LA',
-  'SKT': 'SK',
-  'ROB': 'PGB',
-  'PPR': 'S'
-}
+// Seller aliases will be loaded dynamically from storage/data/mappings/seller-aliases.json
+let SELLER_ALIASES: Record<string, string> = {}
 
 // Color code mapping
 const COLOR_CODES: Record<string, string> = {
@@ -76,11 +70,78 @@ export class POrderGenerator {
   private selectedDate: Date
   private dateCode: string
   private startingCounters: Record<string, number> // Starting counter for each seller
+  private sellerAliasesLoaded: boolean = false
 
   constructor(selectedDate: Date, startingCounters: Record<string, number> = {}) {
     this.selectedDate = selectedDate
     this.dateCode = this.formatDateCode(selectedDate)
     this.startingCounters = startingCounters
+  }
+
+  /**
+   * Load seller aliases from storage or API
+   */
+  private async loadSellerAliases(): Promise<void> {
+    // Always reload to get fresh data (removed cache check)
+    // if (this.sellerAliasesLoaded) return
+    
+    try {
+      // Clear cache to ensure we get the latest mappings
+      await mappingsService.clearSellerAliasCache()
+      
+      // Try loading from mappings service first (IndexedDB)
+      let aliases = await mappingsService.getSellerAliases()
+      
+      // If no aliases found, try loading from API
+      if (Object.keys(aliases).length === 0) {
+        console.log('POrderGenerator: No aliases from mappings service, trying direct API...')
+        aliases = await this.loadSellerAliasesFromAPI()
+      }
+      
+      SELLER_ALIASES = Object.fromEntries(
+        Object.entries(aliases).map(([key, value]) => [key, value.seller_alias])
+      )
+      this.sellerAliasesLoaded = true
+      console.log('Loaded seller aliases:', Object.keys(SELLER_ALIASES).length, 'mappings')
+      console.log('YWV alias:', JSON.stringify(SELLER_ALIASES['YWV'])) // Debug YWV specifically
+    } catch (error) {
+      console.error('Failed to load seller aliases:', error)
+      throw new Error('Unable to load seller mappings. P.Order generation cannot proceed.')
+    }
+  }
+
+  /**
+   * Load seller aliases from API (fallback for when IndexedDB is empty)
+   */
+  private async loadSellerAliasesFromAPI(): Promise<Record<string, { seller_name: string; seller_alias: string; has_package_insert: boolean }>> {
+    try {
+      const response = await fetch('/api/data/mappings')
+      if (!response.ok) {
+        throw new Error(`Failed to fetch mappings: ${response.status}`)
+      }
+      
+      const data = await response.json()
+      const aliasArray = data.sellerAliases
+      
+      if (!Array.isArray(aliasArray)) {
+        console.error('Invalid seller aliases data format from API')
+        return {}
+      }
+      
+      // Convert array to record
+      const aliases: Record<string, { seller_name: string; seller_alias: string; has_package_insert: boolean }> = {}
+      aliasArray.forEach((alias: any) => {
+        if (alias.seller_name && alias.seller_alias) {
+          aliases[alias.seller_name] = alias
+        }
+      })
+      
+      console.log('Loaded seller aliases from API:', Object.keys(aliases).length, 'mappings')
+      return aliases
+    } catch (error) {
+      console.error('Failed to load seller aliases from API:', error)
+      return {}
+    }
   }
 
   /**
@@ -102,10 +163,64 @@ export class POrderGenerator {
   }
 
   /**
-   * Get seller alias from seller name
+   * Validate all sellers in the order list
+   */
+  private validateSellers(orders: OrderRow[]): string[] {
+    const errors: string[] = []
+    const invalidSellers = new Set<string>()
+    const emptySellers = new Set<string>()
+    
+    orders.forEach((order, index) => {
+      const seller = order.Seller
+      
+      // Check for empty/missing seller
+      if (!seller || seller.trim() === '') {
+        emptySellers.add(`Row ${index + 1}: Order ${order['Order #']}`)
+        return
+      }
+      
+      // Check if seller has mapping
+      if (!SELLER_ALIASES[seller.trim()]) {
+        invalidSellers.add(seller.trim())
+      }
+    })
+    
+    // Report empty sellers
+    if (emptySellers.size > 0) {
+      errors.push(`CRITICAL ERROR: Empty or missing Seller field found in the following orders:`)
+      emptySellers.forEach(orderInfo => {
+        errors.push(`  - ${orderInfo}`)
+      })
+      errors.push(`All orders must have a valid Seller field. Please fix these entries before processing.`)
+    }
+    
+    // Report invalid sellers
+    if (invalidSellers.size > 0) {
+      errors.push(`CRITICAL ERROR: Unknown sellers found (no mapping exists):`)
+      invalidSellers.forEach(seller => {
+        errors.push(`  - "${seller}"`)
+      })
+      errors.push(`Valid sellers are: ${Object.keys(SELLER_ALIASES).join(', ')}`)
+      errors.push(`Please add mappings for these sellers or fix the seller names.`)
+    }
+    
+    return errors
+  }
+
+  /**
+   * Get seller alias from seller name (returns original seller if no mapping found)
    */
   private getSellerAlias(seller: string): string {
-    return SELLER_ALIASES[seller] || seller
+    const sellerKey = seller?.trim()
+    
+    // Check if seller exists in mappings (using hasOwnProperty to handle empty string aliases)
+    if (sellerKey && SELLER_ALIASES.hasOwnProperty(sellerKey)) {
+      return SELLER_ALIASES[sellerKey] // This can be empty string for YWV
+    }
+    
+    // Return original seller name so processing can continue
+    // The validation system will catch this as an invalid P.Order#
+    return sellerKey || 'UNKNOWN'
   }
 
   /**
@@ -216,6 +331,10 @@ export class POrderGenerator {
     euSize: string,
     colorCode: string
   ): string {
+    // If seller alias is empty, skip the seller prefix and dash
+    if (!sellerAlias || sellerAlias.trim() === '') {
+      return `${this.dateCode}-${orderCount}-${itemCount}-${totalItems}-${euSize}${colorCode}`
+    }
     return `${sellerAlias}-${this.dateCode}-${orderCount}-${itemCount}-${totalItems}-${euSize}${colorCode}`
   }
 
@@ -349,13 +468,19 @@ export class POrderGenerator {
   /**
    * Main processing method
    */
-  public processOrders(orders: OrderRow[]): POrderGenerationResult {
+  public async processOrders(orders: OrderRow[]): Promise<POrderGenerationResult> {
     const processedOrders: ProcessedOrder[] = []
     const validOrders: ProcessedOrder[] = []
     const skippedOrders: ProcessedOrder[] = []
     const errors: string[] = []
 
     try {
+      // Load seller aliases first
+      await this.loadSellerAliases()
+      
+      // Note: We no longer validate all sellers upfront and stop processing
+      // Instead, we let individual orders fail validation during processing
+      // This allows the validation system to show specific issues per order
       // Step 1: Categorize orders
       const categories = this.categorizeOrders(orders)
       

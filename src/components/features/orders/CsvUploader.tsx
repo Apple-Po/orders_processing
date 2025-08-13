@@ -20,7 +20,7 @@ const OrderRowSchema = z.object({
   'Quantity': z.string().regex(/^\d+$/, 'Quantity must be a number'),
   'P. Order #': z.string().optional(),
   'Eu SIZE': z.string().min(1, 'EU SIZE is required'),
-  'Weight Kg': z.string().optional(),
+  'Weight Kg': z.string().default(''),
   'cmb': z.string().optional(),
   'shipping method': z.enum(['Standard', 'Express'], { 
     errorMap: () => ({ message: 'Shipping method must be Standard or Express' })

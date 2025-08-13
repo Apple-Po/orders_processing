@@ -12,7 +12,7 @@ export interface ValidationIssue {
   orderId: string
   pOrderNumber?: string
   type: 'error' | 'warning' | 'info'
-  category: 'contact' | 'address' | 'product' | 'shipping' | 'general'
+  category: 'contact' | 'address' | 'product' | 'shipping' | 'general' | 'seller'
   field: string
   message: string
   suggestion?: string
@@ -102,6 +102,9 @@ export class PostProcessingValidator {
 
     // Check for general data completeness (same validation as optimization engine)
     this.validateGeneralData(order, issues)
+    
+    // Check for seller validation issues
+    this.validateSellerData(order, issues)
 
     const hasErrors = issues.some(issue => issue.type === 'error')
     const hasWarnings = issues.some(issue => issue.type === 'warning')
@@ -431,6 +434,53 @@ export class PostProcessingValidator {
         message: 'Seller is required for processing',
         suggestion: 'Provide a valid seller code'
       })
+    }
+  }
+
+  /**
+   * Validate seller data
+   */
+  private validateSellerData(order: OrderRow, issues: ValidationIssue[]): void {
+    const orderId = order['Order #']
+    const seller = order.Seller
+    const pOrderNumber = order['P. Order #']
+    const supplier = order.Supplier
+    
+    // Check for missing seller
+    if (!seller || seller.trim() === '') {
+      issues.push({
+        orderId: orderId,
+        pOrderNumber: pOrderNumber,
+        type: 'error',
+        category: 'seller',
+        field: 'Seller',
+        message: 'Seller field is required for P.Order# generation',
+        suggestion: 'Please provide a valid seller code from the approved list',
+        canAutoFix: false
+      })
+      return
+    }
+    
+    // Only validate seller mappings for orders that should have P.Order#s (HFCH/PECH suppliers)
+    if (['HFCH', 'PECH'].includes(supplier) && order['Product Type'] !== 'Stickers') {
+      // Check if P.Order# follows the expected format
+      // Can be either ALIAS-MMDD-... or just MMDD-... (for empty seller aliases)
+      const pOrderWithPrefix = /^[A-Z]{1,4}-\d{4}-\d+-\d+-\d+-.+$/
+      const pOrderWithoutPrefix = /^\d{4}-\d+-\d+-\d+-.+$/
+      
+      if (!pOrderNumber || (!pOrderWithPrefix.test(pOrderNumber) && !pOrderWithoutPrefix.test(pOrderNumber))) {
+        // P.Order# wasn't generated properly, likely due to unknown seller
+        issues.push({
+          orderId: orderId,
+          pOrderNumber: pOrderNumber,
+          type: 'error',
+          category: 'seller',
+          field: 'Seller',
+          message: `Unknown seller "${seller.trim()}" - no mapping exists for P.Order# generation`,
+          suggestion: 'Please use a valid seller code or contact admin to add mapping for this seller',
+          canAutoFix: false
+        })
+      }
     }
   }
 

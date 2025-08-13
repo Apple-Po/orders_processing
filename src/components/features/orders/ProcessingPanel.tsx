@@ -255,7 +255,13 @@ export default function ProcessingPanel({
       updateStep(4, { status: 'in_progress', progress: 0 })
       
       // Process all orders at once
-      const result = generator.processOrders(orders)
+      const result = await generator.processOrders(orders)
+      
+      // Log any errors but don't stop processing - let validation system handle them
+      if (result.errors && result.errors.length > 0) {
+        console.log('P.Order generation completed with errors:', result.errors)
+        setProcessingErrors(result.errors)
+      }
       
       updateStep(4, { 
         status: 'completed', 
