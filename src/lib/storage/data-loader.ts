@@ -41,19 +41,22 @@ export async function loadCarrierData() {
     const dhlWithCode = (data.dhlPrices || []).map((item: any) => ({ ...item, carrier_code: 'DHL' }));
     const sfExpressWithCode = (data.sfExpressPrices || []).map((item: any) => ({ ...item, carrier_code: 'SF' }));
     const yunWithCode = (data.yunPrices || []).map((item: any) => ({ ...item, carrier_code: 'YUN' }));
+    const fpxWithCode = (data['4pxPrices'] || []).map((item: any) => ({ ...item, carrier_code: '4PX' }));
     
     // Store each carrier separately in IndexedDB
     await storage.set(STORES.CARRIERS, 'china-post', chinaPostWithCode);
     await storage.set(STORES.CARRIERS, 'dhl', dhlWithCode);
     await storage.set(STORES.CARRIERS, 'sf-express', sfExpressWithCode);
     await storage.set(STORES.CARRIERS, 'yun', yunWithCode);
+    await storage.set(STORES.CARRIERS, '4px', fpxWithCode);
     
     // Store combined data for "All Carriers" tab
     const allCarriers = [
       ...chinaPostWithCode,
       ...dhlWithCode,
       ...sfExpressWithCode,
-      ...yunWithCode
+      ...yunWithCode,
+      ...fpxWithCode
     ];
     await storage.set(STORES.CARRIERS, 'all', allCarriers);
     

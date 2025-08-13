@@ -4,7 +4,7 @@ import {
   validateCarrierPrice
 } from '../validations/schemas';
 
-export type CarrierName = 'china-post' | 'dhl' | 'sf-express' | 'yun';
+export type CarrierName = 'china-post' | 'dhl' | 'sf-express' | 'yun' | '4px';
 
 export interface ShippingCalculationResult {
   carrier: CarrierName;
@@ -18,7 +18,7 @@ export interface ShippingCalculationResult {
 }
 
 export class CarriersService {
-  private readonly carrierNames: CarrierName[] = ['china-post', 'dhl', 'sf-express', 'yun'];
+  private readonly carrierNames: CarrierName[] = ['china-post', 'dhl', 'sf-express', 'yun', '4px'];
 
   /**
    * Get all carriers

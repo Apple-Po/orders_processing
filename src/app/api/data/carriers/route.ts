@@ -59,6 +59,8 @@ export async function GET() {
         carrierPrices['sfExpressPrices'] = pricingData
       } else if (carrierName === 'YUN') {
         carrierPrices['yunPrices'] = pricingData
+      } else if (carrierName === '4PX') {
+        carrierPrices['4pxPrices'] = pricingData
       }
       
       // Extract unique shipping methods and countries for rule builder

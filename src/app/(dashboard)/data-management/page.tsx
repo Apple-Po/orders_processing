@@ -16,7 +16,7 @@ import { Cog6ToothIcon } from '@heroicons/react/24/outline';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useDeferredValue } from 'react';
 
-type DataType = 'carriers' | 'products' | 'values' | 'extras' | 'dhl' | 'sf' | 'china_post' | 'yun';
+type DataType = 'carriers' | 'products' | 'values' | 'extras' | 'dhl' | 'sf' | 'china_post' | 'yun' | '4px';
 
 // Refactored pagination hook
 const usePagination = (data: any[], pageSize: number = 20) => {
@@ -164,7 +164,8 @@ const DataManagementPage = () => {
         dhl: [],
         sf: [],
         china_post: [],
-        yun: []
+        yun: [],
+        '4px': []
       };
     }
     
@@ -173,7 +174,8 @@ const DataManagementPage = () => {
       dhl: carriers.dhl || [],
       sf: carriers['sf-express'] || [],
       china_post: carriers['china-post'] || [],
-      yun: carriers.yun || []
+      yun: carriers.yun || [],
+      '4px': carriers['4px'] || []
     };
   }, [carriers]);
 
@@ -190,6 +192,8 @@ const DataManagementPage = () => {
         return carrierDataByType.china_post;
       case 'yun':
         return carrierDataByType.yun;
+      case '4px':
+        return carrierDataByType['4px'];
       case 'products':
         return products || [];
       case 'values':
@@ -214,6 +218,7 @@ const DataManagementPage = () => {
         sf: 0,
         china_post: 0,
         yun: 0,
+        '4px': 0,
         products: 0,
         values: 0,
         extras: 0
@@ -226,6 +231,7 @@ const DataManagementPage = () => {
       sf: carrierDataByType.sf.length,
       china_post: carrierDataByType.china_post.length,
       yun: carrierDataByType.yun.length,
+      '4px': carrierDataByType['4px'].length,
       products: products?.length || 0,
       values: productValues?.length || 0,
       extras: packageExtras?.length || 0
@@ -239,6 +245,7 @@ const DataManagementPage = () => {
     { id: 'sf', label: 'SF Express', count: tabCounts.sf },
     { id: 'china_post', label: 'China Post', count: tabCounts.china_post },
     { id: 'yun', label: 'YUN Express', count: tabCounts.yun },
+    { id: '4px', label: '4PX', count: tabCounts['4px'] },
     { id: 'products', label: 'Products', count: tabCounts.products },
     { id: 'values', label: 'Values', count: tabCounts.values },
     { id: 'extras', label: 'Extras', count: tabCounts.extras }
@@ -626,6 +633,7 @@ const DataManagementPage = () => {
       case 'sf':
       case 'china_post':
       case 'yun':
+      case '4px':
         return carrierColumns;
       case 'products':
         return productColumns;
@@ -651,6 +659,8 @@ const DataManagementPage = () => {
         return 'Search China Post services, countries, shipping methods, weight ranges...';
       case 'yun':
         return 'Search YUN Express services, countries, shipping methods, weight ranges...';
+      case '4px':
+        return 'Search 4PX services, countries, shipping methods, weight ranges...';
       case 'products':
         return 'Search product types, sizes, weights, HS codes, Chinese names...';
       case 'values':

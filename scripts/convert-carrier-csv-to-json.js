@@ -48,10 +48,10 @@ function convertCSVToJSON(inputPath, outputPath) {
         else if (!isNaN(value) && value !== '') {
           value = parseFloat(value);
         }
-        // Convert boolean values
-        else if (value === 'true') {
+        // Convert boolean values (handle both cases)
+        else if (value === 'true' || value === 'TRUE') {
           value = true;
-        } else if (value === 'false') {
+        } else if (value === 'false' || value === 'FALSE') {
           value = false;
         }
         
@@ -131,6 +131,12 @@ async function convertAllFiles() {
   convertCSVToJSON(
     path.join(inputDir, 'YUN Carrier Prices.csv'),
     path.join(outputDir, 'yun-prices.json')
+  );
+  
+  // 4PX
+  convertCSVToJSON(
+    path.join(inputDir, '4PX Carrier Prices.csv'),
+    path.join(outputDir, '4px-prices.json')
   );
   
   console.log('All carrier conversions completed!');

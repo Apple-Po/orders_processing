@@ -16,6 +16,7 @@ const FILE_MAPPINGS = {
   'documentation/database/carriers/DHL Carrier Prices.csv': 'storage/data/carriers/dhl-prices.json',
   'documentation/database/carriers/SF Express Carrier Prices.csv': 'storage/data/carriers/sf-express-prices.json',
   'documentation/database/carriers/YUN Carrier Prices.csv': 'storage/data/carriers/yun-prices.json',
+  'documentation/database/carriers/4PX Carrier Prices.csv': 'storage/data/carriers/4px-prices.json',
   
   // Templates
   'documentation/import_export/Dianxiaomi Upload Template.tsv': 'storage/data/templates/dianxiaomi-template.json',
