@@ -49,7 +49,8 @@ export const CARRIER_CODE_MAPPING = {
   'YUN': 'YUN',
   'SF Express': 'SF',
   'China Post': 'CP',
-  'DHL': 'DHL'
+  'DHL': 'DHL',
+  '4PX': '4PX'
 } as const
 
 // Product name mapping for Chinese/English
@@ -736,7 +737,8 @@ export class DianxiaomiExporter {
       'China Post': 'e',       // e-packet
       'SF Express': 'sd',      // SF EXDCD 
       'YUN': 'y',             // Yun
-      'DHL': 'd'              // DHL
+      'DHL': 'd',             // DHL
+      '4PX': 'px'             // 4PX
     }
     
     // Try exact match first

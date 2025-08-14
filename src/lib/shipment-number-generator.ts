@@ -13,7 +13,9 @@ const CARRIER_CODES = {
   // Other carriers
   'CP e-packet': 'e',
   'e-packet': 'e', // Raw method name from carrier data
-  'DHL': 'd'
+  'DHL': 'd',
+  // 4PX methods
+  '4PX': 'px'
 } as const
 
 type CarrierCode = typeof CARRIER_CODES[keyof typeof CARRIER_CODES]
@@ -141,8 +143,8 @@ export class ShipmentNumberGenerator {
       }
       seenShipmentNumbers.add(result.shipmentNumber)
 
-      // Validate format - allow single letters for alphabetic parts
-      const formatRegex = /^\d{3}-\d+(-[A-Z])?-(sd|se|y|yi|ya|e|d)\d+$/
+      // Validate format - allow flexible order number patterns
+      const formatRegex = /^[\d\w-]+-(sd|se|y|yi|ya|e|d|px)\d+$/
       if (!formatRegex.test(result.shipmentNumber)) {
         errors.push(`Invalid shipment number format: ${result.shipmentNumber}`)
       }

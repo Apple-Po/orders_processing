@@ -655,7 +655,7 @@ export async function createShippingCostCalculator(
 
   try {
     const carrierPrices = new Map<string, CarrierPrice[]>()
-    const carriers = ['DHL', 'YUN', 'SF Express', 'China Post']
+    const carriers = ['DHL', 'YUN', 'SF Express', 'China Post', '4PX']
 
     // Load all carrier price data
     try {
@@ -671,7 +671,8 @@ export async function createShippingCostCalculator(
         'DHL': data.dhlPrices || [],
         'YUN': data.yunPrices || [],
         'SF Express': data.sfExpressPrices || [],
-        'China Post': data.chinaPostPrices || []
+        'China Post': data.chinaPostPrices || [],
+        '4PX': data['4pxPrices'] || []
       }
       
       // Set carrier data with proper error handling

@@ -68,6 +68,18 @@ const CARRIER_INFO: CarrierInfo[] = [
     speedDays: '7-14',
     trackingIncluded: true,
     icon: '🌟'
+  },
+  {
+    name: '4PX Express',
+    code: '4PX',
+    description: 'International cross-border e-commerce logistics',
+    color: 'text-orange-400',
+    features: ['Cross-border focus', 'E-commerce optimized', 'Multiple destinations', 'Reliable service'],
+    countries: 45,
+    avgCost: 18.75,
+    speedDays: '8-15',
+    trackingIncluded: true,
+    icon: '🌍'
   }
 ]
 
@@ -98,6 +110,9 @@ export default function ShippingPage() {
       case 'YUN':
       case 'yun':
         return carriers.yun || []
+      case '4PX':
+      case '4px':
+        return carriers['4px'] || []
       default:
         return carriers.all || []
     }
@@ -267,6 +282,7 @@ export default function ShippingPage() {
               <option value="sf">SF Express</option>
               <option value="china_post">China Post</option>
               <option value="yun">YUN Express</option>
+              <option value="4px">4PX Express</option>
             </select>
           </div>
 

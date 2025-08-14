@@ -27,6 +27,7 @@ const SHIPPING_METHOD_MAP = {
   // Other carriers
   'CP e-packet': 'CP e-packet',
   'DHL': 'DHL',
+  '4PX': '4PX', // 4PX carrier
   // Common optimization result variations that need mapping
   'China Post e-packet': 'CP e-packet',
   'China Post': 'CP e-packet', // Default China Post to e-packet
