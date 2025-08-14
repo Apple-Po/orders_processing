@@ -40,19 +40,24 @@ function convertCSVToJSON(inputPath, outputPath) {
         // Skip empty headers
         if (!header) continue;
         
+        // Trim whitespace from value
+        if (typeof value === 'string') {
+          value = value.trim();
+        }
+        
         // Convert 'null' string to actual null
         if (value === 'null' || value === '') {
           value = null;
-        }
-        // Convert numeric values
-        else if (!isNaN(value) && value !== '') {
-          value = parseFloat(value);
         }
         // Convert boolean values (handle both cases)
         else if (value === 'true' || value === 'TRUE') {
           value = true;
         } else if (value === 'false' || value === 'FALSE') {
           value = false;
+        }
+        // Convert numeric values
+        else if (!isNaN(value) && value !== '') {
+          value = parseFloat(value);
         }
         
         row[header] = value;

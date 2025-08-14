@@ -49,6 +49,7 @@ export async function GET() {
         .replace('Sf', 'SF') // Fix SF Express capitalization
         .replace('Dhl', 'DHL') // Fix DHL capitalization
         .replace('Yun', 'YUN') // Fix YUN capitalization
+        .replace('4px', '4PX') // Fix 4PX capitalization
       
       // Store raw pricing data for shipping calculator (with expected keys)
       if (carrierName === 'China Post') {

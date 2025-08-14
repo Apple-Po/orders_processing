@@ -30,6 +30,7 @@ interface DataState {
     dhl: CarrierPrice[];
     'sf-express': CarrierPrice[];
     yun: CarrierPrice[];
+    '4px': CarrierPrice[];
   };
   carrierNames: string[];
   supportedCountries: string[];
@@ -82,7 +83,8 @@ const initialState = {
     'china-post': [],
     dhl: [],
     'sf-express': [],
-    yun: []
+    yun: [],
+    '4px': []
   },
   carrierNames: [],
   supportedCountries: [],
@@ -276,12 +278,13 @@ export const useDataStore = create<DataState>()(
           // Initialize database first
           await storage.init();
           
-          const [allCarriers, chinaPostData, dhlData, sfExpressData, yunData] = await Promise.all([
+          const [allCarriers, chinaPostData, dhlData, sfExpressData, yunData, fpxData] = await Promise.all([
             storage.get(STORES.CARRIERS, 'all'),
             storage.get(STORES.CARRIERS, 'china-post'),
             storage.get(STORES.CARRIERS, 'dhl'),
             storage.get(STORES.CARRIERS, 'sf-express'),
-            storage.get(STORES.CARRIERS, 'yun')
+            storage.get(STORES.CARRIERS, 'yun'),
+            storage.get(STORES.CARRIERS, '4px')
           ]);
           
           set({ 
@@ -290,7 +293,8 @@ export const useDataStore = create<DataState>()(
               'china-post': Array.isArray(chinaPostData) ? chinaPostData : [],
               dhl: Array.isArray(dhlData) ? dhlData : [],
               'sf-express': Array.isArray(sfExpressData) ? sfExpressData : [],
-              yun: Array.isArray(yunData) ? yunData : []
+              yun: Array.isArray(yunData) ? yunData : [],
+              '4px': Array.isArray(fpxData) ? fpxData : []
             }
           });
         } catch (error) {
@@ -300,7 +304,8 @@ export const useDataStore = create<DataState>()(
               'china-post': [],
               dhl: [],
               'sf-express': [],
-              yun: []
+              yun: [],
+              '4px': []
             }
           });
         }

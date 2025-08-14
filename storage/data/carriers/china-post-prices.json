@@ -8,7 +8,7 @@
     "shipping_cost": 60,
     "dealing_fee": 25,
     "extra_fee": 35,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -22,7 +22,7 @@
     "shipping_cost": 60,
     "dealing_fee": 19,
     "extra_fee": 25,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -36,7 +36,7 @@
     "shipping_cost": 60,
     "dealing_fee": 25,
     "extra_fee": 30,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -50,7 +50,7 @@
     "shipping_cost": 80,
     "dealing_fee": 25,
     "extra_fee": 55,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -64,7 +64,7 @@
     "shipping_cost": 65,
     "dealing_fee": 19,
     "extra_fee": 40,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -78,7 +78,7 @@
     "shipping_cost": 60,
     "dealing_fee": 25,
     "extra_fee": 30,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -92,7 +92,7 @@
     "shipping_cost": 60,
     "dealing_fee": 19,
     "extra_fee": 15,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -106,7 +106,7 @@
     "shipping_cost": 60,
     "dealing_fee": 25,
     "extra_fee": 30,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -120,7 +120,7 @@
     "shipping_cost": 60,
     "dealing_fee": 14,
     "extra_fee": 25,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -134,7 +134,7 @@
     "shipping_cost": 65,
     "dealing_fee": 25,
     "extra_fee": 30,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -148,7 +148,7 @@
     "shipping_cost": 60,
     "dealing_fee": 19,
     "extra_fee": 20,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -162,7 +162,7 @@
     "shipping_cost": 55,
     "dealing_fee": 18,
     "extra_fee": 20,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -176,7 +176,7 @@
     "shipping_cost": 45,
     "dealing_fee": 25,
     "extra_fee": 20,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -190,7 +190,7 @@
     "shipping_cost": 45,
     "dealing_fee": 35,
     "extra_fee": 20,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -204,7 +204,7 @@
     "shipping_cost": 60,
     "dealing_fee": 25,
     "extra_fee": 30,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -218,7 +218,7 @@
     "shipping_cost": 30,
     "dealing_fee": 17,
     "extra_fee": 0,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -232,7 +232,7 @@
     "shipping_cost": 60,
     "dealing_fee": 25,
     "extra_fee": 20,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -246,7 +246,7 @@
     "shipping_cost": 45,
     "dealing_fee": 14,
     "extra_fee": 0,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -260,7 +260,7 @@
     "shipping_cost": 65,
     "dealing_fee": 25,
     "extra_fee": 25,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -274,7 +274,7 @@
     "shipping_cost": 60,
     "dealing_fee": 17,
     "extra_fee": 30,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -288,7 +288,7 @@
     "shipping_cost": 60,
     "dealing_fee": 25,
     "extra_fee": 20,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -302,7 +302,7 @@
     "shipping_cost": 50,
     "dealing_fee": 15,
     "extra_fee": 0,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -316,7 +316,7 @@
     "shipping_cost": 40,
     "dealing_fee": 20,
     "extra_fee": 0,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -330,7 +330,7 @@
     "shipping_cost": 70,
     "dealing_fee": 8,
     "extra_fee": 10,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -344,7 +344,7 @@
     "shipping_cost": 60,
     "dealing_fee": 25,
     "extra_fee": 30,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -358,7 +358,7 @@
     "shipping_cost": 85,
     "dealing_fee": 25,
     "extra_fee": 15,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -372,7 +372,7 @@
     "shipping_cost": 40,
     "dealing_fee": 15,
     "extra_fee": 0,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -386,7 +386,7 @@
     "shipping_cost": 60,
     "dealing_fee": 25,
     "extra_fee": 30,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -400,7 +400,7 @@
     "shipping_cost": 65,
     "dealing_fee": 19,
     "extra_fee": 15,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -414,7 +414,7 @@
     "shipping_cost": 70,
     "dealing_fee": 9,
     "extra_fee": 20,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -428,7 +428,7 @@
     "shipping_cost": 60,
     "dealing_fee": 25,
     "extra_fee": 20,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -442,7 +442,7 @@
     "shipping_cost": 65,
     "dealing_fee": 19,
     "extra_fee": 15,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -456,7 +456,7 @@
     "shipping_cost": 55,
     "dealing_fee": 15,
     "extra_fee": 10,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -470,7 +470,7 @@
     "shipping_cost": 50,
     "dealing_fee": 26,
     "extra_fee": 0,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -484,7 +484,7 @@
     "shipping_cost": 60,
     "dealing_fee": 19,
     "extra_fee": 20,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -498,7 +498,7 @@
     "shipping_cost": 40,
     "dealing_fee": 15,
     "extra_fee": 0,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -512,7 +512,7 @@
     "shipping_cost": 45,
     "dealing_fee": 14,
     "extra_fee": 0,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -526,7 +526,7 @@
     "shipping_cost": 60,
     "dealing_fee": 25,
     "extra_fee": 15,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -540,7 +540,7 @@
     "shipping_cost": 75,
     "dealing_fee": 8,
     "extra_fee": 15,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
@@ -554,7 +554,7 @@
     "shipping_cost": 45,
     "dealing_fee": 12,
     "extra_fee": 10,
-    "po_box": "TRUE",
+    "po_box": true,
     "district": null,
     "postal_code": null,
     "note_json": null
