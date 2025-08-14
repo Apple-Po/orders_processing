@@ -477,9 +477,16 @@ const DataManagementPage = () => {
     {
       accessorKey: 'po_box',
       header: 'PO Box',
-      cell: ({ row }) => (
-        <span className="text-cyan-200">{row.getValue('po_box')}</span>
-      ),
+      cell: ({ row }) => {
+        const value = row.getValue('po_box') as boolean | null;
+        if (value === true) {
+          return <span className="text-green-400 font-medium">Yes</span>;
+        } else if (value === false) {
+          return <span className="text-red-400 font-medium">No</span>;
+        } else {
+          return <span className="text-gray-400">N/A</span>;
+        }
+      },
     },
     {
       accessorKey: 'district',
