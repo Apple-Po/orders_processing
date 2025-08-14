@@ -63,6 +63,9 @@ interface DataState {
   setError: (error: string | null) => void;
   clearError: () => void;
   
+  // Import actions
+  refreshAfterImport: (dataType: string) => Promise<void>;
+  
   // Reset state
   reset: () => void;
 }
@@ -350,6 +353,36 @@ export const useDataStore = create<DataState>()(
 
       clearError: () => {
         set({ error: null });
+      },
+
+      // Import actions
+      refreshAfterImport: async (dataType: string) => {
+        try {
+          set({ isLoading: true, error: null });
+          
+          // Determine which data to reload based on import type
+          if (['sf-express', 'yun', 'dhl', 'china-post', '4px'].includes(dataType)) {
+            // Reload carrier data
+            await get().loadCarriers();
+          } else if (dataType === 'products') {
+            // Reload product data
+            await get().loadProducts();
+          } else if (['values', 'extras'].includes(dataType)) {
+            // Reload product data (includes values and extras)
+            await get().loadProducts();
+          } else if (['aliases', 'colors'].includes(dataType)) {
+            // Reload mappings
+            await get().loadMappings();
+          }
+          
+          set({ 
+            lastLoadTime: new Date(),
+            isLoading: false 
+          });
+        } catch (error) {
+          const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+          set({ error: `Failed to refresh data after import: ${errorMessage}`, isLoading: false });
+        }
       },
 
       // Reset state

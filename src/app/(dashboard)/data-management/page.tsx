@@ -8,15 +8,17 @@ import { CyberTable } from '@/components/ui/cyber-table';
 import { CyberButton } from '@/components/ui/cyber-button';
 import { SettingsPanel } from '@/components/features/settings/settings-panel';
 import { ColumnDef } from '@tanstack/react-table';
-import { CarrierPrice, Product, ProductValues, PackageExtraItem } from '@/lib/validations/schemas';
+import { CarrierPrice, Product, ProductValues, PackageExtraItem, SellerAlias, ColorCode } from '@/lib/validations/schemas';
 import { exportToCSV, exportToTSV, parseCSV, parseTSV, detectFileFormat, readFileAsText } from '@/lib/utils/csv-utils';
-import { Cog6ToothIcon } from '@heroicons/react/24/outline';
+import { Cog6ToothIcon, CloudArrowUpIcon } from '@heroicons/react/24/outline';
+import { ImportDialog } from '@/components/features/data-management/ImportDialog';
+import type { ImportDataType } from '@/app/api/data/import/configs';
 
 // Import new hooks
 import { useDebounce } from '@/hooks/useDebounce';
 import { useDeferredValue } from 'react';
 
-type DataType = 'carriers' | 'products' | 'values' | 'extras' | 'dhl' | 'sf' | 'china_post' | 'yun' | '4px';
+type DataType = 'carriers' | 'products' | 'values' | 'extras' | 'aliases' | 'colors' | 'dhl' | 'sf' | 'china_post' | 'yun' | '4px';
 
 // Refactored pagination hook
 const usePagination = (data: any[], pageSize: number = 20) => {
@@ -111,9 +113,10 @@ const usePagination = (data: any[], pageSize: number = 20) => {
 };
 
 const DataManagementPage = () => {
-  const { carriers, products, productValues, packageExtras, isLoading, error } = useDataStore();
+  const { carriers, products, productValues, packageExtras, sellerAliases, colorCodes, isLoading, error } = useDataStore();
   const [activeTab, setActiveTab] = useState<DataType>('carriers');
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
   const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [dataLoaded, setDataLoaded] = useState(false);
   
@@ -200,10 +203,14 @@ const DataManagementPage = () => {
         return productValues || [];
       case 'extras':
         return packageExtras || [];
+      case 'aliases':
+        return sellerAliases || [];
+      case 'colors':
+        return colorCodes || [];
       default:
         return [];
     }
-  }, [activeTab, carrierDataByType, products, productValues, packageExtras]);
+  }, [activeTab, carrierDataByType, products, productValues, packageExtras, sellerAliases, colorCodes]);
 
   // Get current raw data and setup pagination
   const currentRawData = getRawData();
@@ -221,7 +228,9 @@ const DataManagementPage = () => {
         '4px': 0,
         products: 0,
         values: 0,
-        extras: 0
+        extras: 0,
+        aliases: 0,
+        colors: 0
       };
     }
     
@@ -234,9 +243,11 @@ const DataManagementPage = () => {
       '4px': carrierDataByType['4px'].length,
       products: products?.length || 0,
       values: productValues?.length || 0,
-      extras: packageExtras?.length || 0
+      extras: packageExtras?.length || 0,
+      aliases: sellerAliases?.length || 0,
+      colors: colorCodes?.length || 0
     };
-  }, [dataLoaded, carrierDataByType, products, productValues, packageExtras]);
+  }, [dataLoaded, carrierDataByType, products, productValues, packageExtras, sellerAliases, colorCodes]);
 
   // Tabs configuration - memoized
   const tabs = useMemo(() => [
@@ -248,13 +259,63 @@ const DataManagementPage = () => {
     { id: '4px', label: '4PX', count: tabCounts['4px'] },
     { id: 'products', label: 'Products', count: tabCounts.products },
     { id: 'values', label: 'Values', count: tabCounts.values },
-    { id: 'extras', label: 'Extras', count: tabCounts.extras }
+    { id: 'extras', label: 'Extras', count: tabCounts.extras },
+    { id: 'aliases', label: 'Seller Aliases', count: tabCounts.aliases },
+    { id: 'colors', label: 'Color Codes', count: tabCounts.colors }
   ], [tabCounts]);
 
   // Handle tab change
   const handleTabChange = useCallback((tabId: DataType) => {
     setActiveTab(tabId);
   }, []);
+
+  // Get the import data type based on active tab
+  const getImportDataType = (): ImportDataType | undefined => {
+    switch (activeTab) {
+      case 'sf':
+        return 'sf-express';
+      case 'yun':
+        return 'yun';
+      case 'dhl':
+        return 'dhl';
+      case 'china_post':
+        return 'china-post';
+      case '4px':
+        return '4px';
+      case 'products':
+        return 'products';
+      case 'values':
+        return 'values';
+      case 'extras':
+        return 'extras';
+      case 'aliases':
+        return 'aliases';
+      case 'colors':
+        return 'colors';
+      default:
+        return undefined;
+    }
+  };
+
+  // Handle opening import dialog
+  const handleOpenImportDialog = useCallback(() => {
+    setIsImportDialogOpen(true);
+  }, []);
+
+  // Handle import success
+  const handleImportSuccess = useCallback(async () => {
+    showNotification('success', 'Data imported successfully');
+    
+    // Refresh data store to reflect changes
+    try {
+      const dataType = getImportDataType();
+      if (dataType) {
+        await useDataStore.getState().refreshAfterImport(dataType);
+      }
+    } catch (error) {
+      showNotification('error', 'Failed to refresh data after import');
+    }
+  }, [activeTab]);
 
   // Show notification
   const showNotification = useCallback((type: 'success' | 'error', message: string) => {
@@ -381,6 +442,15 @@ const DataManagementPage = () => {
         />
       </div>
       <div className="flex space-x-2">
+        {getImportDataType() && (
+          <CyberButton
+            onClick={handleOpenImportDialog}
+            className="px-4 py-2 text-sm bg-cyan-500/20 hover:bg-cyan-500/30 border-cyan-500/50 flex items-center space-x-2"
+          >
+            <CloudArrowUpIcon className="w-4 h-4" />
+            <span>Import</span>
+          </CyberButton>
+        )}
         <CyberButton
           onClick={() => handleExport('csv')}
           className="px-4 py-2 text-sm bg-magenta-500/20 hover:bg-magenta-500/30 border-magenta-500/50"
@@ -632,6 +702,56 @@ const DataManagementPage = () => {
     },
   ];
 
+  const sellerAliasColumns: ColumnDef<SellerAlias>[] = [
+    {
+      accessorKey: 'seller_name',
+      header: 'Seller Name',
+      cell: ({ row }) => (
+        <span className="font-medium text-cyan-100">{row.getValue('seller_name')}</span>
+      ),
+    },
+    {
+      accessorKey: 'seller_alias',
+      header: 'Seller Alias',
+      cell: ({ row }) => (
+        <span className="font-mono text-cyan-300 bg-cyan-500/20 px-2 py-1 rounded text-sm">
+          {row.getValue('seller_alias')}
+        </span>
+      ),
+    },
+    {
+      accessorKey: 'has_package_insert',
+      header: 'Package Insert',
+      cell: ({ row }) => {
+        const value = row.getValue('has_package_insert') as boolean;
+        return (
+          <span className={`font-medium ${value ? 'text-green-400' : 'text-gray-400'}`}>
+            {value ? 'Yes' : 'No'}
+          </span>
+        );
+      },
+    },
+  ];
+
+  const colorCodeColumns: ColumnDef<ColorCode>[] = [
+    {
+      accessorKey: 'color_name',
+      header: 'Color Name',
+      cell: ({ row }) => (
+        <span className="font-medium text-cyan-100">{row.getValue('color_name')}</span>
+      ),
+    },
+    {
+      accessorKey: 'color_code',
+      header: 'Color Code',
+      cell: ({ row }) => (
+        <span className="font-mono text-magenta-300 bg-magenta-500/20 px-2 py-1 rounded text-sm">
+          {row.getValue('color_code')}
+        </span>
+      ),
+    },
+  ];
+
   // Get current columns based on active tab
   const getCurrentColumns = useCallback(() => {
     switch (activeTab) {
@@ -648,6 +768,10 @@ const DataManagementPage = () => {
         return productValueColumns;
       case 'extras':
         return packageExtraColumns;
+      case 'aliases':
+        return sellerAliasColumns;
+      case 'colors':
+        return colorCodeColumns;
       default:
         return carrierColumns;
     }
@@ -674,6 +798,10 @@ const DataManagementPage = () => {
         return 'Search product types, country codes, product values...';
       case 'extras':
         return 'Search package extras, product types, sizes, weights...';
+      case 'aliases':
+        return 'Search seller names, aliases...';
+      case 'colors':
+        return 'Search color names, color codes...';
       default:
         return 'Search...';
     }
@@ -805,6 +933,14 @@ const DataManagementPage = () => {
           </CyberCard>
         </div>
       </div>
+
+      {/* Import Dialog */}
+      <ImportDialog
+        isOpen={isImportDialogOpen}
+        onClose={() => setIsImportDialogOpen(false)}
+        onImportSuccess={handleImportSuccess}
+        initialDataType={getImportDataType()}
+      />
     </div>
   );
 };

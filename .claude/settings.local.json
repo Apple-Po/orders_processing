@@ -54,7 +54,9 @@
       "Bash(node:*)",
       "Bash(timeout 30 npm run dev:frontend)",
       "Bash(npm run lint)",
-      "Bash(timeout 10 npm run dev:frontend)"
+      "Bash(timeout 10 npm run dev:frontend)",
+      "Bash(jq:*)",
+      "Bash(sed:*)"
     ],
     "deny": [
       "Bash(git:*)",

@@ -38,10 +38,10 @@ export const CarrierPriceSchema = z.object({
   min_weight: z.number().nonnegative(),
   max_weight: z.number().positive(),
   shipping_cost: z.number().nonnegative(),
-  dealing_fee: z.number().nonnegative().optional(),
-  extra_fee: z.number().nonnegative().optional(),
+  dealing_fee: z.number().nonnegative().nullable().optional(),
+  extra_fee: z.number().nonnegative().nullable().optional(),
   po_box: z.string().optional(), // Changed to string to match JSON (TRUE/FALSE)
-  district: z.string().nullable().optional(),
+  district: z.union([z.string(), z.number()]).nullable().optional(),
   postal_code: z.string().nullable().optional(),
   note_json: z.string().nullable().optional()
 });
