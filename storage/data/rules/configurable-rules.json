@@ -109,5 +109,24 @@
       }
     },
     "updatedAt": "2025-08-14T17:29:40.965Z"
+  },
+  {
+    "id": "rmb_to_usd_exchange_rate",
+    "name": "RMB to USD Exchange Rate",
+    "description": "Exchange rate used to convert RMB prices to USD for display purposes",
+    "active": true,
+    "type": "currency_conversion",
+    "category": "configurable",
+    "icon": "💱",
+    "value": 0.139266,
+    "unit": "USD/RMB",
+    "min": 0.1,
+    "max": 0.3,
+    "step": 0.000001,
+    "conditions": {},
+    "action": {
+      "type": "currency_conversion"
+    },
+    "updatedAt": "2025-08-18T13:40:00.619Z"
   }
 ]

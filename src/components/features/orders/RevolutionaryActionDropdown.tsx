@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from 'react'
 import { OptimizationResult, OptimizedConfiguration } from '@/lib/cost-optimization-engine'
+import { useExchangeRate } from '@/hooks/useExchangeRate'
 
 interface ShippingAnalysis {
   combination: OptimizedConfiguration & {
@@ -35,6 +36,32 @@ type ViewMode = 'summary' | 'detailed' | 'comparison'
 
 const RevolutionaryActionDropdown = ({ result, onClose }: RevolutionaryActionDropdownProps) => {
   const [viewMode, setViewMode] = useState<ViewMode>('summary')
+  const { convertRmbToUsd } = useExchangeRate()
+
+  // Helper function to format price display (USD with RMB in brackets)
+  const formatPrice = (rmbPrice: number, smallerRmb: boolean = false, baseSize: string = 'text-lg') => {
+    const usdPrice = convertRmbToUsd(rmbPrice)
+    
+    // Map base sizes to their smaller counterparts (0.75 ratio)
+    const sizeMap: { [key: string]: string } = {
+      'text-2xl': 'text-lg',    // 1.5rem -> 1.125rem
+      'text-xl': 'text-base',   // 1.25rem -> 1rem  
+      'text-lg': 'text-sm',     // 1.125rem -> 0.875rem
+      'text-base': 'text-sm',   // 1rem -> 0.875rem
+      'font-bold': 'text-sm'    // fallback for font-bold classes
+    }
+    
+    const smallerSize = sizeMap[baseSize] || 'text-sm'
+    
+    return {
+      usd: usdPrice,
+      rmb: rmbPrice,
+      display: `$${usdPrice.toFixed(2)} (¥${rmbPrice.toFixed(2)})`,
+      displayHtml: smallerRmb 
+        ? `$${usdPrice.toFixed(2)} <span class="${smallerSize} opacity-75">(¥${rmbPrice.toFixed(2)})</span>`
+        : `$${usdPrice.toFixed(2)} (¥${rmbPrice.toFixed(2)})`
+    }
+  }
   
   // Convert optimized configurations to shipping analyses, filtering out invalid ones
   const shippingAnalyses: ShippingAnalysis[] = result.configurations
@@ -135,9 +162,9 @@ const RevolutionaryActionDropdown = ({ result, onClose }: RevolutionaryActionDro
 
         {/* Content Area */}
         <div className="p-6 overflow-y-auto max-h-[60vh]">
-          {viewMode === 'summary' && <SummaryView analysis={optimalAnalysis} result={result} />}
-          {viewMode === 'detailed' && <DetailedView analysis={optimalAnalysis} result={result} />}
-          {viewMode === 'comparison' && <ComparisonView analyses={shippingAnalyses} />}
+          {viewMode === 'summary' && <SummaryView analysis={optimalAnalysis} result={result} formatPrice={formatPrice} />}
+          {viewMode === 'detailed' && <DetailedView analysis={optimalAnalysis} result={result} formatPrice={formatPrice} />}
+          {viewMode === 'comparison' && <ComparisonView analyses={shippingAnalyses} formatPrice={formatPrice} />}
         </div>
 
         {/* Footer Actions */}
@@ -187,20 +214,24 @@ const TabButton = ({ active, onClick, icon, label, description }: {
 )
 
 // Summary View Component
-const SummaryView = ({ analysis, result }: { analysis: ShippingAnalysis; result: OptimizationResult }) => (
+const SummaryView = ({ analysis, result, formatPrice }: { 
+  analysis: ShippingAnalysis; 
+  result: OptimizationResult;
+  formatPrice: (price: number) => { usd: number; rmb: number; display: string };
+}) => (
   <div className="space-y-6">
     {/* Key Metrics */}
     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
       <MetricCard
         title="Total Cost"
-        value={`$${analysis.totalCost.toFixed(2)}`}
+        valueHtml={formatPrice(analysis.totalCost, true, 'text-2xl').displayHtml}
         subtitle="Best price found"
         color="text-cyan-400"
         bgColor="bg-cyan-900/20"
       />
       <MetricCard
         title="Savings"
-        value={`$${analysis.savings.toFixed(2)}`}
+        valueHtml={formatPrice(analysis.savings, true, 'text-2xl').displayHtml}
         subtitle={`${analysis.savingsPercentage.toFixed(1)}% vs most expensive`}
         color="text-green-400"
         bgColor="bg-green-900/20"
@@ -223,23 +254,27 @@ const SummaryView = ({ analysis, result }: { analysis: ShippingAnalysis; result:
     {/* Selected Shipping Option */}
     <div>
       <h4 className="text-lg font-semibold text-white mb-4">🚚 Selected Shipping</h4>
-      <ShippingOptionCard option={analysis.carrierOptions.find(o => o.isOptimal) || analysis.carrierOptions[0]} />
+      <ShippingOptionCard option={analysis.carrierOptions.find(o => o.isOptimal) || analysis.carrierOptions[0]} formatPrice={formatPrice} smallerRmb={true} />
     </div>
 
     {/* Smart Insights */}
-    <SmartInsights analysis={analysis} result={result} />
+    <SmartInsights analysis={analysis} result={result} formatPrice={formatPrice} smallerRmb={true} />
   </div>
 )
 
 // Detailed View Component
-const DetailedView = ({ analysis, result }: { analysis: ShippingAnalysis; result: OptimizationResult }) => (
+const DetailedView = ({ analysis, result, formatPrice }: { 
+  analysis: ShippingAnalysis; 
+  result: OptimizationResult;
+  formatPrice: (price: number) => { usd: number; rmb: number; display: string };
+}) => (
   <div className="space-y-6">
     {/* Package Details */}
     <div>
       <h4 className="text-lg font-semibold text-white mb-4">📋 Complete Package Breakdown</h4>
       <div className="space-y-4">
         {analysis.combination.packages.map((pkg, idx) => (
-          <PackageDetailCard key={pkg.id} package={pkg} index={idx + 1} />
+          <PackageDetailCard key={pkg.id} package={pkg} index={idx + 1} formatPrice={formatPrice} />
         ))}
       </div>
     </div>
@@ -249,18 +284,21 @@ const DetailedView = ({ analysis, result }: { analysis: ShippingAnalysis; result
       <h4 className="text-lg font-semibold text-white mb-4">🚛 All Available Carriers</h4>
       <div className="space-y-3">
         {analysis.carrierOptions.map((option, idx) => (
-          <DetailedShippingCard key={idx} option={option} />
+          <DetailedShippingCard key={idx} option={option} formatPrice={formatPrice} smallerRmb={true} />
         ))}
       </div>
     </div>
 
     {/* Cost Breakdown */}
-    <CostBreakdownSection analysis={analysis} />
+    <CostBreakdownSection analysis={analysis} formatPrice={formatPrice} smallerRmb={true} />
   </div>
 )
 
 // Comparison View Component
-const ComparisonView = ({ analyses }: { analyses: ShippingAnalysis[] }) => {
+const ComparisonView = ({ analyses, formatPrice }: { 
+  analyses: ShippingAnalysis[];
+  formatPrice: (price: number) => { usd: number; rmb: number; display: string };
+}) => {
   // Sort analyses to put selected/approved one first
   const sortedAnalyses = [...analyses].sort((a, b) => {
     if (a.isSelected) return -1;
@@ -273,7 +311,7 @@ const ComparisonView = ({ analyses }: { analyses: ShippingAnalysis[] }) => {
       <h4 className="text-lg font-semibold text-white mb-4">⚖️ All Configurations Compared</h4>
       <div className="space-y-4">
         {sortedAnalyses.map((analysis, idx) => (
-          <ComparisonCard key={idx} analysis={analysis} rank={idx + 1} />
+          <ComparisonCard key={idx} analysis={analysis} rank={idx + 1} formatPrice={formatPrice} />
         ))}
       </div>
     </div>
@@ -281,16 +319,21 @@ const ComparisonView = ({ analyses }: { analyses: ShippingAnalysis[] }) => {
 }
 
 // Helper Components
-const MetricCard = ({ title, value, subtitle, color, bgColor }: {
+const MetricCard = ({ title, value, valueHtml, subtitle, color, bgColor }: {
   title: string
-  value: string
+  value?: string
+  valueHtml?: string
   subtitle: string
   color: string
   bgColor: string
 }) => (
   <div className={`p-4 rounded-lg border border-gray-600 ${bgColor}`}>
     <div className="text-sm text-gray-400 mb-1">{title}</div>
-    <div className={`text-2xl font-bold ${color} mb-1`}>{value}</div>
+    {valueHtml ? (
+      <div className={`text-2xl font-bold ${color} mb-1`} dangerouslySetInnerHTML={{ __html: valueHtml }} />
+    ) : (
+      <div className={`text-2xl font-bold ${color} mb-1`}>{value}</div>
+    )}
     <div className="text-xs text-gray-500">{subtitle}</div>
   </div>
 )
@@ -321,7 +364,11 @@ const PackageVisualization = ({ combination }: { combination: OptimizedConfigura
   </div>
 )
 
-const ShippingOptionCard = ({ option }: { option: any }) => (
+const ShippingOptionCard = ({ option, formatPrice, smallerRmb = false }: { 
+  option: any;
+  formatPrice: (price: number, smallerRmb?: boolean) => { usd: number; rmb: number; display: string; displayHtml?: string };
+  smallerRmb?: boolean;
+}) => (
   <div className="bg-green-900/20 border border-green-500/30 rounded-lg p-4">
     <div className="flex justify-between items-start mb-2">
       <div>
@@ -329,7 +376,17 @@ const ShippingOptionCard = ({ option }: { option: any }) => (
         <div className="text-sm text-gray-400">{option?.service || 'Unknown Service'}</div>
       </div>
       <div className="text-right">
-        <div className="text-xl font-bold text-green-400">${option?.cost ? option.cost.toFixed(2) : '0.00'}</div>
+        <div className="text-lg font-bold text-green-400">
+          {option?.cost ? (
+            smallerRmb ? (
+              <span dangerouslySetInnerHTML={{ __html: formatPrice(option.cost, true, 'text-lg').displayHtml }} />
+            ) : (
+              formatPrice(option.cost).display
+            )
+          ) : (
+            smallerRmb ? '$0.00 (¥0.00)' : '$0.00 (¥0.00)'
+          )}
+        </div>
         <div className="text-sm text-gray-400">{option?.estimatedDays || 'Unknown'}</div>
       </div>
     </div>
@@ -341,7 +398,12 @@ const ShippingOptionCard = ({ option }: { option: any }) => (
   </div>
 )
 
-const SmartInsights = ({ analysis, result }: { analysis: ShippingAnalysis; result: OptimizationResult }) => {
+const SmartInsights = ({ analysis, result, formatPrice, smallerRmb = false }: { 
+  analysis: ShippingAnalysis; 
+  result: OptimizationResult;
+  formatPrice: (price: number, smallerRmb?: boolean, baseSize?: string) => { usd: number; rmb: number; display: string; displayHtml?: string };
+  smallerRmb?: boolean;
+}) => {
   const insights = []
   
   if (analysis.savings > 5) {
@@ -349,7 +411,10 @@ const SmartInsights = ({ analysis, result }: { analysis: ShippingAnalysis; resul
       icon: '💰',
       type: 'success',
       title: 'Great Savings!',
-      message: `You're saving $${analysis.savings.toFixed(2)} (${analysis.savingsPercentage.toFixed(1)}%) with this configuration.`
+      message: `You're saving ${formatPrice(analysis.savings).display} (${analysis.savingsPercentage.toFixed(1)}%) with this configuration.`,
+      messageHtml: smallerRmb 
+        ? `You're saving ${formatPrice(analysis.savings, true, 'text-base').displayHtml} (${analysis.savingsPercentage.toFixed(1)}%) with this configuration.`
+        : undefined
     })
   }
   
@@ -384,7 +449,13 @@ const SmartInsights = ({ analysis, result }: { analysis: ShippingAnalysis; resul
             <span className="text-lg">{insight.icon}</span>
             <div>
               <div className="font-medium text-white">{insight.title}</div>
-              <div className="text-sm text-gray-300">{insight.message}</div>
+              <div className="text-sm text-gray-300">
+                {insight.messageHtml ? (
+                  <span dangerouslySetInnerHTML={{ __html: insight.messageHtml }} />
+                ) : (
+                  insight.message
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -394,7 +465,11 @@ const SmartInsights = ({ analysis, result }: { analysis: ShippingAnalysis; resul
 }
 
 // Additional helper components would go here...
-const PackageDetailCard = ({ package: pkg, index }: { package: any; index: number }) => (
+const PackageDetailCard = ({ package: pkg, index, formatPrice }: { 
+  package: any; 
+  index: number;
+  formatPrice?: (price: number) => { usd: number; rmb: number; display: string };
+}) => (
   <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-600">
     <div className="flex justify-between items-center mb-3">
       <h5 className="text-cyan-400 font-medium">Package {index}</h5>
@@ -411,7 +486,11 @@ const PackageDetailCard = ({ package: pkg, index }: { package: any; index: numbe
   </div>
 )
 
-const DetailedShippingCard = ({ option }: { option: any }) => (
+const DetailedShippingCard = ({ option, formatPrice, smallerRmb = false }: { 
+  option: any;
+  formatPrice: (price: number, smallerRmb?: boolean, baseSize?: string) => { usd: number; rmb: number; display: string; displayHtml?: string };
+  smallerRmb?: boolean;
+}) => (
   <div className={`p-3 rounded-lg border ${
     option.isOptimal ? 'bg-green-900/20 border-green-500/30' : 'bg-gray-800/50 border-gray-600'
   }`}>
@@ -429,7 +508,11 @@ const DetailedShippingCard = ({ option }: { option: any }) => (
       </div>
       <div className="text-right">
         <div className={`font-bold ${option.isOptimal ? 'text-green-400' : 'text-white'}`}>
-          ${option.cost.toFixed(2)}
+          {smallerRmb ? (
+            <span dangerouslySetInnerHTML={{ __html: formatPrice(option.cost, true, 'font-bold').displayHtml }} />
+          ) : (
+            formatPrice(option.cost).display
+          )}
         </div>
         <div className="text-xs text-gray-400">{option.estimatedDays}</div>
       </div>
@@ -437,31 +520,57 @@ const DetailedShippingCard = ({ option }: { option: any }) => (
   </div>
 )
 
-const CostBreakdownSection = ({ analysis }: { analysis: ShippingAnalysis }) => (
+const CostBreakdownSection = ({ analysis, formatPrice, smallerRmb = false }: { 
+  analysis: ShippingAnalysis;
+  formatPrice: (price: number, smallerRmb?: boolean, baseSize?: string) => { usd: number; rmb: number; display: string; displayHtml?: string };
+  smallerRmb?: boolean;
+}) => (
   <div>
     <h4 className="text-lg font-semibold text-white mb-4">💰 Cost Analysis</h4>
     <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-600">
       <div className="grid grid-cols-2 gap-4">
         <div>
           <div className="text-sm text-gray-400">Base Shipping</div>
-          <div className="text-lg font-bold text-white">${(analysis.totalCost * 0.9).toFixed(2)}</div>
+          <div className="text-lg font-bold text-white">
+            {smallerRmb ? (
+              <span dangerouslySetInnerHTML={{ __html: formatPrice(analysis.totalCost * 0.9, true, 'text-lg').displayHtml }} />
+            ) : (
+              formatPrice(analysis.totalCost * 0.9).display
+            )}
+          </div>
         </div>
         <div>
           <div className="text-sm text-gray-400">Fees & Surcharges</div>
-          <div className="text-lg font-bold text-white">${(analysis.totalCost * 0.1).toFixed(2)}</div>
+          <div className="text-lg font-bold text-white">
+            {smallerRmb ? (
+              <span dangerouslySetInnerHTML={{ __html: formatPrice(analysis.totalCost * 0.1, true, 'text-lg').displayHtml }} />
+            ) : (
+              formatPrice(analysis.totalCost * 0.1).display
+            )}
+          </div>
         </div>
       </div>
       <div className="mt-4 pt-4 border-t border-gray-600">
         <div className="flex justify-between">
           <span className="text-white font-medium">Total Cost</span>
-          <span className="text-xl font-bold text-cyan-400">${analysis.totalCost.toFixed(2)}</span>
+          <span className="text-xl font-bold text-cyan-400">
+            {smallerRmb ? (
+              <span dangerouslySetInnerHTML={{ __html: formatPrice(analysis.totalCost, true, 'text-xl').displayHtml }} />
+            ) : (
+              formatPrice(analysis.totalCost).display
+            )}
+          </span>
         </div>
       </div>
     </div>
   </div>
 )
 
-const ComparisonCard = ({ analysis, rank }: { analysis: ShippingAnalysis; rank: number }) => {
+const ComparisonCard = ({ analysis, rank, formatPrice }: { 
+  analysis: ShippingAnalysis; 
+  rank: number;
+  formatPrice: (price: number) => { usd: number; rmb: number; display: string };
+}) => {
   const [showPackageOptions, setShowPackageOptions] = useState<{ [key: number]: boolean }>({})
   const [packageTableHeights, setPackageTableHeights] = useState<{ [key: number]: number }>({})
   const [isResizing, setIsResizing] = useState<{ [key: number]: boolean }>({})
@@ -548,10 +657,12 @@ const ComparisonCard = ({ analysis, rank }: { analysis: ShippingAnalysis; rank: 
           )}
         </div>
         <div className="text-right ml-4">
-          <div className="text-2xl font-bold text-white">${analysis.totalCost.toFixed(2)}</div>
+          <div className="text-lg font-bold text-white">
+            <span dangerouslySetInnerHTML={{ __html: formatPrice(analysis.totalCost, true, 'text-lg').displayHtml }} />
+          </div>
           {analysis.savings > 0 && (
             <div className="text-green-400 text-sm">
-              Save ${analysis.savings.toFixed(2)} ({analysis.savingsPercentage.toFixed(1)}%)
+              Save <span dangerouslySetInnerHTML={{ __html: formatPrice(analysis.savings, true, 'text-sm').displayHtml }} /> ({analysis.savingsPercentage.toFixed(1)}%)
             </div>
           )}
         </div>
@@ -617,8 +728,8 @@ const ComparisonCard = ({ analysis, rank }: { analysis: ShippingAnalysis; rank: 
                           </div>
                           Show All
                         </button>
-                        <span className="text-white font-medium text-sm font-mono w-20 text-right">
-                          ${getPackageCost(analysis, idx).toFixed(2)}
+                        <span className="text-white font-medium text-xs font-mono w-40 text-right">
+                          <span dangerouslySetInnerHTML={{ __html: formatPrice(getPackageCost(analysis, idx), true, 'text-sm').displayHtml }} />
                         </span>
                       </div>
                     )}
@@ -654,8 +765,8 @@ const ComparisonCard = ({ analysis, rank }: { analysis: ShippingAnalysis; rank: 
                           </div>
                           Show All
                         </button>
-                        <span className="text-white font-medium text-sm font-mono w-20 text-right">
-                          ${getPackageCost(analysis, idx).toFixed(2)}
+                        <span className="text-white font-medium text-xs font-mono w-40 text-right">
+                          <span dangerouslySetInnerHTML={{ __html: formatPrice(getPackageCost(analysis, idx), true, 'text-sm').displayHtml }} />
                         </span>
                       </div>
                     </div>
@@ -694,9 +805,9 @@ const ComparisonCard = ({ analysis, rank }: { analysis: ShippingAnalysis; rank: 
                                 </span>
                                 <span className="text-gray-500 text-xs">({option.estimatedDays})</span>
                               </div>
-                              <div className="font-mono">
+                              <div className="font-mono text-xs">
                                 <span className={option.isOptimal ? 'text-green-400' : 'text-gray-400'}>
-                                  ${option.cost.toFixed(2)}
+                                  <span dangerouslySetInnerHTML={{ __html: formatPrice(option.cost, true, 'text-xs').displayHtml }} />
                                 </span>
                               </div>
                             </div>

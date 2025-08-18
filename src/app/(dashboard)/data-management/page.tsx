@@ -16,6 +16,7 @@ import type { ImportDataType } from '@/app/api/data/import/configs';
 
 // Import new hooks
 import { useDebounce } from '@/hooks/useDebounce';
+import { useExchangeRate } from '@/hooks/useExchangeRate';
 import { useDeferredValue } from 'react';
 
 type DataType = 'carriers' | 'products' | 'values' | 'extras' | 'aliases' | 'colors' | 'dhl' | 'sf' | 'china_post' | 'yun' | '4px';
@@ -114,6 +115,7 @@ const usePagination = (data: any[], pageSize: number = 20) => {
 
 const DataManagementPage = () => {
   const { carriers, products, productValues, packageExtras, sellerAliases, colorCodes, isLoading, error } = useDataStore();
+  const { exchangeRate, convertRmbToUsd, loading: exchangeLoading } = useExchangeRate();
   const [activeTab, setActiveTab] = useState<DataType>('carriers');
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
@@ -515,31 +517,44 @@ const DataManagementPage = () => {
     },
     {
       accessorKey: 'shipping_cost',
-      header: 'Shipping Cost',
+      header: 'Shipping Cost (RMB)',
       cell: ({ row }) => (
-        <span className="text-green-400 font-mono">${row.getValue('shipping_cost')}</span>
+        <span className="text-green-400 font-mono">¥{row.getValue('shipping_cost')}</span>
       ),
     },
     {
+      accessorKey: 'shipping_cost_usd',
+      header: 'Shipping Cost (USD)',
+      cell: ({ row }) => {
+        const rmbCost = row.getValue('shipping_cost') as number;
+        const usdCost = convertRmbToUsd(rmbCost);
+        return (
+          <span className="text-blue-400 font-mono">
+            ${usdCost.toFixed(2)}
+          </span>
+        );
+      },
+    },
+    {
       accessorKey: 'dealing_fee',
-      header: 'Dealing Fee',
+      header: 'Dealing Fee (RMB)',
       cell: ({ row }) => {
         const value = row.getValue('dealing_fee') as number;
         return (
           <span className="text-yellow-400 font-mono">
-            {value ? `$${value}` : 'N/A'}
+            {value ? `¥${value}` : 'N/A'}
           </span>
         );
       },
     },
     {
       accessorKey: 'extra_fee',
-      header: 'Extra Fee',
+      header: 'Extra Fee (RMB)',
       cell: ({ row }) => {
         const value = row.getValue('extra_fee') as number;
         return (
           <span className="text-orange-400 font-mono">
-            {value ? `$${value}` : 'N/A'}
+            {value ? `¥${value}` : 'N/A'}
           </span>
         );
       },
@@ -807,7 +822,7 @@ const DataManagementPage = () => {
     }
   }, [activeTab]);
 
-  if (isLoading || !dataLoaded || pagination.isProcessing) {
+  if (isLoading || !dataLoaded || pagination.isProcessing || exchangeLoading) {
     return (
       <div className="min-h-screen bg-gray-900 flex items-center justify-center">
         <div className="text-center">
