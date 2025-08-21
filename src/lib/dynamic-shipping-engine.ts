@@ -75,6 +75,7 @@ interface StateAwarePackage {
   state?: string
   shippingMethod?: 'Standard' | 'Express'
   shippingAddress?: string
+  productType?: string
 }
 
 interface CarrierAPIResponse {
@@ -217,7 +218,8 @@ export class DynamicShippingEngine {
     country: string,
     state?: string,
     shippingMethod: 'Standard' | 'Express' = 'Standard',
-    shippingAddress?: string
+    shippingAddress?: string,
+    productType?: string
   ): Promise<PackageShippingOptions> {
     if (!this.isInitialized) {
       await this.initialize()
@@ -225,7 +227,7 @@ export class DynamicShippingEngine {
 
     // Use the new state-aware shipping calculator if available
     if (this.shippingCalculator) {
-      return this.calculateShippingStateAware(packageId, weight, country, state, shippingMethod, shippingAddress)
+      return this.calculateShippingStateAware(packageId, weight, country, state, shippingMethod, shippingAddress, productType)
     }
 
     // Fallback to legacy method for backward compatibility
@@ -241,18 +243,28 @@ export class DynamicShippingEngine {
     country: string,
     state?: string,
     shippingMethod: 'Standard' | 'Express' = 'Standard',
-    shippingAddress?: string
+    shippingAddress?: string,
+    productType?: string
   ): Promise<PackageShippingOptions> {
     try {
       // Create a mock package for the shipping calculator
+      // If we have a productType, create a mock item with product type information
+      const mockItems = productType ? [{
+        order: {} as any, // Mock order - not used for carrier rules
+        product: { product_type: productType } as any, // Only product_type is needed for carrier rules
+        quantity: 1
+      }] : []
+      
       const mockPackage = {
         id: packageId,
-        items: [],
+        items: mockItems,
         weight: {
           totalWeight: weight,
           breakdown: {}
         }
       }
+      
+      console.log(`[DEBUG] Dynamic Shipping Engine - Creating package ${packageId} with ${mockItems.length} mock items, productType: ${productType}`)
 
       // Calculate shipping using state-aware calculator
       const result = await this.shippingCalculator.calculatePackageShippingCost(
@@ -414,7 +426,8 @@ export class DynamicShippingEngine {
           pkg.country, 
           pkg.state,
           pkg.shippingMethod,
-          pkg.shippingAddress
+          pkg.shippingAddress,
+          pkg.productType
         )
       )
     )

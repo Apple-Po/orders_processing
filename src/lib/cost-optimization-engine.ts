@@ -448,14 +448,24 @@ export class CostOptimizationEngine {
       const config = configurations[i]
       
       // Prepare packages for state-aware shipping calculation
-      const packagesForShipping = config.packages.map(pkg => ({
-        id: pkg.id,
-        weight: pkg.weight.totalWeight,
-        country: destination,
-        state: state || undefined, // Only pass state if it exists
-        shippingMethod,
-        shippingAddress: shippingAddress || undefined // Pass shipping address for PO Box checking
-      }))
+      const packagesForShipping = config.packages.map(pkg => {
+        // Extract product type from the first item in the package (most packages contain items of the same type)
+        const primaryProductType = pkg.items.length > 0 
+          ? pkg.items[0].product?.product_type 
+          : undefined
+        
+        console.log(`[DEBUG] Package ${pkg.id}: Found ${pkg.items.length} items, Primary product type: ${primaryProductType}`)
+        
+        return {
+          id: pkg.id,
+          weight: pkg.weight.totalWeight,
+          country: destination,
+          state: state || undefined, // Only pass state if it exists
+          shippingMethod,
+          shippingAddress: shippingAddress || undefined, // Pass shipping address for PO Box checking
+          productType: primaryProductType
+        }
+      })
       
       try {
         // Calculate state-aware shipping options for all packages in this configuration

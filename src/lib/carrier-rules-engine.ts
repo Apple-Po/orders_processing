@@ -49,6 +49,17 @@ export class CarrierRulesEngine {
   constructor(rules: CarrierRule[] = [], options: { debug?: boolean } = {}) {
     this.rules = rules.filter(rule => rule.active).sort((a, b) => a.priority - b.priority)
     this.debugMode = options.debug || false
+    
+    console.log(`[DEBUG] CarrierRulesEngine initialized with ${this.rules.length} active rules:`)
+    this.rules.forEach(rule => {
+      console.log(`[DEBUG] - Rule: "${rule.name}" (Type: ${rule.type}, Priority: ${rule.priority})`)
+      if (rule.conditions.productTypes?.length) {
+        console.log(`[DEBUG]   Product Types: ${rule.conditions.productTypes.join(', ')}`)
+      }
+      if (rule.conditions.carriers?.length) {
+        console.log(`[DEBUG]   Carriers: ${rule.conditions.carriers.join(', ')}`)
+      }
+    })
   }
 
   /**
@@ -112,6 +123,9 @@ export class CarrierRulesEngine {
   private shouldApplyRule(rule: CarrierRule, context: RuleExecutionContext): boolean {
     const { conditions } = rule
     
+    console.log(`[DEBUG] Evaluating rule "${rule.name}" - Conditions:`, conditions)
+    console.log(`[DEBUG] Context - ProductType: ${context.productType}, Destination: ${context.destination}, State: ${context.state}`)
+    
     // Check carrier conditions
     if (conditions.carriers?.length) {
       // Will be checked per-option during rule application
@@ -135,13 +149,17 @@ export class CarrierRulesEngine {
     if (conditions.productTypes?.length) {
       if (!context.productType) {
         // Rule has product type conditions but context has no product type
+        console.log(`[DEBUG] Rule "${rule.name}" requires product types but context has none - SKIPPING`)
         return false
       }
       if (!conditions.productTypes.includes(context.productType)) {
+        console.log(`[DEBUG] Rule "${rule.name}" product type mismatch: needs ${conditions.productTypes}, got ${context.productType} - SKIPPING`)
         return false
       }
+      console.log(`[DEBUG] Rule "${rule.name}" product type matches: ${context.productType} - APPLYING`)
     }
     
+    console.log(`[DEBUG] Rule "${rule.name}" should apply: true`)
     return true
   }
 
@@ -411,19 +429,24 @@ export class CarrierRulesEngine {
  */
 export async function createCarrierRulesEngine(options: { debug?: boolean } = {}): Promise<CarrierRulesEngine> {
   try {
+    console.log('[DEBUG] Loading carrier rules from /api/carrier-rules...')
     // Load rules from API
     const response = await fetch('/api/carrier-rules')
     let rules: CarrierRule[] = []
     
     if (response.ok) {
       rules = await response.json()
+      console.log(`[DEBUG] Successfully loaded ${rules.length} rules from API`)
+      rules.forEach(rule => {
+        console.log(`[DEBUG] - Loaded rule: "${rule.name}" (Active: ${rule.active})`)
+      })
     } else {
-      console.log('No carrier rules found, creating engine with empty rules')
+      console.log('[DEBUG] No carrier rules found, creating engine with empty rules')
     }
     
     return new CarrierRulesEngine(rules, options)
   } catch (error) {
-    console.error('Error loading carrier rules:', error)
+    console.error('[DEBUG] Error loading carrier rules:', error)
     return new CarrierRulesEngine([], options)
   }
 }

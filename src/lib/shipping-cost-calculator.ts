@@ -107,7 +107,8 @@ export class ShippingCostCalculator {
    * Initialize the carrier rules engine from storage
    */
   async initializeRulesEngine(options: { debug?: boolean } = {}) {
-    this.rulesEngine = await createCarrierRulesEngine(options)
+    console.log('[DEBUG] Initializing rules engine for shipping calculator...')
+    this.rulesEngine = await createCarrierRulesEngine({ debug: true, ...options })
   }
 
   /**
@@ -191,17 +192,28 @@ export class ShippingCostCalculator {
     let ruleResults: RuleExecutionResult | undefined
     let finalQuotes = quotes
     
-    if (this.rulesEngine && state) {
+    if (this.rulesEngine) {
+      // Extract product type from the first item in the package
+      // Most packages contain items of the same product type
+      const primaryProductType = packageData.items.length > 0 
+        ? packageData.items[0].product?.product_type 
+        : undefined
+
       const context: RuleExecutionContext = {
         destination,
         state,
         weight,
         shippingMethod: shippingMethod,
-        packages: [packageData]
+        packages: [packageData],
+        productType: primaryProductType
       }
+      
+      console.log(`[DEBUG] Applying carrier rules - ProductType: ${primaryProductType}, Destination: ${destination}, State: ${state}`)
       
       ruleResults = await this.rulesEngine.processShippingOptions(quotes, context)
       finalQuotes = ruleResults.filteredOptions
+      
+      console.log(`[DEBUG] Rules applied - Before: ${quotes.length} options, After: ${finalQuotes.length} options, Blocked: ${ruleResults.blockedCarriers.length}`)
       
       // Update cheapest quote after rule filtering
       const cheapestFiltered = finalQuotes
@@ -753,10 +765,10 @@ export async function createShippingCostCalculator(
     
     // Initialize the carrier rules engine
     try {
-      await cachedCalculator.initializeRulesEngine({ debug: false })
-      console.log('Carrier rules engine initialized successfully')
+      await cachedCalculator.initializeRulesEngine({ debug: true })
+      console.log('[DEBUG] Carrier rules engine initialized successfully')
     } catch (error) {
-      console.warn('Failed to initialize carrier rules engine:', error)
+      console.warn('[DEBUG] Failed to initialize carrier rules engine:', error)
       // Continue without rules engine - calculator will still work for basic calculations
     }
     
