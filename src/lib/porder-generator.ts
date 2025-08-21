@@ -4,6 +4,14 @@ import { mappingsService } from '@/lib/storage/mappings'
 // Seller aliases will be loaded dynamically from storage/data/mappings/seller-aliases.json
 let SELLER_ALIASES: Record<string, string> = {}
 
+/**
+ * Get the current seller aliases (including newly generated ones)
+ * This is used by the post-processing validator to avoid timing issues
+ */
+export function getCurrentSellerAliases(): Record<string, string> {
+  return { ...SELLER_ALIASES }
+}
+
 // Color code mapping
 const COLOR_CODES: Record<string, string> = {
   'Black': 'B',
@@ -71,6 +79,8 @@ export class POrderGenerator {
   private dateCode: string
   private startingCounters: Record<string, number> // Starting counter for each seller
   private sellerAliasesLoaded: boolean = false
+  private sessionGeneratedCodes: Set<string> = new Set() // Track codes generated in this session
+  private newSellerMappings: Array<{seller: string, code: string}> = [] // Track new mappings for persistence
 
   constructor(selectedDate: Date, startingCounters: Record<string, number> = {}) {
     this.selectedDate = selectedDate
@@ -179,8 +189,8 @@ export class POrderGenerator {
         return
       }
       
-      // Check if seller has mapping
-      if (!SELLER_ALIASES[seller.trim()]) {
+      // Check if seller has mapping (including sellers with empty aliases like YWV)
+      if (!SELLER_ALIASES.hasOwnProperty(seller.trim())) {
         invalidSellers.add(seller.trim())
       }
     })
@@ -230,46 +240,274 @@ export class POrderGenerator {
   }
 
   /**
-   * Generate unique 2-letter seller code using smart hybrid system
+   * Get all existing codes including session-generated ones to prevent duplicates
+   */
+  private getAllExistingCodes(): Set<string> {
+    const existingCodes = new Set<string>()
+    
+    // Add codes from loaded seller aliases (excluding empty codes)
+    Object.values(SELLER_ALIASES).forEach(code => {
+      if (code && code.trim() !== '') {
+        existingCodes.add(code.toUpperCase())
+      }
+    })
+    
+    // Add codes generated in this session
+    this.sessionGeneratedCodes.forEach(code => {
+      existingCodes.add(code.toUpperCase())
+    })
+    
+    return existingCodes
+  }
+
+  /**
+   * Generate unique 2-letter seller code using smart hybrid system with comprehensive duplicate prevention
    */
   private generateUniqueSellerCode(seller: string): string {
-    if (seller.length < 2) return seller.toUpperCase().padEnd(2, 'X')
+    if (seller.length < 1) return this.findUniqueCodeWithFallback('XX')
+    if (seller.length === 1) return this.findUniqueCodeWithFallback(seller.toUpperCase() + 'X')
     
-    const existingCodes = new Set(Object.values(SELLER_ALIASES).filter(code => code !== ''))
+    const existingCodes = this.getAllExistingCodes()
     const sellerUpper = seller.toUpperCase()
+    
+    console.log(`🔍 Generating code for seller: ${seller}`)
+    console.log(`📋 Existing codes (${existingCodes.size}):`, Array.from(existingCodes).sort().join(', '))
     
     // Generation Rules (in priority order):
     const strategies = [
-      // 1. First + Last letter (YWV→YV, RAU→RU, IAW→IW)
-      () => sellerUpper[0] + sellerUpper[sellerUpper.length - 1],
+      // 1. First + Last letter (preferred method)
+      { name: 'First+Last', generate: () => sellerUpper[0] + sellerUpper[sellerUpper.length - 1] },
       
       // 2. First + Second letter
-      () => sellerUpper.substring(0, 2),
+      { name: 'First+Second', generate: () => sellerUpper.substring(0, 2) },
       
-      // 3. Second + Last letter
-      () => sellerUpper[1] + sellerUpper[sellerUpper.length - 1],
+      // 3. Second + Last letter (if available)
+      { name: 'Second+Last', generate: () => sellerUpper.length > 2 ? sellerUpper[1] + sellerUpper[sellerUpper.length - 1] : null },
       
-      // 4. First letter + numbers as last resort
-      () => {
-        const firstLetter = sellerUpper[0]
-        for (let i = 1; i <= 99; i++) {
-          const code = firstLetter + i.toString().padStart(1, '0')
-          if (!existingCodes.has(code)) return code
+      // 4. First letter + consonants/vowels pattern
+      { name: 'Consonant Pattern', generate: () => {
+        const consonants = sellerUpper.match(/[BCDFGHJKLMNPQRSTVWXYZ]/g) || []
+        const vowels = sellerUpper.match(/[AEIOU]/g) || []
+        
+        if (consonants.length >= 2) {
+          return consonants[0] + consonants[1]
+        } else if (consonants.length === 1 && vowels.length >= 1) {
+          return consonants[0] + vowels[0]
         }
-        return 'XX' // Ultimate fallback
-      }
+        return null
+      }},
+      
+      // 5. Try all letter combinations systematically
+      { name: 'Systematic Search', generate: () => {
+        const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+        // Prioritize combinations with seller's first letter
+        const firstLetter = sellerUpper[0]
+        
+        // Try first letter + all other letters
+        for (const letter of alphabet) {
+          const code = firstLetter + letter
+          if (!existingCodes.has(code)) {
+            return code
+          }
+        }
+        
+        // Try all combinations starting with seller's letters
+        for (const char of sellerUpper) {
+          for (const letter of alphabet) {
+            const code = char + letter
+            if (!existingCodes.has(code)) {
+              return code
+            }
+          }
+        }
+        
+        return null
+      }},
+      
+      // 6. Numbered codes (using letters to avoid confusion with numbers in P.Order)
+      { name: 'Alphanumeric', generate: () => {
+        const firstLetter = sellerUpper[0]
+        const numbers = '0123456789'
+        
+        for (const num of numbers) {
+          const code = firstLetter + num
+          if (!existingCodes.has(code)) {
+            return code
+          }
+        }
+        return null
+      }},
+      
+      // 7. Full letter search (AA-ZZ: 676 combinations)
+      { name: 'Full Letter Search', generate: () => {
+        const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+        
+        for (const first of alphabet) {
+          for (const second of alphabet) {
+            const code = first + second
+            if (!existingCodes.has(code)) {
+              return code
+            }
+          }
+        }
+        return null
+      }},
+      
+      // 8. Full alphanumeric search (A0-Z9, 0A-9Z, 00-99: 620 combinations)
+      { name: 'Full Alphanumeric Search', generate: () => {
+        const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+        const numbers = '0123456789'
+        
+        // Try letter + number (A0-Z9: 260 combinations)
+        for (const letter of letters) {
+          for (const num of numbers) {
+            const code = letter + num
+            if (!existingCodes.has(code)) {
+              return code
+            }
+          }
+        }
+        
+        // Try number + letter (0A-9Z: 260 combinations)
+        for (const num of numbers) {
+          for (const letter of letters) {
+            const code = num + letter
+            if (!existingCodes.has(code)) {
+              return code
+            }
+          }
+        }
+        
+        // Try number + number (00-99: 100 combinations)
+        for (const first of numbers) {
+          for (const second of numbers) {
+            const code = first + second
+            if (!existingCodes.has(code)) {
+              return code
+            }
+          }
+        }
+        
+        return null
+      }},
+      
+      // 9. System exhaustion handler
+      { name: 'Exhaustion Handler', generate: () => {
+        const totalCapacity = 1296 // 26² + 26*10 + 10*26 + 10²
+        console.error(`🚨 CRITICAL: System approaching exhaustion!`)
+        console.error(`📊 Current usage: ${existingCodes.size}/${totalCapacity} possible codes`)
+        console.error(`🔍 Seller: ${seller}`)
+        
+        if (existingCodes.size >= totalCapacity) {
+          console.error(`💥 SYSTEM EXHAUSTED: All ${totalCapacity} possible 2-character codes are in use!`)
+          throw new Error(`CRITICAL: Seller code system exhausted. Cannot generate unique code for seller '${seller}'. System has reached maximum capacity of ${totalCapacity} unique sellers. Manual intervention required.`)
+        }
+        
+        // This should never be reached if the full search above works correctly
+        throw new Error(`CRITICAL: Code generation failed unexpectedly for seller '${seller}'. This indicates a bug in the search algorithm.`)
+      }}
     ]
     
     // Try each strategy until we find a unique code
     for (const strategy of strategies) {
-      const code = strategy()
-      if (!existingCodes.has(code)) {
+      const code = strategy.generate()
+      if (code && code.length === 2 && !existingCodes.has(code)) {
+        console.log(`✅ Generated code using ${strategy.name}: ${seller} → ${code}`)
+        
+        // Track this code to prevent future duplicates
+        this.sessionGeneratedCodes.add(code)
+        this.newSellerMappings.push({ seller, code })
+        
         return code
       }
     }
     
-    // Ultimate fallback (should never reach here)
-    return 'XX'
+    // This should never be reached with the comprehensive search above
+    console.error(`❌ CRITICAL: All generation strategies failed for seller: ${seller}`)
+    console.error(`📊 System status: ${existingCodes.size} codes in use`)
+    return this.findUniqueCodeWithFallback('XX')
+  }
+
+  /**
+   * Find a unique code with comprehensive safe fallback system
+   */
+  private findUniqueCodeWithFallback(baseCode: string): string {
+    const existingCodes = this.getAllExistingCodes()
+    
+    console.log(`🔍 Fallback search for base code: ${baseCode}`)
+    
+    // Try the requested base code first
+    if (!existingCodes.has(baseCode)) {
+      this.sessionGeneratedCodes.add(baseCode)
+      console.log(`✅ Fallback success: Using base code ${baseCode}`)
+      return baseCode
+    }
+    
+    // Priority queue of safe fallback codes (in order of preference)
+    const letterFallbacks = [
+      'XX', 'ZZ', 'XZ', 'ZX', 'YY', 'WW', 'VV', 'UU', 'TT', 'SS', 
+      'RR', 'QQ', 'PP', 'OO', 'NN', 'MM', 'LL', 'KK', 'JJ', 'II', 
+      'HH', 'GG', 'FF', 'EE', 'DD', 'CC', 'BB', 'AA'
+    ]
+    
+    // Try letter fallbacks first
+    for (const candidate of letterFallbacks) {
+      if (!existingCodes.has(candidate)) {
+        this.sessionGeneratedCodes.add(candidate)
+        console.log(`✅ Fallback success: Using letter code ${candidate}`)
+        return candidate
+      }
+    }
+    
+    // Try alphanumeric fallbacks (letter + number)
+    const alphanumericFallbacks = [
+      'X0', 'X1', 'X2', 'X3', 'X4', 'X5', 'X6', 'X7', 'X8', 'X9',
+      'Z0', 'Z1', 'Z2', 'Z3', 'Z4', 'Z5', 'Z6', 'Z7', 'Z8', 'Z9',
+      'Y0', 'Y1', 'Y2', 'Y3', 'Y4', 'Y5', 'Y6', 'Y7', 'Y8', 'Y9'
+    ]
+    
+    for (const candidate of alphanumericFallbacks) {
+      if (!existingCodes.has(candidate)) {
+        this.sessionGeneratedCodes.add(candidate)
+        console.log(`✅ Fallback success: Using alphanumeric code ${candidate}`)
+        return candidate
+      }
+    }
+    
+    // Try reverse alphanumeric fallbacks (number + letter)
+    const reverseAlphanumericFallbacks = [
+      '0X', '1X', '2X', '3X', '4X', '5X', '6X', '7X', '8X', '9X',
+      '0Z', '1Z', '2Z', '3Z', '4Z', '5Z', '6Z', '7Z', '8Z', '9Z',
+      '0Y', '1Y', '2Y', '3Y', '4Y', '5Y', '6Y', '7Y', '8Y', '9Y'
+    ]
+    
+    for (const candidate of reverseAlphanumericFallbacks) {
+      if (!existingCodes.has(candidate)) {
+        this.sessionGeneratedCodes.add(candidate)
+        console.log(`✅ Fallback success: Using reverse alphanumeric code ${candidate}`)
+        return candidate
+      }
+    }
+    
+    // Try numeric fallbacks as last resort
+    const numericFallbacks = [
+      '99', '98', '97', '96', '95', '00', '01', '02', '03', '04'
+    ]
+    
+    for (const candidate of numericFallbacks) {
+      if (!existingCodes.has(candidate)) {
+        this.sessionGeneratedCodes.add(candidate)
+        console.log(`✅ Fallback success: Using numeric code ${candidate}`)
+        return candidate
+      }
+    }
+    
+    // If even all fallbacks are exhausted, the system is at capacity
+    const totalCapacity = 1296
+    console.error(`🚨 CRITICAL: All fallback codes exhausted!`)
+    console.error(`📊 System usage: ${existingCodes.size}/${totalCapacity} codes`)
+    
+    throw new Error(`CRITICAL: Cannot generate any unique seller code. System may be at maximum capacity. Total existing codes: ${existingCodes.size}. This requires manual intervention to resolve.`)
   }
 
   /**
@@ -378,9 +616,21 @@ export class POrderGenerator {
     itemCount: number,
     totalItems: number,
     euSize: string,
-    colorCode: string
+    colorCode: string,
+    supplier: string
   ): string {
-    // If seller alias is empty, skip the seller prefix and dash
+    // PECH supplier logic
+    if (supplier === 'PECH') {
+      // Special handling for YWV seller (empty code) with PECH - format: P0821-32-1-2-37B
+      if (!sellerAlias || sellerAlias.trim() === '') {
+        return `P${this.dateCode}-${orderCount}-${itemCount}-${totalItems}-${euSize}${colorCode}`
+      }
+      // PECH with normal seller - format: PGB-0821-2-1-2-40.5W
+      return `P${sellerAlias}-${this.dateCode}-${orderCount}-${itemCount}-${totalItems}-${euSize}${colorCode}`
+    }
+    
+    // Non-PECH suppliers (original logic)
+    // Special handling for YWV seller (empty code) - format: 0821-32-1-2-37B
     if (!sellerAlias || sellerAlias.trim() === '') {
       return `${this.dateCode}-${orderCount}-${itemCount}-${totalItems}-${euSize}${colorCode}`
     }
@@ -465,7 +715,8 @@ export class POrderGenerator {
           itemCount,
           totalItems,
           order['Eu SIZE'],
-          colorCode
+          colorCode,
+          order.Supplier
         ),
         orderCount: currentOrderCount,
         itemCount,
@@ -485,13 +736,14 @@ export class POrderGenerator {
       
       return {
         originalOrder: order,
-        pOrderNumber: this.generatePOrderNumber(
+                pOrderNumber: this.generatePOrderNumber(
           group.sellerAlias,
           currentOrderCount,
           itemCount,
           totalItems,
           order['Eu SIZE'],
-          colorCode
+          colorCode,
+          order.Supplier
         ),
         orderCount: currentOrderCount,
         itemCount,
@@ -521,11 +773,11 @@ export class POrderGenerator {
     existing: Array<{seller: string, code: string}>,
     newGenerations: Array<{seller: string, code: string, strategy: string}>
   } {
-    const uniqueSellers = [...new Set(orders.map(order => order.Seller?.trim()).filter(Boolean))]
+    const uniqueSellers = Array.from(new Set(orders.map(order => order.Seller?.trim()).filter(Boolean)))
     const existing: Array<{seller: string, code: string}> = []
     const newGenerations: Array<{seller: string, code: string, strategy: string}> = []
     
-    const existingCodes = new Set(Object.values(SELLER_ALIASES).filter(code => code !== ''))
+    const existingCodes = this.getAllExistingCodes()
     
     uniqueSellers.forEach(seller => {
       if (SELLER_ALIASES.hasOwnProperty(seller)) {
@@ -536,20 +788,28 @@ export class POrderGenerator {
         const strategies = [
           { name: 'First+Last', code: () => sellerUpper[0] + sellerUpper[sellerUpper.length - 1] },
           { name: 'First+Second', code: () => sellerUpper.substring(0, 2) },
-          { name: 'Second+Last', code: () => sellerUpper[1] + sellerUpper[sellerUpper.length - 1] },
+          { name: 'Second+Last', code: () => sellerUpper.length > 2 ? sellerUpper[1] + sellerUpper[sellerUpper.length - 1] : null },
+          { name: 'Consonant Pattern', code: () => {
+            const consonants = sellerUpper.match(/[BCDFGHJKLMNPQRSTVWXYZ]/g) || []
+            const vowels = sellerUpper.match(/[AEIOU]/g) || []
+            if (consonants.length >= 2) return consonants[0] + consonants[1]
+            if (consonants.length === 1 && vowels.length >= 1) return consonants[0] + vowels[0]
+            return null
+          }},
           { name: 'Numbered', code: () => {
             const firstLetter = sellerUpper[0]
             for (let i = 1; i <= 99; i++) {
               const code = firstLetter + i.toString()
               if (!existingCodes.has(code)) return code
             }
-            return 'XX'
-          }}
+            return null
+          }},
+          { name: 'Double Letter', code: () => sellerUpper[0] + sellerUpper[0] }
         ]
         
         for (const strategy of strategies) {
           const code = strategy.code()
-          if (!existingCodes.has(code)) {
+          if (code && code.length === 2 && !existingCodes.has(code)) {
             newGenerations.push({ seller, code, strategy: strategy.name })
             existingCodes.add(code) // Prevent conflicts within this analysis
             break
@@ -559,6 +819,109 @@ export class POrderGenerator {
     })
     
     return { existing, newGenerations }
+  }
+
+  /**
+   * Persist newly generated seller codes to storage
+   */
+  private async persistNewSellerCodes(): Promise<void> {
+    if (this.newSellerMappings.length === 0) {
+      return
+    }
+
+    try {
+      console.log(`💾 Persisting ${this.newSellerMappings.length} new seller codes...`)
+      
+      // Add each new seller mapping to the mappings service
+      for (const mapping of this.newSellerMappings) {
+        await mappingsService.addSellerAlias(mapping.seller, mapping.code, false)
+        console.log(`✅ Persisted: ${mapping.seller} → ${mapping.code}`)
+      }
+      
+      // Update the local SELLER_ALIASES cache
+      this.newSellerMappings.forEach(mapping => {
+        SELLER_ALIASES[mapping.seller] = mapping.code
+      })
+      
+      console.log('💾 All new seller codes persisted successfully')
+    } catch (error) {
+      console.error('❌ Error persisting new seller codes:', error)
+      // Continue processing even if persistence fails
+    }
+  }
+
+  /**
+   * Get system capacity status and warnings
+   */
+  public getSystemCapacityStatus(): {
+    totalCapacity: number
+    usedCodes: number
+    availableCodes: number
+    usagePercentage: number
+    warningLevel: 'safe' | 'caution' | 'warning' | 'critical'
+    message: string
+  } {
+    const existingCodes = this.getAllExistingCodes()
+    const totalCapacity = 1296 // 26² + 26*10 + 10*26 + 10²
+    const usedCodes = existingCodes.size
+    const availableCodes = totalCapacity - usedCodes
+    const usagePercentage = (usedCodes / totalCapacity) * 100
+    
+    let warningLevel: 'safe' | 'caution' | 'warning' | 'critical'
+    let message: string
+    
+    if (usagePercentage < 50) {
+      warningLevel = 'safe'
+      message = 'System capacity is healthy'
+    } else if (usagePercentage < 75) {
+      warningLevel = 'caution'
+      message = 'System usage is moderate - monitor growth'
+    } else if (usagePercentage < 90) {
+      warningLevel = 'warning'
+      message = 'System usage is high - consider cleanup or expansion planning'
+    } else {
+      warningLevel = 'critical'
+      message = 'System usage is critical - immediate attention required'
+    }
+    
+    return {
+      totalCapacity,
+      usedCodes,
+      availableCodes,
+      usagePercentage: Math.round(usagePercentage * 100) / 100,
+      warningLevel,
+      message
+    }
+  }
+
+  /**
+   * Get summary of newly generated codes for reporting
+   */
+  public getNewSellerCodesSummary(): string {
+    const capacityStatus = this.getSystemCapacityStatus()
+    
+    const summary = []
+    
+    if (this.newSellerMappings.length > 0) {
+      summary.push(`🔄 Generated ${this.newSellerMappings.length} new seller code(s):`)
+      summary.push(...this.newSellerMappings.map(mapping => `  • ${mapping.seller} → ${mapping.code}`))
+      summary.push('')
+      summary.push('These codes have been saved and will be used consistently for future orders.')
+      summary.push('')
+    }
+    
+    // Add capacity status
+    summary.push(`📊 System Capacity Status:`)
+    summary.push(`  • Used: ${capacityStatus.usedCodes}/${capacityStatus.totalCapacity} codes (${capacityStatus.usagePercentage}%)`)
+    summary.push(`  • Available: ${capacityStatus.availableCodes} codes remaining`)
+    summary.push(`  • Status: ${capacityStatus.message}`)
+    
+    if (capacityStatus.warningLevel !== 'safe') {
+      summary.push('')
+      summary.push(`⚠️ Warning Level: ${capacityStatus.warningLevel.toUpperCase()}`)
+    }
+    
+    return summary.join('\n')
   }
 
   /**
@@ -589,6 +952,13 @@ export class POrderGenerator {
         analysis.newGenerations.forEach(({ seller, code, strategy }) => 
           console.log(`  ${seller} → ${code} (${strategy})`)
         )
+      }
+      
+      // Check and warn about system capacity
+      const capacityStatus = this.getSystemCapacityStatus()
+      if (capacityStatus.warningLevel !== 'safe') {
+        console.warn(`⚠️ System Capacity ${capacityStatus.warningLevel.toUpperCase()}: ${capacityStatus.usagePercentage}% used (${capacityStatus.usedCodes}/${capacityStatus.totalCapacity})`)
+        console.warn(`📊 ${capacityStatus.message}`)
       }
       
       // Note: We no longer validate all sellers upfront and stop processing
@@ -662,6 +1032,14 @@ export class POrderGenerator {
       errors.push(`P.Order# generation failed: ${error instanceof Error ? error.message : 'Unknown error'}`)
     }
 
+    // Persist any newly generated seller codes
+    try {
+      await this.persistNewSellerCodes()
+    } catch (persistError) {
+      console.error('Warning: Failed to persist new seller codes:', persistError)
+      // Don't add to errors array as this doesn't affect P.Order generation
+    }
+
     return {
       processedOrders,
       validOrders,
@@ -714,10 +1092,14 @@ export class POrderGenerator {
   }
 
   /**
-   * Get statistics summary
+   * Get statistics summary with capacity monitoring
    */
   public getStatsSummary(result: POrderGenerationResult): string {
     const { stats } = result
+    const capacityStatus = this.getSystemCapacityStatus()
+    const newCodesInfo = this.newSellerMappings.length > 0 
+      ? `\n- New Seller Codes Generated: ${this.newSellerMappings.length}` 
+      : ''
     
     return `
 P.Order# Generation Summary:
@@ -725,7 +1107,7 @@ P.Order# Generation Summary:
 - Eligible Orders: ${stats.eligibleOrders}
 - Generated P.Order#s: ${stats.generatedPOrders}
 - Skipped Orders: ${stats.skippedOrders}
-- Success Rate: ${((stats.generatedPOrders / stats.totalOrders) * 100).toFixed(1)}%
+- Success Rate: ${((stats.generatedPOrders / stats.totalOrders) * 100).toFixed(1)}%${newCodesInfo}
 - Processing Date: ${this.selectedDate.toLocaleDateString('en-US', { 
     weekday: 'long', 
     year: 'numeric', 
@@ -734,6 +1116,11 @@ P.Order# Generation Summary:
     timeZone: 'Asia/Manila'
   })}
 - Date Code: ${this.dateCode}
+
+System Capacity Status:
+- Seller Codes Used: ${capacityStatus.usedCodes}/${capacityStatus.totalCapacity} (${capacityStatus.usagePercentage}%)
+- Available Codes: ${capacityStatus.availableCodes}
+- Status: ${capacityStatus.message}${capacityStatus.warningLevel !== 'safe' ? ` ⚠️ ${capacityStatus.warningLevel.toUpperCase()}` : ' ✅'}
     `.trim()
   }
 } 

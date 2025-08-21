@@ -7,6 +7,8 @@
 
 import { OrderRow } from '@/types'
 import { SpecialRulesEngine } from './special-rules-engine'
+import { mappingsService } from './storage/mappings'
+import { getCurrentSellerAliases } from './porder-generator'
 
 export interface ValidationIssue {
   orderId: string
@@ -104,7 +106,7 @@ export class PostProcessingValidator {
     this.validateGeneralData(order, issues)
     
     // Check for seller validation issues
-    this.validateSellerData(order, issues)
+    await this.validateSellerData(order, issues)
 
     const hasErrors = issues.some(issue => issue.type === 'error')
     const hasWarnings = issues.some(issue => issue.type === 'warning')
@@ -440,7 +442,7 @@ export class PostProcessingValidator {
   /**
    * Validate seller data
    */
-  private validateSellerData(order: OrderRow, issues: ValidationIssue[]): void {
+  private async validateSellerData(order: OrderRow, issues: ValidationIssue[]): Promise<void> {
     const orderId = order['Order #']
     const seller = order.Seller
     const pOrderNumber = order['P. Order #']
@@ -461,23 +463,76 @@ export class PostProcessingValidator {
       return
     }
     
+    // Check if seller exists in mapping (including YWV with empty alias)
+    try {
+      // First try to get current seller aliases (includes newly generated ones)
+      const currentAliases = getCurrentSellerAliases()
+      
+      console.log(`🔍 Validating seller: ${seller.trim()}`);
+      console.log(`📊 Current aliases count: ${Object.keys(currentAliases).length}`);
+      
+      if (Object.keys(currentAliases).length > 0) {
+        // Use current aliases if available (from P.Order generation session)
+        const sellerExists = currentAliases.hasOwnProperty(seller.trim())
+        console.log(`✅ Using current aliases. Seller ${seller.trim()} exists: ${sellerExists}`);
+        
+        if (!sellerExists && ['HFCH', 'PECH'].includes(supplier) && order['Product Type'] !== 'Stickers') {
+          issues.push({
+            orderId: orderId,
+            pOrderNumber: pOrderNumber,
+            type: 'error',
+            category: 'seller',
+            field: 'Seller',
+            message: `Unknown seller "${seller.trim()}" - no mapping exists for P.Order# generation`,
+            suggestion: 'Please use a valid seller code or contact admin to add mapping for this seller',
+            canAutoFix: false
+          })
+          return // Skip P.Order format validation if seller is unknown
+        }
+      } else {
+        // Fallback to API call if current aliases not available
+        console.log(`⚠️ No current aliases available, falling back to API`);
+        const sellerAliases = await mappingsService.getSellerAliases()
+        const sellerExists = sellerAliases.hasOwnProperty(seller.trim())
+        console.log(`📡 API aliases count: ${Object.keys(sellerAliases).length}. Seller ${seller.trim()} exists: ${sellerExists}`);
+        
+        if (!sellerExists && ['HFCH', 'PECH'].includes(supplier) && order['Product Type'] !== 'Stickers') {
+          issues.push({
+            orderId: orderId,
+            pOrderNumber: pOrderNumber,
+            type: 'error',
+            category: 'seller',
+            field: 'Seller',
+            message: `Unknown seller "${seller.trim()}" - no mapping exists for P.Order# generation`,
+            suggestion: 'Please use a valid seller code or contact admin to add mapping for this seller',
+            canAutoFix: false
+          })
+          return // Skip P.Order format validation if seller is unknown
+        }
+      }
+    } catch (error) {
+      console.warn('Could not validate seller mapping:', error)
+    }
+    
     // Only validate seller mappings for orders that should have P.Order#s (HFCH/PECH suppliers)
     if (['HFCH', 'PECH'].includes(supplier) && order['Product Type'] !== 'Stickers') {
       // Check if P.Order# follows the expected format
-      // Can be either ALIAS-MMDD-... or just MMDD-... (for empty seller aliases)
-      const pOrderWithPrefix = /^[A-Z]{1,4}-\d{4}-\d+-\d+-\d+-.+$/
-      const pOrderWithoutPrefix = /^\d{4}-\d+-\d+-\d+-.+$/
+      // Can be either ALIAS-MMDD-... or just MMDD-... (for empty seller aliases like YWV)
+      const pOrderWithPrefix = /^P?[A-Z0-9]{1,4}-\d{4}-\d+-\d+-\d+-.+$/  // Handles both normal (GB-0821-...) and PECH (PGB-0821-...) formats
+      const pOrderWithoutPrefix = /^P?\d{4}-\d+-\d+-\d+-[A-Z0-9.]+$/  // For YWV: MMDD-... or P+MMDD-... (PECH supplier)
       
       if (!pOrderNumber || (!pOrderWithPrefix.test(pOrderNumber) && !pOrderWithoutPrefix.test(pOrderNumber))) {
-        // P.Order# wasn't generated properly, likely due to unknown seller
+        // P.Order# wasn't generated properly - need to check if it's due to unknown seller or format issue
+        // Only flag as unknown seller if we can't find the seller in our mappings at all
+        // Note: YWV has empty alias but is a valid seller
         issues.push({
           orderId: orderId,
           pOrderNumber: pOrderNumber,
           type: 'error',
-          category: 'seller',
-          field: 'Seller',
-          message: `Unknown seller "${seller.trim()}" - no mapping exists for P.Order# generation`,
-          suggestion: 'Please use a valid seller code or contact admin to add mapping for this seller',
+          category: 'porder_format',
+          field: 'P. Order #',
+          message: `P.Order# format is invalid: "${pOrderNumber || 'missing'}" - expected format: [P]ALIAS-MMDD-X-Y-Z-SizeColor or [P]MMDD-X-Y-Z-SizeColor (P prefix for PECH supplier)`,
+          suggestion: 'Regenerate P.Order# or check seller mapping configuration',
           canAutoFix: false
         })
       }

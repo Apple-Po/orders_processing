@@ -50,7 +50,7 @@ export const CarrierPriceSchema = z.object({
 
 export const SellerAliasSchema = z.object({
   seller_name: z.string().min(1),
-  seller_alias: z.string().min(1),
+  seller_alias: z.string(), // Allow empty string for special cases like YWV
   has_package_insert: z.boolean().default(false)
 });
 

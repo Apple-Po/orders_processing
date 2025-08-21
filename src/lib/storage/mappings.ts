@@ -217,6 +217,45 @@ export class MappingsService {
   }
 
   /**
+   * Add or update a single seller alias
+   */
+  async addSellerAlias(seller_name: string, seller_alias: string, has_package_insert: boolean = false): Promise<boolean> {
+    try {
+      const newAlias: SellerAlias = { seller_name, seller_alias, has_package_insert };
+      
+      // Validate the new alias
+      const validation = validateSellerAlias(newAlias);
+      if (!validation.success) {
+        console.error(`Seller alias validation failed for ${seller_name} → ${seller_alias}:`, validation.error?.issues || validation.error);
+        return false;
+      }
+      
+      console.log(`✅ Validation passed for ${seller_name} → ${seller_alias}`);
+
+      // Get existing aliases
+      const existingAliases = await this.getSellerAliases();
+      
+      // Add or update the alias
+      existingAliases[seller_name] = newAlias;
+      
+      // Convert back to array and update
+      const aliasArray = Object.values(existingAliases);
+      const updateResult = await this.updateSellerAliases(aliasArray);
+      
+      if (updateResult) {
+        console.log(`💾 Successfully persisted ${seller_name} → ${seller_alias}`);
+      } else {
+        console.error(`❌ Failed to persist ${seller_name} → ${seller_alias}`);
+      }
+      
+      return updateResult;
+    } catch (error) {
+      console.error('Error adding seller alias:', error);
+      return false;
+    }
+  }
+
+  /**
    * Update all seller aliases
    */
   async updateSellerAliases(aliases: SellerAlias[]): Promise<boolean> {
@@ -236,7 +275,26 @@ export class MappingsService {
         aliasMap[alias.seller_name] = alias;
       });
 
+      // Save to IndexedDB
       await storage.set(STORES.MAPPINGS, 'seller-aliases', aliasMap);
+      
+      // Also update the JSON file via API so the server has the latest data
+      try {
+        const response = await fetch('/api/data/mappings/seller-aliases', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ aliases })
+        });
+        
+        if (!response.ok) {
+          console.warn('Failed to update JSON file, but IndexedDB updated successfully');
+        } else {
+          console.log('✅ Updated both IndexedDB and JSON file');
+        }
+      } catch (apiError) {
+        console.warn('API call failed, but IndexedDB updated:', apiError);
+      }
+      
       return true;
     } catch (error) {
       console.error('Error updating seller aliases:', error);
