@@ -517,19 +517,12 @@ const DataManagementPage = () => {
     },
     {
       accessorKey: 'shipping_cost',
-      header: 'Shipping Cost (RMB)',
-      cell: ({ row }) => (
-        <span className="text-green-400 font-mono">¥{row.getValue('shipping_cost')}</span>
-      ),
-    },
-    {
-      accessorKey: 'shipping_cost_usd',
       header: 'Shipping Cost (USD)',
       cell: ({ row }) => {
         const rmbCost = row.getValue('shipping_cost') as number;
         const usdCost = convertRmbToUsd(rmbCost);
         return (
-          <span className="text-blue-400 font-mono">
+          <span className="text-green-400 font-mono">
             ${usdCost.toFixed(2)}
           </span>
         );
@@ -537,24 +530,28 @@ const DataManagementPage = () => {
     },
     {
       accessorKey: 'dealing_fee',
-      header: 'Dealing Fee (RMB)',
+      header: 'Dealing Fee (USD)',
       cell: ({ row }) => {
-        const value = row.getValue('dealing_fee') as number;
+        const rmbValue = row.getValue('dealing_fee') as number;
+        if (!rmbValue) return <span className="text-gray-400">N/A</span>;
+        const usdValue = convertRmbToUsd(rmbValue);
         return (
           <span className="text-yellow-400 font-mono">
-            {value ? `¥${value}` : 'N/A'}
+            ${usdValue.toFixed(2)}
           </span>
         );
       },
     },
     {
       accessorKey: 'extra_fee',
-      header: 'Extra Fee (RMB)',
+      header: 'Extra Fee (USD)',
       cell: ({ row }) => {
-        const value = row.getValue('extra_fee') as number;
+        const rmbValue = row.getValue('extra_fee') as number;
+        if (!rmbValue) return <span className="text-gray-400">N/A</span>;
+        const usdValue = convertRmbToUsd(rmbValue);
         return (
           <span className="text-orange-400 font-mono">
-            {value ? `¥${value}` : 'N/A'}
+            ${usdValue.toFixed(2)}
           </span>
         );
       },
