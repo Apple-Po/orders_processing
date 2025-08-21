@@ -62,5 +62,43 @@
     "id": "rule_1753202569263_yic0c37wf",
     "createdAt": "2025-07-22T16:42:49.263Z",
     "updatedAt": "2025-07-22T17:13:17.292Z"
+  },
+  {
+    "name": "Product Restrictions",
+    "description": "",
+    "type": "carrier_priority",
+    "active": true,
+    "priority": 100,
+    "conditions": {
+      "carriers": [
+        "YUN",
+        "SF Express"
+      ],
+      "shippingMethods": [
+        "Yun Island",
+        "Yun",
+        "Yun A01",
+        "e-packet",
+        "EXDCD"
+      ],
+      "productTypes": [
+        "Chunkysneakers",
+        "Flipflops",
+        "Activesneakers",
+        "Casualshoes",
+        "Kidssneakers",
+        "Sneakers",
+        "Trendysneakers",
+        "Wintercasualshoes",
+        "Wintersneakers"
+      ]
+    },
+    "action": {
+      "type": "block",
+      "reason": "VM charge too high"
+    },
+    "id": "rule_1755801955098_xikgah7if",
+    "createdAt": "2025-08-21T18:45:55.098Z",
+    "updatedAt": "2025-08-21T18:45:55.098Z"
   }
 ]

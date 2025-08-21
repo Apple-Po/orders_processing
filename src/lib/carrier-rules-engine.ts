@@ -7,6 +7,7 @@ export interface RuleExecutionContext {
   weight: number
   shippingMethod?: 'Standard' | 'Express'
   packages?: any[]
+  productType?: string
 }
 
 export interface RuleExecutionResult {
@@ -130,7 +131,16 @@ export class CarrierRulesEngine {
       }
     }
     
-
+    // Check product type conditions
+    if (conditions.productTypes?.length) {
+      if (!context.productType) {
+        // Rule has product type conditions but context has no product type
+        return false
+      }
+      if (!conditions.productTypes.includes(context.productType)) {
+        return false
+      }
+    }
     
     return true
   }

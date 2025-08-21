@@ -13,6 +13,7 @@ export interface CarrierRule {
     shippingMethods?: string[]   // ['Yun', 'Yun Island', 'EXDCD', etc.]
     states?: string[]            // ['AK', 'HI', 'PR', etc.]
     countries?: string[]         // ['US', 'CA', etc.]
+    productTypes?: string[]      // ['5panelhats', 'Activesneakers', etc.]
   }
   action: {
     type: 'block' | 'surcharge' | 'redirect' | 'prioritize'

@@ -61,11 +61,13 @@ export const CarrierRuleBuilder: React.FC<CarrierRuleBuilderProps> = ({
   const [errors, setErrors] = useState<string[]>([])
   const [carriersData, setCarriersData] = useState<CarrierInfo[]>([])
   const [loadingCarriers, setLoadingCarriers] = useState(true)
+  const [productTypes, setProductTypes] = useState<string[]>([])
+  const [loadingProducts, setLoadingProducts] = useState(true)
 
   // Step information
   const steps: StepInfo[] = [
     { number: 1, title: 'Basic Info', description: 'Rule name and type' },
-    { number: 2, title: 'Conditions', description: 'Carriers, methods & states' },
+    { number: 2, title: 'Conditions', description: 'Carriers, methods, states & products' },
     { number: 3, title: 'Action', description: 'What happens when matched' },
     { number: 4, title: 'Review', description: 'Confirm and save' }
   ]
@@ -94,9 +96,34 @@ export const CarrierRuleBuilder: React.FC<CarrierRuleBuilderProps> = ({
         setLoadingCarriers(false)
       }
     }
+
+    const loadProducts = async () => {
+      try {
+        setLoadingProducts(true)
+        const response = await fetch('/api/data/products')
+        const data = await response.json()
+        
+        if (data.productDatabase) {
+          // Extract unique product types
+          const types = Array.from(new Set(
+            data.productDatabase.map((product: any) => product.product_type)
+          )).sort()
+          setProductTypes(types)
+        } else {
+          console.error('Failed to load products')
+          setProductTypes([])
+        }
+      } catch (error) {
+        console.error('Error loading products:', error)
+        setProductTypes([])
+      } finally {
+        setLoadingProducts(false)
+      }
+    }
     
     if (isOpen) {
       loadCarriers()
+      loadProducts()
     }
   }, [isOpen])
 
@@ -259,6 +286,10 @@ export const CarrierRuleBuilder: React.FC<CarrierRuleBuilderProps> = ({
     
     if (cond?.countries?.length) {
       conditions.push(`In ${cond.countries.join(', ')}`)
+    }
+    
+    if (cond?.productTypes?.length) {
+      conditions.push(`For ${cond.productTypes.join(', ')} products`)
     }
     
     let actionText = ''
@@ -533,6 +564,35 @@ export const CarrierRuleBuilder: React.FC<CarrierRuleBuilderProps> = ({
                   </div>
                 </div>
 
+                {/* Product Types */}
+                <div>
+                  <label className="block text-sm font-medium text-cyan-300 mb-3">
+                    Product Types
+                  </label>
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 max-h-40 overflow-y-auto">
+                    {loadingProducts ? (
+                      <div className="col-span-full text-center py-4 text-gray-400">
+                        Loading product types...
+                      </div>
+                    ) : productTypes.length === 0 ? (
+                      <div className="col-span-full text-center py-4 text-red-400">
+                        No product types found
+                      </div>
+                    ) : (
+                      productTypes.map((productType) => (
+                        <label key={productType} className="flex items-center space-x-2 cursor-pointer p-2 rounded border border-gray-600 hover:border-cyan-500/50 transition-colors">
+                          <input
+                            type="checkbox"
+                            checked={ruleData.conditions?.productTypes?.includes(productType) || false}
+                            onChange={() => updateConditions('productTypes', toggleArrayValue(ruleData.conditions?.productTypes, productType))}
+                            className="h-3 w-3 text-magenta-500 focus:ring-magenta-500 border-magenta-500/30 rounded"
+                          />
+                          <span className="text-xs text-white">{productType}</span>
+                        </label>
+                      ))
+                    )}
+                  </div>
+                </div>
 
               </div>
             )}
