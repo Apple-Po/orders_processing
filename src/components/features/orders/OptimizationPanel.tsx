@@ -279,30 +279,54 @@ export default function OptimizationPanel({
     return 'Standard'
   }, [])
 
-  // Enhanced error message formatter for optimization errors - SHORT AND DIRECT
+  // Enhanced error message formatter for optimization errors - SPECIFIC AND ACTIONABLE
   const enhanceErrorMessage = useCallback((originalError: string, orderId: string): string => {
-    // Weight limit errors - matches "Weight 29.99kg outside limits for CA"
+    // Return the original error message with minor formatting improvements
+    // This preserves all the specific details users need to fix the issues
+    
+    // Weight limit errors - keep specific weight and country info
     if (originalError.includes('Weight') && originalError.includes('outside limits')) {
-      return 'Weight Limitation Error'
+      return originalError // e.g., "Weight 29.99kg outside limits for CA"
     }
     
-    // No shipping options available (including CN shipping restrictions)
+    // No shipping options available - keep specific destination info
     if (originalError.includes('not available') || originalError.includes('is not available')) {
-      return 'No Shipping Options Available'
+      return originalError // e.g., "No shipping options available for CN (Guangdong)"
     }
     
-    // No valid package configurations
+    // Shipping calculation failures - keep specific error details
+    if (originalError.includes('Shipping calculation failed')) {
+      return originalError // e.g., "Shipping calculation failed: Carrier not found"
+    }
+    
+    // Package configuration errors - keep detailed info
     if (originalError.includes('No valid package configurations')) {
-      return 'Package Configuration Error'
+      return originalError // e.g., "No valid package configurations found"
     }
     
-    // Missing required fields
-    if (originalError.includes('Missing') && (originalError.includes('Product Type') || originalError.includes('EU SIZE') || originalError.includes('Seller'))) {
-      return 'Missing Required Information'
+    // Missing required fields - keep specific field names
+    if (originalError.includes('Missing')) {
+      return originalError // e.g., "Order 1: Missing Product Type"
     }
     
-    // Generic fallback - return short version
-    return 'Optimization Error'
+    // Rules engine errors - keep rule details
+    if (originalError.includes('Rule execution failed') || originalError.includes('Error applying rule')) {
+      return originalError // e.g., "Error applying rule Weight Limit: carrier not found"
+    }
+    
+    // Address validation errors - keep specific validation details
+    if (originalError.includes('Address') && (originalError.includes('too short') || originalError.includes('pure numbers'))) {
+      return originalError // e.g., "Address 1 too short (minimum 5 characters)"
+    }
+    
+    // PO Box restrictions - keep specific carrier info
+    if (originalError.includes('PO Box')) {
+      return originalError // e.g., "DHL Express does not deliver to PO Box addresses"
+    }
+    
+    // For any other error, return the original error message as-is
+    // This ensures users get all the specific details they need
+    return originalError
   }, [])
 
   // Run optimization

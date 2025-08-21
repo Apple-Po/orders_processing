@@ -105,16 +105,38 @@ const RevolutionaryActionDropdown = ({ result, onClose }: RevolutionaryActionDro
         
         return unique
       })(),
-      totalCost: config.totalShippingCost,
+      totalCost: config.totalShippingCost || 0,
       carrierName: config.carrierBreakdown[0]?.carrier || 'N/A',
       serviceName: config.carrierBreakdown[0]?.method || 'Standard',
-      savings: savings,
-      savingsPercentage: savingsPercentage,
+      savings: savings || 0,
+      savingsPercentage: savingsPercentage || 0,
       isSelected: result.optimalConfiguration?.id === config.id
     }
   })
 
   const optimalAnalysis = shippingAnalyses.find(a => a.isSelected) || shippingAnalyses[0]
+
+  // Handle case where no valid analyses are available
+  if (!optimalAnalysis || shippingAnalyses.length === 0) {
+    return (
+      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div className="bg-gray-900 border border-gray-600 rounded-[16px] max-w-md w-full p-6">
+          <div className="text-center">
+            <h3 className="text-xl font-bold text-white mb-4">Analysis Error</h3>
+            <p className="text-gray-400 mb-4">
+              No valid shipping configurations could be generated for this order.
+            </p>
+            <button
+              onClick={onClose}
+              className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
@@ -218,49 +240,56 @@ const SummaryView = ({ analysis, result, formatPrice }: {
   analysis: ShippingAnalysis; 
   result: OptimizationResult;
   formatPrice: (price: number) => { usd: number; rmb: number; display: string };
-}) => (
-  <div className="space-y-6">
-    {/* Key Metrics */}
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <MetricCard
-        title="Total Cost"
-        valueHtml={formatPrice(analysis.totalCost, true, 'text-2xl').displayHtml}
-        subtitle="Best price found"
-        color="text-cyan-400"
-        bgColor="bg-cyan-900/20"
-      />
-      <MetricCard
-        title="Savings"
-        valueHtml={formatPrice(analysis.savings, true, 'text-2xl').displayHtml}
-        subtitle={`${analysis.savingsPercentage.toFixed(1)}% vs most expensive`}
-        color="text-green-400"
-        bgColor="bg-green-900/20"
-      />
-      <MetricCard
-        title="Packages"
-        value={analysis.combination.packages.length.toString()}
-        subtitle={analysis.combination.packages.length > 1 ? "Multi-package" : "Single package"}
-        color="text-purple-400"
-        bgColor="bg-purple-900/20"
-      />
-    </div>
+}) => {
+  // Ensure analysis and totalCost are valid
+  const totalCost = analysis?.totalCost || 0
+  const savings = analysis?.savings || 0
+  const savingsPercentage = analysis?.savingsPercentage || 0
+  
+  return (
+    <div className="space-y-6">
+      {/* Key Metrics */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <MetricCard
+          title="Total Cost"
+          valueHtml={formatPrice(totalCost, true, 'text-2xl').displayHtml}
+          subtitle="Best price found"
+          color="text-cyan-400"
+          bgColor="bg-cyan-900/20"
+        />
+        <MetricCard
+          title="Savings"
+          valueHtml={formatPrice(savings, true, 'text-2xl').displayHtml}
+          subtitle={`${savingsPercentage.toFixed(1)}% vs most expensive`}
+          color="text-green-400"
+          bgColor="bg-green-900/20"
+        />
+        <MetricCard
+          title="Packages"
+          value={analysis?.combination?.packages?.length?.toString() || '0'}
+          subtitle={analysis?.combination?.packages?.length > 1 ? "Multi-package" : "Single package"}
+          color="text-purple-400"
+          bgColor="bg-purple-900/20"
+        />
+      </div>
 
-    {/* Package Visualization */}
-    <div>
-      <h4 className="text-lg font-semibold text-white mb-4">📦 Package Configuration</h4>
-      <PackageVisualization combination={analysis.combination} />
-    </div>
+      {/* Package Visualization */}
+      <div>
+        <h4 className="text-lg font-semibold text-white mb-4">📦 Package Configuration</h4>
+        <PackageVisualization combination={analysis.combination} />
+      </div>
 
-    {/* Selected Shipping Option */}
-    <div>
-      <h4 className="text-lg font-semibold text-white mb-4">🚚 Selected Shipping</h4>
-      <ShippingOptionCard option={analysis.carrierOptions.find(o => o.isOptimal) || analysis.carrierOptions[0]} formatPrice={formatPrice} smallerRmb={true} />
-    </div>
+      {/* Selected Shipping Option */}
+      <div>
+        <h4 className="text-lg font-semibold text-white mb-4">🚚 Selected Shipping</h4>
+        <ShippingOptionCard option={analysis.carrierOptions?.find(o => o.isOptimal) || analysis.carrierOptions?.[0]} formatPrice={formatPrice} smallerRmb={true} />
+      </div>
 
-    {/* Smart Insights */}
-    <SmartInsights analysis={analysis} result={result} formatPrice={formatPrice} smallerRmb={true} />
-  </div>
-)
+      {/* Smart Insights */}
+      <SmartInsights analysis={analysis} result={result} formatPrice={formatPrice} smallerRmb={true} />
+    </div>
+  )
+}
 
 // Detailed View Component
 const DetailedView = ({ analysis, result, formatPrice }: { 
@@ -406,14 +435,14 @@ const SmartInsights = ({ analysis, result, formatPrice, smallerRmb = false }: {
 }) => {
   const insights = []
   
-  if (analysis.savings > 5) {
+  if ((analysis.savings || 0) > 5) {
     insights.push({
       icon: '💰',
       type: 'success',
       title: 'Great Savings!',
-      message: `You're saving ${formatPrice(analysis.savings).display} (${analysis.savingsPercentage.toFixed(1)}%) with this configuration.`,
+      message: `You're saving ${formatPrice(analysis.savings || 0).display} (${(analysis.savingsPercentage || 0).toFixed(1)}%) with this configuration.`,
       messageHtml: smallerRmb 
-        ? `You're saving ${formatPrice(analysis.savings, true, 'text-base').displayHtml} (${analysis.savingsPercentage.toFixed(1)}%) with this configuration.`
+        ? `You're saving ${formatPrice(analysis.savings || 0, true, 'text-base').displayHtml} (${(analysis.savingsPercentage || 0).toFixed(1)}%) with this configuration.`
         : undefined
     })
   }
@@ -533,9 +562,9 @@ const CostBreakdownSection = ({ analysis, formatPrice, smallerRmb = false }: {
           <div className="text-sm text-gray-400">Base Shipping</div>
           <div className="text-lg font-bold text-white">
             {smallerRmb ? (
-              <span dangerouslySetInnerHTML={{ __html: formatPrice(analysis.totalCost * 0.9, true, 'text-lg').displayHtml }} />
+              <span dangerouslySetInnerHTML={{ __html: formatPrice((analysis.totalCost || 0) * 0.9, true, 'text-lg').displayHtml }} />
             ) : (
-              formatPrice(analysis.totalCost * 0.9).display
+              formatPrice((analysis.totalCost || 0) * 0.9).display
             )}
           </div>
         </div>
@@ -543,9 +572,9 @@ const CostBreakdownSection = ({ analysis, formatPrice, smallerRmb = false }: {
           <div className="text-sm text-gray-400">Fees & Surcharges</div>
           <div className="text-lg font-bold text-white">
             {smallerRmb ? (
-              <span dangerouslySetInnerHTML={{ __html: formatPrice(analysis.totalCost * 0.1, true, 'text-lg').displayHtml }} />
+              <span dangerouslySetInnerHTML={{ __html: formatPrice((analysis.totalCost || 0) * 0.1, true, 'text-lg').displayHtml }} />
             ) : (
-              formatPrice(analysis.totalCost * 0.1).display
+              formatPrice((analysis.totalCost || 0) * 0.1).display
             )}
           </div>
         </div>
@@ -555,9 +584,9 @@ const CostBreakdownSection = ({ analysis, formatPrice, smallerRmb = false }: {
           <span className="text-white font-medium">Total Cost</span>
           <span className="text-xl font-bold text-cyan-400">
             {smallerRmb ? (
-              <span dangerouslySetInnerHTML={{ __html: formatPrice(analysis.totalCost, true, 'text-xl').displayHtml }} />
+              <span dangerouslySetInnerHTML={{ __html: formatPrice(analysis.totalCost || 0, true, 'text-xl').displayHtml }} />
             ) : (
-              formatPrice(analysis.totalCost).display
+              formatPrice(analysis.totalCost || 0).display
             )}
           </span>
         </div>
@@ -658,11 +687,11 @@ const ComparisonCard = ({ analysis, rank, formatPrice }: {
         </div>
         <div className="text-right ml-4">
           <div className="text-lg font-bold text-white">
-            <span dangerouslySetInnerHTML={{ __html: formatPrice(analysis.totalCost, true, 'text-lg').displayHtml }} />
+            <span dangerouslySetInnerHTML={{ __html: formatPrice(analysis.totalCost || 0, true, 'text-lg').displayHtml }} />
           </div>
-          {analysis.savings > 0 && (
+          {(analysis.savings || 0) > 0 && (
             <div className="text-green-400 text-sm">
-              Save <span dangerouslySetInnerHTML={{ __html: formatPrice(analysis.savings, true, 'text-sm').displayHtml }} /> ({analysis.savingsPercentage.toFixed(1)}%)
+              Save <span dangerouslySetInnerHTML={{ __html: formatPrice(analysis.savings || 0, true, 'text-sm').displayHtml }} /> ({(analysis.savingsPercentage || 0).toFixed(1)}%)
             </div>
           )}
         </div>
@@ -886,7 +915,7 @@ function getPackageCost(analysis: ShippingAnalysis, packageIndex: number): numbe
   
   // Fallback for legacy data
   const packagesCount = analysis.combination.packages.length;
-  return analysis.totalCost / packagesCount;
+  return (analysis.totalCost || 0) / packagesCount;
 }
 
 export default RevolutionaryActionDropdown
