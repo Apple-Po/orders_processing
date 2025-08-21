@@ -73,10 +73,16 @@ export async function POST(request: NextRequest): Promise<NextResponse<ImportRes
     
     // Inject carrier code if required
     if (config.requiresCarrierCodeInjection && config.carrierCode) {
-      transformedData = transformedData.map(row => ({
-        ...row,
-        carrier_code: config.carrierCode
-      }));
+      transformedData = transformedData.map(row => {
+        // Ensure row is an object before spreading
+        if (row && typeof row === 'object' && !Array.isArray(row)) {
+          return {
+            ...row,
+            carrier_code: config.carrierCode
+          };
+        }
+        return row;
+      });
     }
 
     // Convert string values to appropriate types

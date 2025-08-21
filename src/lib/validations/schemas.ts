@@ -159,6 +159,29 @@ export const UserSettingsSchema = z.object({
       separator: '.',
       total_digits: 8
     }
+  }),
+  carrier_preferences: z.object({
+    enabled_carriers: z.object({
+      'china-post': z.boolean().default(true),
+      'dhl': z.boolean().default(true),
+      'sf-express': z.boolean().default(true),
+      'yun': z.boolean().default(true),
+      '4px': z.boolean().default(true)
+    }).default({
+      'china-post': true,
+      'dhl': true,
+      'sf-express': true,
+      'yun': true,
+      '4px': true
+    })
+  }).default({
+    enabled_carriers: {
+      'china-post': true,
+      'dhl': true,
+      'sf-express': true,
+      'yun': true,
+      '4px': true
+    }
   })
 });
 

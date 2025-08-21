@@ -1,5 +1,7 @@
 import { PackageConfiguration, Package } from './package-configuration-generator'
 import { CarrierRulesEngine, createCarrierRulesEngine, RuleExecutionContext, RuleExecutionResult } from './carrier-rules-engine'
+import { isCarrierEnabled } from './utils/carrier-preferences'
+import { UserSettings } from './validations/schemas'
 
 /**
  * Custom error class for shipping calculation errors
@@ -74,6 +76,7 @@ interface ShippingCalculatorOptions {
   enablePOBoxCheck: boolean
   enableWeightValidation: boolean
   enableCountryValidation: boolean
+  carrierPreferences?: UserSettings['carrier_preferences']
 }
 
 export class ShippingCostCalculator {
@@ -86,7 +89,8 @@ export class ShippingCostCalculator {
     dhlSurchargePercentage: 0,
     enablePOBoxCheck: true,
     enableWeightValidation: true,
-    enableCountryValidation: true
+    enableCountryValidation: true,
+    carrierPreferences: undefined
   }) {
     this.carrierPrices = carrierPrices
     this.options = options
@@ -147,13 +151,19 @@ export class ShippingCostCalculator {
 
     // Handle Express shipping - DHL only
     if (shippingMethod === 'Express') {
-      const dhlQuotes = await this.calculateCarrierCosts('DHL', weight, destination, state, shippingAddress)
-      quotes.push(...dhlQuotes)
+      // Check if DHL is enabled before calculating
+      if (isCarrierEnabled('DHL', this.options.carrierPreferences)) {
+        const dhlQuotes = await this.calculateCarrierCosts('DHL', weight, destination, state, shippingAddress)
+        quotes.push(...dhlQuotes)
+      }
     } else {
-      // Handle Standard shipping - compare all carriers dynamically
-      const standardCarrierNames = Array.from(this.carrierPrices.keys()).filter(name => name !== 'DHL')
+      // Handle Standard shipping - compare enabled carriers only
+      const allStandardCarriers = Array.from(this.carrierPrices.keys()).filter(name => name !== 'DHL')
+      const enabledStandardCarriers = allStandardCarriers.filter(carrierName => 
+        isCarrierEnabled(carrierName, this.options.carrierPreferences)
+      )
       
-      for (const carrierName of standardCarrierNames) {
+      for (const carrierName of enabledStandardCarriers) {
         const carrierQuotes = await this.calculateCarrierCosts(carrierName, weight, destination, state, shippingAddress)
         quotes.push(...carrierQuotes)
       }
@@ -401,12 +411,17 @@ export class ShippingCostCalculator {
   }
 
   /**
-   * Get available carriers for a destination
+   * Get available carriers for a destination (respects carrier preferences)
    */
   getAvailableCarriers(destination: string): string[] {
     const availableCarriers: string[] = []
 
     for (const carrierName of Array.from(this.carrierPrices.keys())) {
+      // Skip disabled carriers
+      if (!isCarrierEnabled(carrierName, this.options.carrierPreferences)) {
+        continue
+      }
+
       const prices = this.carrierPrices.get(carrierName)!
       const hasDestination = prices.some((price: CarrierPrice) => price.country === destination)
       if (hasDestination) {
@@ -543,6 +558,13 @@ export class ShippingCostCalculator {
   }
 
   /**
+   * Update carrier preferences
+   */
+  updateCarrierPreferences(carrierPreferences: UserSettings['carrier_preferences']): void {
+    this.options.carrierPreferences = carrierPreferences
+  }
+
+  /**
    * Check if DHL bracket pricing is enabled from configurable rules (with caching)
    */
   private async isDHLBracketPricingEnabled(): Promise<boolean> {
@@ -650,6 +672,10 @@ export async function createShippingCostCalculator(
   forceReload: boolean = false
 ): Promise<ShippingCostCalculator> {
   if (cachedCalculator && !forceReload) {
+    // Update carrier preferences if provided in options
+    if (options?.carrierPreferences) {
+      cachedCalculator.updateCarrierPreferences(options.carrierPreferences)
+    }
     return cachedCalculator
   }
 
@@ -699,11 +725,27 @@ export async function createShippingCostCalculator(
       )
     }
 
+    // Load carrier preferences from settings if not provided in options
+    let carrierPreferences = options?.carrierPreferences
+    if (!carrierPreferences) {
+      try {
+        // Try to load from localStorage (fallback for settings store)
+        const storedSettings = localStorage.getItem('settings-store')
+        if (storedSettings) {
+          const parsedSettings = JSON.parse(storedSettings)
+          carrierPreferences = parsedSettings.state?.carrier_preferences
+        }
+      } catch (error) {
+        console.warn('Failed to load carrier preferences from storage:', error)
+      }
+    }
+
     const defaultOptions: ShippingCalculatorOptions = {
       dhlSurchargePercentage: 0,
       enablePOBoxCheck: true,
       enableWeightValidation: true,
       enableCountryValidation: true,
+      carrierPreferences,
       ...options
     }
 

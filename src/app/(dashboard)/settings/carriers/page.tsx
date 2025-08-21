@@ -7,6 +7,7 @@ import { CarrierRuleBuilder } from '@/components/features/settings/carrier-setti
 import { StateRestrictionManager } from '@/components/features/settings/carrier-settings/StateRestrictionManager'
 import { ConfigurableRules } from '@/components/features/settings/carrier-settings/ConfigurableRules'
 import { RuleDisplayTable } from '@/components/features/settings/carrier-settings/RuleDisplayTable'
+import { CarrierAvailabilitySettings } from '@/components/features/settings/carrier-settings/CarrierAvailabilitySettings'
 import { useCarrierSettingsStore } from '@/stores/carrier-settings-store'
 import { useSettingsStore } from '@/stores/settings-store'
 import { 
@@ -20,7 +21,7 @@ import {
 import Link from 'next/link'
 
 export default function CarrierSettingsPage() {
-  const [activeView, setActiveView] = useState<'overview' | 'rule-builder' | 'state-restrictions' | 'advanced'>('overview')
+  const [activeView, setActiveView] = useState<'overview' | 'carrier-availability' | 'rule-builder' | 'state-restrictions' | 'advanced'>('overview')
   const [isRuleBuilderOpen, setIsRuleBuilderOpen] = useState(false)
   const [configurableRules, setConfigurableRules] = useState<any[]>([])
   
@@ -92,6 +93,7 @@ export default function CarrierSettingsPage() {
 
   const viewTabs = [
     { id: 'overview', label: 'Overview', icon: ChartBarIcon },
+    { id: 'carrier-availability', label: 'Carrier Availability', icon: TruckIcon },
     { id: 'rule-builder', label: 'Rule Builder', icon: PlusIcon },
     { id: 'state-restrictions', label: 'State Manager', icon: ShieldCheckIcon },
     { id: 'advanced', label: 'Advanced', icon: Cog6ToothIcon }
@@ -233,6 +235,10 @@ export default function CarrierSettingsPage() {
               onDeleteRule={carrierSettings.deleteRule}
             />
           </>
+        )}
+
+        {activeView === 'carrier-availability' && (
+          <CarrierAvailabilitySettings />
         )}
 
         {activeView === 'rule-builder' && (

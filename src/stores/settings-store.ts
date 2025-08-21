@@ -56,6 +56,15 @@ const defaultSettings: UserSettings = {
       separator: '.',
       total_digits: 8
     }
+  },
+  carrier_preferences: {
+    enabled_carriers: {
+      'china-post': true,
+      'dhl': true,
+      'sf-express': true,
+      'yun': true,
+      '4px': true
+    }
   }
 };
 
@@ -120,6 +129,14 @@ export const useSettingsStore = create<SettingsState>()(
               hs_code_formats: {
                 ...currentSettings.hs_code_formats,
                 ...newSettings.hs_code_formats
+              },
+              carrier_preferences: {
+                ...currentSettings.carrier_preferences,
+                ...newSettings.carrier_preferences,
+                enabled_carriers: {
+                  ...currentSettings.carrier_preferences.enabled_carriers,
+                  ...newSettings.carrier_preferences?.enabled_carriers
+                }
               }
             };
             
@@ -170,7 +187,8 @@ export const useSettingsStore = create<SettingsState>()(
             default_contact_number: currentSettings.default_contact_number,
             processing_date_preference: currentSettings.processing_date_preference,
             export_preferences: currentSettings.export_preferences,
-            hs_code_formats: currentSettings.hs_code_formats
+            hs_code_formats: currentSettings.hs_code_formats,
+            carrier_preferences: currentSettings.carrier_preferences
           };
           
           return JSON.stringify(settingsToExport, null, 2);
@@ -214,6 +232,7 @@ export const useSettingsStore = create<SettingsState>()(
           processing_date_preference: state.processing_date_preference,
           export_preferences: state.export_preferences,
           hs_code_formats: state.hs_code_formats,
+          carrier_preferences: state.carrier_preferences,
           lastSaved: state.lastSaved
         })
       }
