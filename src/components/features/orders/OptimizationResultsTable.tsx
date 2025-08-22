@@ -6,25 +6,9 @@ import { CyberCard } from '@/components/ui/cyber-card'
 import { OptimizationResult } from '@/lib/cost-optimization-engine'
 import SmartTooltip from '@/components/ui/SmartTooltip'
 import RevolutionaryActionDropdown from './RevolutionaryActionDropdown'
-import { ShipmentNumberGenerator } from '@/lib/shipment-number-generator'
 import TableControls from '@/components/ui/TableControls'
 
-// Map shipping methods to carrier codes
-const SHIPPING_METHOD_MAP = {
-  'SF EXDCD': 'SF EXDCD',
-  'EXDCD': 'SF EXDCD',  // Add this mapping
-  'SF e-packet': 'SF e-packet',
-  'Yun': 'Yun',
-  'Yun Island': 'Yun Island',
-  'Yun A01': 'Yun A01',
-  'CP e-packet': 'CP e-packet',
-  'e-packet': 'e-packet', // Raw method name from carrier data
-  'DHL': 'DHL',
-  '4PX': '4PX' // 4PX carrier
-} as const
-
-type ShippingMethodMap = typeof SHIPPING_METHOD_MAP
-type ShippingMethod = ShippingMethodMap[keyof ShippingMethodMap]
+// Note: SHIPPING_METHOD_MAP removed - now using shipment numbers directly from optimization results
 
 interface OptimizationResultsTableProps {
   results: OptimizationResult[]
@@ -83,65 +67,49 @@ export default function OptimizationResultsTable({
     return filtered
   }, [results, searchTerm, statusFilter])
 
-  // Generate shipment numbers when results change
+  // Extract shipment numbers from optimization results (they should already be generated)
   useEffect(() => {
     if (!results.length) return;
     
-    const generator = new ShipmentNumberGenerator()
+    console.log('🔍 DEBUG: Extracting shipment numbers from optimization results:', results.length)
+    console.log('🔍 DEBUG: Full results structure:', results)
     
-    // Convert optimization results to package groups
-    const packageGroups = results.flatMap(result => {
-      const { orderId, optimalConfiguration, originalOrders } = result
-      if (!optimalConfiguration) return []
-
-      // Get the original order ID (without -S suffix)
-      const baseOrderId = orderId.replace(/-S\d+$/, '')
-
-      return optimalConfiguration.packages.map(pkg => {
-        const shippingMethod = pkg.selectedShipping?.method
-        if (!shippingMethod || !(shippingMethod in SHIPPING_METHOD_MAP)) {
-          console.error(`Invalid shipping method: ${shippingMethod}`)
-          return null
-        }
-
-        const mappedMethod = SHIPPING_METHOD_MAP[shippingMethod as keyof ShippingMethodMap]
-        return {
-          originalOrder: baseOrderId,
-          items: originalOrders,
-          weight: pkg.weight.totalWeight,
-          shippingMethod: mappedMethod
-        }
-      }).filter((pkg): pkg is NonNullable<typeof pkg> => pkg !== null)
-    })
-
-    try {
-      // Generate shipment numbers
-      const shipmentResults = generator.generateShipmentNumbers(packageGroups)
+    // Extract shipment numbers directly from optimization results
+    const groupedNumbers: Record<string, string[]> = {}
+    
+    results.forEach(result => {
+      const baseOrderId = result.orderId.replace(/-S\d+$/, '')
       
-      // Create mapping from base order ID to shipment numbers
-      const groupedNumbers: Record<string, string[]> = {}
-      
-      // Group shipment numbers by base order ID
-      results.forEach(result => {
-        const baseOrderId = result.orderId.replace(/-S\d+$/, '')
-        // Look for shipment numbers where the original order matches either the full ID or the processed ID
-        const numbers = shipmentResults.filter(sr => {
-          const processedBaseId = baseOrderId.split('-').map(part => {
-            if (!/[a-zA-Z]/.test(part)) return part
-            return part.replace(/[a-zA-Z]+/g, match => match[0].toUpperCase())
-          }).join('-')
-          return sr.originalOrder === processedBaseId
-        }).map(sr => sr.shipmentNumber)
-        
-        if (numbers.length > 0) {
-          groupedNumbers[baseOrderId] = numbers
-        }
+      console.log(`🔍 DEBUG Order ${result.orderId}:`, {
+        hasOptimalConfiguration: !!result.optimalConfiguration,
+        packagesCount: result.optimalConfiguration?.packages?.length || 0,
+        packages: result.optimalConfiguration?.packages?.map(pkg => ({
+          id: pkg.id,
+          hasSelectedShipping: !!pkg.selectedShipping,
+          shipmentNumber: pkg.selectedShipping?.shipmentNumber,
+          carrier: pkg.selectedShipping?.carrier
+        }))
       })
-
-      setShipmentNumbers(groupedNumbers)
-    } catch (error) {
-      console.error('Failed to generate shipment numbers:', error)
-    }
+      
+      if (result.optimalConfiguration?.packages) {
+        const shipmentNumbers = result.optimalConfiguration.packages
+          .map(pkg => pkg.selectedShipping?.shipmentNumber)
+          .filter(num => num) // Remove undefined/empty values
+        
+        console.log(`🔍 Order ${result.orderId}: Found ${shipmentNumbers.length} shipment numbers:`, shipmentNumbers)
+        
+        if (shipmentNumbers.length > 0) {
+          groupedNumbers[baseOrderId] = shipmentNumbers
+        } else {
+          console.warn(`⚠️ Order ${result.orderId}: No shipment numbers found in packages!`)
+        }
+      } else {
+        console.warn(`⚠️ Order ${result.orderId}: No optimal configuration or packages found!`)
+      }
+    })
+    
+    console.log('🔍 Final grouped shipment numbers:', groupedNumbers)
+    setShipmentNumbers(groupedNumbers)
   }, [results])
 
   const toggleRowExpansion = useCallback((orderId: string) => {

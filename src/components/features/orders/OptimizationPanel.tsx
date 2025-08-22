@@ -8,33 +8,12 @@ import CyberLoader from '@/components/ui/CyberLoader'
 import { OrderRow } from '@/types'
 import { CostOptimizationEngine, OptimizationResult, OptimizedPackage, OptimizedConfiguration } from '@/lib/cost-optimization-engine'
 import { ValidationSummary } from '@/lib/post-processing-validator'
-import { ShipmentNumberGenerator } from '@/lib/shipment-number-generator'
 import OptimizationProgress from './OptimizationProgress'
 import OptimizationResultsTable from './OptimizationResultsTable'
 import ValidationResultsPanel from './ValidationResultsPanel'
 import { OptimizationStep } from './OptimizationProgress'
 
-// Map shipping methods to carrier codes
-const SHIPPING_METHOD_MAP = {
-  // SF Express methods (actual method names from carrier data)
-  'EXDCD': 'EXDCD',
-  'SF EXDCD': 'SF EXDCD', // Keep backward compatibility
-  'SF e-packet': 'SF e-packet',
-  // Yun methods
-  'Yun': 'Yun',
-  'Yun Island': 'Yun Island',
-  'Yun A01': 'Yun A01',
-  // Other carriers
-  'CP e-packet': 'CP e-packet',
-  'DHL': 'DHL',
-  '4PX': '4PX', // 4PX carrier
-  // Common optimization result variations that need mapping
-  'China Post e-packet': 'CP e-packet',
-  'China Post': 'CP e-packet', // Default China Post to e-packet
-  'e-packet': 'e-packet' // Raw method name from carrier data
-} as const
-
-type ShippingMethod = keyof typeof SHIPPING_METHOD_MAP
+// Note: SHIPPING_METHOD_MAP removed - shipment numbers now generated in CostOptimizationEngine
 
 interface OptimizationPanelProps {
   processedOrders: OrderRow[]
@@ -448,111 +427,31 @@ export default function OptimizationPanel({
       setOptimizationResults(allResults)
       setOptimizationSummary(summary)
       
-      // Generate shipment numbers
-      const generator = new ShipmentNumberGenerator()
-      
-      // Debug: Check if 183-9303 is in allResults
-      console.log('🔍 DEBUG: All results before package generation:', allResults.map(r => ({
+      // Debug: Check optimization results 
+      console.log('🔍 DEBUG: All results from optimization engine:', allResults.map(r => ({
         orderId: r.orderId,
         hasOptimalConfiguration: !!r.optimalConfiguration,
+        packages: r.optimalConfiguration?.packages?.length || 0,
         errors: r.errors,
         warnings: r.warnings
       })))
       
-      const result183_9303 = allResults.find(r => r.orderId === '183-9303')
-      console.log('🔍 DEBUG: 183-9303 in allResults:', result183_9303 ? {
-        orderId: result183_9303.orderId,
-        hasOptimalConfiguration: !!result183_9303.optimalConfiguration,
-        errors: result183_9303.errors,
-        warnings: result183_9303.warnings,
-        configurations: result183_9303.configurations?.length || 0
-      } : 'NOT FOUND')
+      // Note: PackageGroups generation and separate shipment number generation removed
+      // Shipment numbers should now be generated directly in CostOptimizationEngine
       
-      // Convert optimization results to package groups
-      const packageGroups = allResults.flatMap(result => {
-        const { orderId, optimalConfiguration, originalOrders } = result
-        if (!optimalConfiguration) {
-          // Debug: Track orders without optimal configuration
-          if (orderId === '183-9303') {
-            console.log('🔍 DEBUG: 183-9303 has NO optimalConfiguration - will be filtered out!')
-          }
-          return []
-        }
-
-        const packages = optimalConfiguration.packages as OptimizedPackage[]
-        return packages.map(pkg => {
-          // Get the shipping method from the selected shipping option
-          const rawShippingMethod = pkg.selectedShipping?.method
-          console.log(`🔍 Shipment Debug - Order: ${orderId}, Raw Method: "${rawShippingMethod}"`)
-          console.log(`🔍 Selected Shipping Object:`, pkg.selectedShipping)
-          
-          if (!rawShippingMethod) {
-            console.error(`❌ No shipping method found for ${orderId}`)
-            return null
-          }
-
-          // Normalize the shipping method name to match SHIPPING_METHOD_MAP
-          let normalizedMethod = rawShippingMethod
-          if (!(rawShippingMethod in SHIPPING_METHOD_MAP)) {
-            console.log(`🔧 Method "${rawShippingMethod}" not in MAP, looking for mapping...`)
-            console.log(`🔍 Available SHIPPING_METHOD_MAP keys:`, Object.keys(SHIPPING_METHOD_MAP))
-            
-            // If the method doesn't match exactly, it will be null and filtered out
-            console.error(`❌ No mapping found for shipping method "${rawShippingMethod}" for order ${orderId}`)
-            return null
-          } else {
-            normalizedMethod = SHIPPING_METHOD_MAP[rawShippingMethod as keyof typeof SHIPPING_METHOD_MAP]
-            console.log(`✅ Mapped shipping method for ${orderId}: "${rawShippingMethod}" -> "${normalizedMethod}"`)
-          }
-
-          return {
-            originalOrder: orderId,
-            items: originalOrders as any, // Type assertion for compatibility
-            weight: pkg.weight.totalWeight,
-            shippingMethod: normalizedMethod as ShippingMethod
-          }
-        }).filter((pkg): pkg is NonNullable<typeof pkg> => pkg !== null)
-      })
-
-      // Generate shipment numbers
-      console.log(`🚢 Generating shipment numbers for ${packageGroups.length} package groups:`)
-      packageGroups.forEach((pkg, index) => {
-        console.log(`  Package ${index + 1}: Order ${pkg.originalOrder}, Method: "${pkg.shippingMethod}", Weight: ${pkg.weight}kg`)
-      })
-      
-      const shipmentResults = generator.generateShipmentNumbers(packageGroups as any)
-      console.log(`🚢 Generated ${shipmentResults.length} shipment numbers:`)
-      shipmentResults.forEach(result => {
-        console.log(`  ${result.shipmentNumber} (Order: ${result.originalOrder}, Carrier: ${result.carrierCode})`)
-      })
-      
-      // Add shipment numbers to optimization results
-      const resultsWithShipmentNumbers = allResults.map(result => {
-        const { orderId, optimalConfiguration } = result
-        if (!optimalConfiguration) return result
-
-        // Process the orderId to match how shipment generator processes it
-        const processedOrderId = generator.processOrderNumber(orderId)
-        const shipmentNumbers = shipmentResults
-          .filter(sr => sr.originalOrder === processedOrderId)
-          .map(sr => sr.shipmentNumber)
-
-        const updatedConfig = {
-          ...optimalConfiguration,
-          packages: (optimalConfiguration.packages as OptimizedPackage[]).map((pkg, index) => ({
-            ...pkg,
-            selectedShipping: pkg.selectedShipping ? {
-              ...pkg.selectedShipping,
-              shipmentNumber: shipmentNumbers[index] || ''
-            } : null
-          }))
-        } as OptimizedConfiguration
-
-        return {
-          ...result,
-          optimalConfiguration: updatedConfig
+      // Shipment numbers should already be generated by CostOptimizationEngine
+      console.log('🔍 DEBUG: Checking shipment numbers from optimization engine:')
+      allResults.forEach(result => {
+        if (result.optimalConfiguration) {
+          console.log(`Order ${result.orderId}:`)
+          result.optimalConfiguration.packages.forEach((pkg, index) => {
+            console.log(`  Package ${index + 1}: ${pkg.selectedShipping?.shipmentNumber || 'NO SHIPMENT NUMBER'}`)
+          })
         }
       })
+      
+      // Use results as-is (shipment numbers should already be present from CostOptimizationEngine)
+      const resultsWithShipmentNumbers = allResults
 
       const totalTime = Date.now() - startTime
       console.log(`⏱️ Total optimization time: ${totalTime}ms`)

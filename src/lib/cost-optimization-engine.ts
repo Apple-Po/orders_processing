@@ -5,6 +5,7 @@ import { SpecialRulesEngine, ProcessedOrderData, defaultSpecialRulesEngine } fro
 import { CombinatorialPackageConfiguration } from './combinatorial-package-generator'
 import { CarrierAvailabilityEngine } from './carrier-availability-engine'
 import { dynamicShippingEngine, ShippingResult, PackageShippingOptions } from './dynamic-shipping-engine'
+import { ShipmentNumberGenerator } from './shipment-number-generator'
 
 export interface OptimizationProgress {
   currentStep: string
@@ -86,6 +87,7 @@ export class CostOptimizationEngine {
   private configurationGenerator: PackageConfigurationGenerator | null = null
   private combinatorialGenerator: any | null = null
   private rulesEngine: SpecialRulesEngine
+  private shipmentNumberGenerator: ShipmentNumberGenerator
   private options: OptimizationOptions
 
   constructor(options: Partial<OptimizationOptions> = {}) {
@@ -100,6 +102,7 @@ export class CostOptimizationEngine {
     }
 
     this.rulesEngine = defaultSpecialRulesEngine
+    this.shipmentNumberGenerator = new ShipmentNumberGenerator()
   }
 
   /**
@@ -367,6 +370,60 @@ export class CostOptimizationEngine {
       details: `Total savings: $${totalSavings.toFixed(2)} (${savingsPercentage.toFixed(1)}%)`
     })
 
+    // Generate shipment numbers for the optimal configuration if it has multiple packages
+    if (optimalConfig && !optimalConfig.isSinglePackage && optimalConfig.packages.length > 1) {
+      console.log(`🔢 Generating shipment numbers for order ${orderId} with ${optimalConfig.packages.length} packages`)
+      
+      // Prepare package groups using the orderId (which contains the original order number like "173-89456")
+      const packageGroups = optimalConfig.packages
+        .filter(pkg => pkg.selectedShipping)
+        .map((pkg, index) => {
+          console.log(`🔍 DEBUG Package ${index + 1} for order ${orderId}:`, {
+            packageId: pkg.id,
+            carrier: pkg.selectedShipping?.carrier,
+            weight: pkg.weight.totalWeight
+          })
+          
+          return {
+            originalOrder: orderId, // Use the orderId directly (e.g., "173-89456")
+            items: pkg.items,
+            weight: pkg.weight.totalWeight,
+            shippingMethod: pkg.selectedShipping!.carrier
+          }
+        })
+      
+      if (packageGroups.length > 0) {
+        try {
+          const shipmentResults = this.shipmentNumberGenerator.generateShipmentNumbers(packageGroups)
+          console.log(`🔢 Generated ${shipmentResults.length} shipment numbers for order ${orderId}:`)
+          shipmentResults.forEach(result => {
+            console.log(`  ${result.shipmentNumber}`)
+          })
+          
+          // Apply the shipment numbers to the packages
+          shipmentResults.forEach((result, index) => {
+            if (index < optimalConfig.packages.length && optimalConfig.packages[index].selectedShipping) {
+              optimalConfig.packages[index].selectedShipping!.shipmentNumber = result.shipmentNumber
+              console.log(`✅ Assigned ${result.shipmentNumber} to package ${index + 1}`)
+            }
+          })
+          
+        } catch (error) {
+          console.error(`❌ Failed to generate shipment numbers for order ${orderId}:`, error)
+        }
+      }
+    } else if (optimalConfig && optimalConfig.isSinglePackage && optimalConfig.packages.length === 1) {
+      // Generate simple shipment number for single package
+      const pkg = optimalConfig.packages[0]
+      if (pkg.selectedShipping) {
+        const processedOrderNumber = this.shipmentNumberGenerator.processOrderNumber(orderId)
+        const carrierCode = this.getCarrierCodeForShipment(pkg.selectedShipping.carrier)
+        const shipmentNumber = `${processedOrderNumber}-${carrierCode}1`
+        pkg.selectedShipping.shipmentNumber = shipmentNumber
+        console.log(`✅ Assigned single-package shipment number ${shipmentNumber} to order ${orderId}`)
+      }
+    }
+
     return {
       orderId,
       originalOrders: orders,
@@ -611,7 +668,41 @@ export class CostOptimizationEngine {
       }
     }
     
+    // Note: Shipment numbers are now generated individually in optimizeOrder method
+    
     return optimizedConfigs
+  }
+
+  // Note: Old generateShipmentNumbers method removed - shipment numbers now generated in optimizeOrder
+
+  /**
+   * Map carrier names to shipment codes (matches ShipmentNumberGenerator logic)
+   */
+  private getCarrierCodeForShipment(carrierName: string): string {
+    // This must exactly match CARRIER_CODES from shipment-number-generator.ts
+    const carrierMapping: {[key: string]: string} = {
+      'China Post': 'e',       // Maps to 'CP e-packet' -> 'e'
+      'SF Express': 'sd',      // Maps to 'SF EXDCD' -> 'sd'
+      'YUN': 'y',             // Maps to 'Yun' -> 'y'
+      'DHL': 'd',             // Maps to 'DHL' -> 'd'
+      '4PX': 'px'             // Maps to '4PX' -> 'px'
+    }
+    
+    // Try exact match first
+    const exactCode = carrierMapping[carrierName]
+    if (exactCode) {
+      return exactCode
+    }
+    
+    // Try partial match
+    for (const [key, code] of Object.entries(carrierMapping)) {
+      if (carrierName.includes(key) || key.includes(carrierName)) {
+        return code
+      }
+    }
+    
+    // Default fallback
+    return 'e'
   }
 
   /**

@@ -5,14 +5,17 @@ const CARRIER_CODES = {
   // SF Express methods (actual method names from carrier data)
   'EXDCD': 'sd',
   'SF EXDCD': 'sd', // Keep backward compatibility
+  'SF Express': 'sd', // Add direct carrier name mapping
   'SF e-packet': 'se',
   // Yun methods
   'Yun': 'y',
+  'YUN': 'y', // Add uppercase variant
   'Yun Island': 'yi',
   'Yun A01': 'ya',
   // Other carriers
   'CP e-packet': 'e',
   'e-packet': 'e', // Raw method name from carrier data
+  'China Post': 'e', // Add direct carrier name mapping
   'DHL': 'd',
   // 4PX methods
   '4PX': 'px'
@@ -25,7 +28,7 @@ interface PackageGroup {
   originalOrderId?: string // Original order ID with full letters, used for mapping back
   items: OrderRow[]
   weight: number
-  shippingMethod: keyof typeof CARRIER_CODES
+  shippingMethod: string // Allow any string, will be validated in getCarrierCode
 }
 
 interface ShipmentNumberResult {

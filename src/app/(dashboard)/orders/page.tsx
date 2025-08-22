@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useCallback, useMemo } from 'react'
+import { createPortal } from 'react-dom'
 import { OrderRow } from '@/components/features/orders/CsvUploader'
 import { POrderGenerationResult } from '@/lib/porder-generator'
 import { OptimizationResult } from '@/lib/cost-optimization-engine'
@@ -38,6 +39,10 @@ export default function OrdersPage() {
   // Search and filter states for Packages & Shipping Results
   const [searchTerm, setSearchTerm] = useState<string>('')
   const [statusFilter, setStatusFilter] = useState<'all' | 'sf-express' | 'yun' | 'yun-a01' | 'yun-island' | 'cp-epacket'>('all')
+  
+  // State for hover tooltips
+  const [hoveredShipment, setHoveredShipment] = useState<string | null>(null)
+  const [tooltipPosition, setTooltipPosition] = useState<{x: number, y: number}>({x: 0, y: 0})
 
   // Filtered optimization results for the table
   const filteredOptimizationResults = useMemo(() => {
@@ -470,7 +475,51 @@ export default function OrdersPage() {
                           <td className="p-3 text-gray-300 font-mono text-xs">{result.orderId}</td>
                           <td className="p-3 text-cyan-400 font-mono text-xs">{correspondingOrder?.pOrderNumber || result.orderId}</td>
                           <td className="p-3 text-yellow-400 font-mono text-xs">
-                            {result.optimalConfiguration?.packages?.[0]?.selectedShipping?.shipmentNumber || 'N/A'}
+                            {(() => {
+                              // Get all shipment numbers from all packages
+                              const shipmentNumbers = result.optimalConfiguration?.packages
+                                ?.map(pkg => pkg.selectedShipping?.shipmentNumber)
+                                .filter(num => num) || []
+                              
+                              if (shipmentNumbers.length === 0) return 'N/A'
+                              if (shipmentNumbers.length === 1) return shipmentNumbers[0]
+                              
+                              const tooltipId = `shipment-export-${index}`
+                              
+                              return (
+                                <div 
+                                  className="relative cursor-pointer"
+                                  onMouseEnter={(e) => {
+                                    const rect = e.currentTarget.getBoundingClientRect()
+                                    setTooltipPosition({
+                                      x: rect.left + rect.width / 2,
+                                      y: rect.top - 10
+                                    })
+                                    setHoveredShipment(tooltipId)
+                                  }}
+                                  onMouseLeave={() => setHoveredShipment(null)}
+                                >
+                                  <div className="truncate">
+                                    {shipmentNumbers[0]}...
+                                  </div>
+                                  {hoveredShipment === tooltipId && typeof window !== 'undefined' && createPortal(
+                                    <div className="fixed z-[9999] px-4 py-3 text-sm text-white bg-gray-900 border-2 border-cyan-500 rounded-lg shadow-2xl whitespace-pre-line break-words max-w-sm select-text pointer-events-none"
+                                         style={{
+                                           left: `${tooltipPosition.x}px`,
+                                           top: `${tooltipPosition.y}px`,
+                                           transform: 'translate(-50%, -100%)',
+                                           minWidth: '250px'
+                                         }}>
+                                      <div className="font-mono text-sm leading-relaxed">
+                                        {shipmentNumbers.join('\n')}
+                                      </div>
+                                      <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-6 border-r-6 border-t-6 border-transparent border-t-cyan-500"></div>
+                                    </div>,
+                                    document.body
+                                  )}
+                                </div>
+                              )
+                            })()}
                           </td>
                           <td className="p-3 text-center text-gray-300">{result.optimalConfiguration?.packages.length || 0}</td>
                           <td className="p-3 text-gray-300">{(result.optimalConfiguration?.totalWeight || 0).toFixed(3)}kg</td>
@@ -519,26 +568,26 @@ export default function OrdersPage() {
           </CyberCard>
 
           <ExportPanel
-            processedOrders={(() => {
+                        processedOrders={(() => {
               if (!processingResult?.validOrders || optimizationResults.length === 0) {
                 return []
               }
-              
+
               console.log('🔍 Creating export data:', {
                 validOrdersCount: processingResult.validOrders.length,
                 optimizationResultsCount: optimizationResults.length
               })
-              
+
               return processingResult.validOrders.map(order => {
                 const originalOrderNumber = order.originalOrder['Order #'].replace(/-S\d+.*$/, '')
                 const optimizationResult = optimizationResults.find(opt => opt.orderId === originalOrderNumber)
-                
+
                 console.log(`🔍 Mapping order ${order.pOrderNumber} (${originalOrderNumber}):`, {
                   hasOptimizationResult: !!optimizationResult,
-                  packagesCount: optimizationResult?.optimalConfiguration?.packages?.length || 0,
+                  packagesCount: optimizationResult?.optimalConfiguration?.packages?.length || 'N/A',
                   shipmentNumbers: optimizationResult?.optimalConfiguration?.packages?.map(p => p.selectedShipping?.shipmentNumber) || []
                 })
-                
+
                 return {
                   pOrderNumber: order.pOrderNumber || order.originalOrder['Order #'],
                   originalData: order.originalOrder,
@@ -549,10 +598,8 @@ export default function OrdersPage() {
                     packageCount: optimizationResult.optimalConfiguration?.packages.length || 1,
                     serviceName: optimizationResult.optimalConfiguration?.carrierBreakdown?.[0]?.method || '',
                     shipmentNumber: optimizationResult.optimalConfiguration?.packages?.[0]?.selectedShipping?.shipmentNumber || '',
-                    // Include complete carrier breakdown for split packages
                     carrierBreakdown: optimizationResult.optimalConfiguration?.carrierBreakdown || []
                   } : undefined,
-                  // Embed the complete optimization result for export processing
                   optimizationResult: optimizationResult,
                   processingStatus: 'success' as const,
                   appliedRules: optimizationResult?.appliedRules || [],
