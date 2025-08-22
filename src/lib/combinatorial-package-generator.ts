@@ -58,6 +58,8 @@ export class CombinatorialPackageGenerator {
     const configurations: CombinatorialPackageConfiguration[] = []
     const seenSignatures = new Set<string>()
     
+    console.log(`🔍 [DEDUP DEBUG] Processing ${partitions.length} partitions for deduplication`)
+    
     for (let i = 0; i < partitions.length; i++) {
       const partition = partitions[i]
       
@@ -65,17 +67,41 @@ export class CombinatorialPackageGenerator {
       const canonicalPartition = this.createCanonicalPartition(partition)
       const signature = this.createPartitionSignature(canonicalPartition)
       
+      console.log(`🔍 [DEDUP DEBUG] Partition ${i + 1}: signature = "${signature}"`)
+      
       // Skip if we've already seen this configuration
       if (seenSignatures.has(signature)) {
+        console.log(`🔍 [DEDUP DEBUG] ❌ Partition ${i + 1} SKIPPED - duplicate signature`)
         continue
       }
       
       seenSignatures.add(signature)
+      console.log(`🔍 [DEDUP DEBUG] ✅ Partition ${i + 1} signature accepted`)
       
       const config = await this.createPackageConfiguration(canonicalPartition, configurations.length + 1)
       if (config) {
         configurations.push(config)
+        console.log(`🔍 [DEDUP DEBUG] ✅ Configuration ${configurations.length} created successfully`)
+      } else {
+        console.log(`🔍 [DEDUP DEBUG] ❌ Configuration creation failed for partition ${i + 1}`)
       }
+    }
+    
+    console.log(`🔍 [DEDUP DEBUG] Final result: ${configurations.length} unique configurations generated`)
+    
+    // Enhanced logging to show what configurations were actually created
+    if (configurations.length > 0) {
+      console.log(`✅ [CONFIG DEBUG] Successfully generated ${configurations.length} configurations:`)
+      configurations.forEach((config, index) => {
+        console.log(`   ${index + 1}. ${config.description} (${config.packages.length} packages, ${config.totalWeight}kg total)`)
+        config.packages.forEach((pkg, pkgIndex) => {
+          console.log(`      Package ${pkgIndex + 1}: ${pkg.items.length} items, ${pkg.weight.totalWeight}kg`)
+        })
+      })
+    } else {
+      console.warn(`❌ [CONFIG DEBUG] No configurations generated! Check partition creation and validation logic.`)
+      console.log(`🔧 [CONFIG DEBUG] Original items:`, items.map(i => `${i.productType}(${i.euSize})`))
+      console.log(`🔧 [CONFIG DEBUG] Total partitions created: ${partitions.length}`)
     }
 
     return configurations
@@ -145,16 +171,36 @@ export class CombinatorialPackageGenerator {
     if (items.length === 0) return []
     if (items.length === 1) return [[items]]
 
+    console.log(`🔍 [PARTITION DEBUG] Generating partitions for ${items.length} items:`, 
+      items.map(i => `${i.productType}(${i.euSize}) - OrderID: ${i.orderId}`))
+
     const partitions: OrderItem[][][] = []
     
     // Check if single package is valid (respects quantity constraints)
-    if (this.isValidPackageConfiguration([items])) {
+    const singlePackageValid = this.isValidPackageConfiguration([items])
+    console.log(`🔍 [PARTITION DEBUG] Single package valid: ${singlePackageValid}`)
+    console.log(`🔍 [PARTITION DEBUG] Single package validation details:`, {
+      itemCount: items.length,
+      products: items.map(i => ({ type: i.productType, size: i.euSize, orderId: i.orderId }))
+    })
+    
+    if (singlePackageValid) {
       partitions.push([items])
+      console.log(`🔍 [PARTITION DEBUG] ✅ Added single package configuration`)
+    } else {
+      console.log(`🔍 [PARTITION DEBUG] ❌ Single package configuration REJECTED`)
     }
     
     // Generate constraint-aware combinations
     const validCombinations = this.generateConstraintAwareCombinations(items)
+    console.log(`🔍 [PARTITION DEBUG] Generated ${validCombinations.length} additional combinations`)
+    
     partitions.push(...validCombinations)
+    
+    console.log(`🔍 [PARTITION DEBUG] Total partitions generated: ${partitions.length}`)
+    partitions.forEach((partition, idx) => {
+      console.log(`🔍 [PARTITION DEBUG] Config ${idx + 1}: ${partition.length} packages - ${partition.map(pkg => pkg.length + ' items').join(', ')}`)
+    })
     
     return partitions
   }
@@ -163,26 +209,37 @@ export class CombinatorialPackageGenerator {
    * Generate constraint-aware combinations that respect quantity per package limits
    */
   private generateConstraintAwareCombinations(items: OrderItem[]): OrderItem[][][] {
+    console.log(`🔍 [CONSTRAINT DEBUG] Analyzing constraints for ${items.length} items`)
+    
     const combinations: OrderItem[][][] = []
     
     // Group items by product type and size to check constraints
     const productGroups = this.groupItemsByProduct(items)
+    console.log(`🔍 [CONSTRAINT DEBUG] Product groups:`, 
+      Array.from(productGroups.entries()).map(([key, items]) => `${key}: ${items.length} items`))
     
     // Find products that exceed quantity limits and must be split
     const mustSplitProducts = new Set<string>()
     for (const [productKey, productItems] of Array.from(productGroups.entries())) {
       const maxPerPackage = this.getMaxQuantityPerPackage(productItems[0])
+      console.log(`🔍 [CONSTRAINT DEBUG] ${productKey}: ${productItems.length} items, max per package: ${maxPerPackage}`)
+      
       if (productItems.length > maxPerPackage) {
         mustSplitProducts.add(productKey)
+        console.log(`🔍 [CONSTRAINT DEBUG] ${productKey} must be split (${productItems.length} > ${maxPerPackage})`)
       }
     }
     
+    console.log(`🔍 [CONSTRAINT DEBUG] Products that must split: ${mustSplitProducts.size}`)
+    
     if (mustSplitProducts.size === 0) {
       // No constraints violated, use original logic
+      console.log(`🔍 [CONSTRAINT DEBUG] No constraints violated, using generateCombinations`)
       return this.generateCombinations(items)
     }
     
     // Generate combinations that respect quantity constraints
+    console.log(`🔍 [CONSTRAINT DEBUG] Using constrained generation logic`)
     return this.generateValidConstraintCombinations(items, productGroups, mustSplitProducts)
   }
 
@@ -193,12 +250,16 @@ export class CombinatorialPackageGenerator {
     const combinations: OrderItem[][][] = []
     const n = items.length
     
+    console.log(`🔍 [COMBINATIONS DEBUG] Generating combinations for ${n} items`)
+    
     if (n === 2) {
       // Two items: only generate separate packages (together is already handled by main method)
+      console.log(`🔍 [COMBINATIONS DEBUG] Two items: generating separate packages only`)
       combinations.push([
         [items[0]], // Separate
         [items[1]]
       ])
+      console.log(`🔍 [COMBINATIONS DEBUG] Generated ${combinations.length} configurations for 2 items`)
     } else if (n === 3) {
       // Three items: use canonical approach to prevent duplicates
       combinations.push(...this.generateCanonicalSplits(items))
@@ -586,7 +647,7 @@ export class CombinatorialPackageGenerator {
     
     const productGroups = this.groupItemsByProduct(packageItems)
     
-    // Check 1: Each product type must not exceed its own limit
+    // Check: Each product type must not exceed its own limit
     for (const [productKey, items] of Array.from(productGroups.entries())) {
       const maxPerPackage = this.getMaxQuantityPerPackage(items[0])
       if (items.length > maxPerPackage) {
@@ -594,16 +655,9 @@ export class CombinatorialPackageGenerator {
       }
     }
     
-    // Check 2: Total package size must not exceed the most restrictive limit
-    const mostRestrictiveLimit = Math.min(
-      ...Array.from(productGroups.values()).map(items => 
-        this.getMaxQuantityPerPackage(items[0])
-      )
-    )
-    
-    if (packageItems.length > mostRestrictiveLimit) {
-      return false
-    }
+    // For mixed product packages, we only enforce individual product limits
+    // Total package size constraint is removed to allow reasonable mixed packages
+    // (e.g., 1 sticker + 2 boots should be valid even if stickers have lower limits)
     
     return true
   }

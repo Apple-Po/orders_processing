@@ -168,6 +168,16 @@ export class ShippingCostCalculator {
         const carrierQuotes = await this.calculateCarrierCosts(carrierName, weight, destination, state, shippingAddress)
         quotes.push(...carrierQuotes)
       }
+      
+      // IMPORTANT: Also include DHL for standard shipping if no other carriers can handle the weight
+      // This ensures heavy packages always have at least one shipping option
+      if (quotes.filter(q => q.isEligible && q.canShip).length === 0) {
+        console.log(`[DEBUG] No standard carriers can handle ${weight}kg for ${destination}, trying DHL as fallback`)
+        if (isCarrierEnabled('DHL', this.options.carrierPreferences)) {
+          const dhlQuotes = await this.calculateCarrierCosts('DHL', weight, destination, state, shippingAddress)
+          quotes.push(...dhlQuotes)
+        }
+      }
     }
 
     // Filter eligible quotes
@@ -345,6 +355,11 @@ export class ShippingCostCalculator {
         errorMessage += `. Weight ${weight}kg outside limits. Available ranges: ${weightRanges.join(', ')}`
       }
 
+      // Log weight/bracket matching issues for debugging
+      if (weightRanges.length > 0) {
+        console.log(`[DEBUG] ${carrierName} ${method}: Weight ${weight}kg outside available ranges for ${destination}`)
+      }
+
       errors.push(errorMessage)
       return null
     }
@@ -383,10 +398,22 @@ export class ShippingCostCalculator {
     let canShip = true
     if (this.options.enablePOBoxCheck && shippingAddress) {
       const isPOBox = this.isPOBoxAddress(shippingAddress)
-      if (isPOBox && priceEntry.po_box !== 'TRUE') {
-        canShip = false
-        errors.push(`${carrierName} ${method} does not deliver to PO Box addresses`)
+      if (isPOBox) {
+        // Handle both boolean and string formats for po_box field
+        const supportsPOBox = priceEntry.po_box === true || 
+                              priceEntry.po_box === 'TRUE' || 
+                              priceEntry.po_box === 'true'
+        
+        if (!supportsPOBox) {
+          canShip = false
+          errors.push(`${carrierName} ${method} does not deliver to PO Box addresses`)
+        }
       }
+    }
+
+    // Success logging for shipping calculation
+    if (!canShip) {
+      console.log(`[DEBUG] ${carrierName} ${method} weight valid but restricted for ${destination}: ${weight}kg`)
     }
 
     return {

@@ -1,5 +1,6 @@
 import { ProcessedOrder, ExportHistory, ExportOptions } from '@/types'
 import { DianxiaomiExporter } from './dianxiaomi-exporter'
+import { ShippingCostSummaryExporter } from './shipping-cost-summary-exporter'
 import { indexedDBStorage } from '@/lib/indexeddb-storage'
 
 interface ExportProgress {
@@ -19,12 +20,14 @@ interface ExportValidationResult {
 export class ExportManager {
   private static instance: ExportManager
   private dianxiaomiExporter: DianxiaomiExporter
+  private shippingCostSummaryExporter: ShippingCostSummaryExporter
   private storage = indexedDBStorage
   private exportHistory: ExportHistory[] = []
   private progressCallback?: (progress: ExportProgress) => void
 
   private constructor() {
     this.dianxiaomiExporter = DianxiaomiExporter.getInstance()
+    this.shippingCostSummaryExporter = ShippingCostSummaryExporter.getInstance()
     this.loadExportHistory()
   }
 
@@ -43,51 +46,101 @@ export class ExportManager {
   }
 
   /**
-   * Export processed orders to Dianxiaomi format
+   * Export processed orders to Dianxiaomi format (generates 2 files)
    */
   public async exportToDianxiaomi(
     processedOrders: ProcessedOrder[],
     options: ExportOptions = {}
-  ): Promise<{ filename: string; content: ArrayBuffer; validation: ExportValidationResult }> {
+  ): Promise<{ 
+    dianxiaomi: { filename: string; content: ArrayBuffer; validation: ExportValidationResult },
+    shippingCostSummary: { filename: string; content: ArrayBuffer }
+  }> {
     try {
       // Stage 1: Validation
-      this.updateProgress('Validating export data...', 0, 4)
+      this.updateProgress('Validating export data...', 0, 6)
       const validation = await this.validateExportData(processedOrders, options)
       
       if (!validation.isValid) {
         throw new Error(`Export validation failed: ${validation.errors.join(', ')}`)
       }
 
-      // Stage 2: Data transformation
-      this.updateProgress('Converting to Dianxiaomi format...', 1, 4)
+      // Stage 2: Generate Dianxiaomi export data
+      this.updateProgress('Converting to Dianxiaomi format...', 1, 6)
       const exportData = await this.dianxiaomiExporter.exportToDianxiaomi(processedOrders, options)
       
-      // Stage 3: Generate file content
-      this.updateProgress('Generating Excel file...', 2, 4)
-      const excelBuffer = this.dianxiaomiExporter.convertToXLSX(exportData)
+      // Stage 3: Generate Dianxiaomi Excel file
+      this.updateProgress('Generating Dianxiaomi Excel file...', 2, 6)
+      const dianxiaomiBuffer = this.dianxiaomiExporter.convertToXLSX(exportData)
       
-      // Stage 4: Save to history
-      this.updateProgress('Saving export history...', 3, 4)
-      const filename = this.dianxiaomiExporter.generateExportFilename('dianxiaomi_export')
+      // Stage 4: Generate shipping cost summary
+      this.updateProgress('Generating shipping cost summary...', 3, 6)
+      const summaryData = this.shippingCostSummaryExporter.generateShippingCostSummary(processedOrders)
+      const summaryBuffer = this.shippingCostSummaryExporter.exportToXLSX(summaryData)
+      
+      // Stage 5: Generate filenames
+      this.updateProgress('Preparing files for download...', 4, 6)
+      const dianxiaomiFilename = this.dianxiaomiExporter.generateExportFilename('dianxiaomi_export')
+      const summaryFilename = this.shippingCostSummaryExporter.generateExportFilename('xlsx')
+      
+      // Stage 6: Save to history
+      this.updateProgress('Saving export history...', 5, 6)
       await this.saveExportHistory({
-        filename,
+        filename: dianxiaomiFilename,
         format: 'dianxiaomi',
         recordCount: exportData.length,
         options,
-        fileSize: excelBuffer.byteLength
+        fileSize: dianxiaomiBuffer.byteLength
       })
 
-      this.updateProgress('Export completed successfully!', 4, 4)
+      await this.saveExportHistory({
+        filename: summaryFilename,
+        format: 'csv', // Using csv format type for the summary
+        recordCount: summaryData.length,
+        options,
+        fileSize: summaryBuffer.byteLength
+      })
+
+      this.updateProgress('Export completed successfully!', 6, 6)
 
       return {
-        filename,
-        content: excelBuffer,
-        validation
+        dianxiaomi: {
+          filename: dianxiaomiFilename,
+          content: dianxiaomiBuffer,
+          validation
+        },
+        shippingCostSummary: {
+          filename: summaryFilename,
+          content: summaryBuffer
+        }
       }
     } catch (error) {
       console.error('Export error:', error)
       throw error
     }
+  }
+
+  /**
+   * Download both files with a small delay between them
+   */
+  public downloadBothFiles(
+    dianxiaomiResult: { filename: string; content: ArrayBuffer },
+    summaryResult: { filename: string; content: ArrayBuffer }
+  ): void {
+    // Download Dianxiaomi Excel file
+    this.downloadFile(
+      dianxiaomiResult.filename, 
+      dianxiaomiResult.content, 
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    )
+
+    // Download shipping cost summary Excel file (with a small delay to avoid browser blocking)
+    setTimeout(() => {
+      this.downloadFile(
+        summaryResult.filename,
+        summaryResult.content,
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      )
+    }, 500)
   }
 
   /**

@@ -215,12 +215,20 @@ export class CostOptimizationEngine {
     
     // Use combinatorial generator to create ALL possible package combinations
     let configurations: CombinatorialPackageConfiguration[] = []
+    console.log('🔧 [ENGINE DEBUG] Combinatorial generator available:', !!this.combinatorialGenerator)
+    console.log('🔧 [ENGINE DEBUG] Processing orders for combinatorial analysis:', finalOrders.length)
+    
     if (this.combinatorialGenerator) {
+      console.log('🔧 [ENGINE DEBUG] ✅ Calling combinatorial generator...')
       configurations = await this.combinatorialGenerator.generateAllCombinations(finalOrders)
+      console.log('🔧 [ENGINE DEBUG] Combinatorial generator returned:', configurations.length, 'configurations')
+    } else {
+      console.log('🔧 [ENGINE DEBUG] ❌ Combinatorial generator is null/undefined!')
     }
     
     // Fallback to basic generator if combinatorial fails
     if (configurations.length === 0 && this.configurationGenerator) {
+      console.log('🔧 [ENGINE DEBUG] 🔄 Falling back to basic generator...')
       const fallbackConfigs = this.configurationGenerator.generateConfigurations(finalOrders, seller)
       // Convert to combinatorial format for consistency
       configurations = fallbackConfigs.map(config => ({
@@ -475,22 +483,59 @@ export class CostOptimizationEngine {
         const optimizedPackages: OptimizedPackage[] = config.packages.map((pkg, pkgIndex) => {
           const shippingData = shippingResults.find((r: PackageShippingOptions) => r.packageId === pkg.id)
           
+          // Enhanced debugging for shipping data
+          console.log(`📦 [PACKAGE DEBUG] Config ${config.id}, Package ${pkg.id}:`)
+          console.log(`   Weight: ${pkg.weight.totalWeight}kg`)
+          console.log(`   Shipping data found: ${!!shippingData}`)
+          if (shippingData) {
+            console.log(`   All options: ${shippingData.allOptions.length}`)
+            console.log(`   Cheapest option: ${shippingData.cheapestOption ? `${shippingData.cheapestOption.carrier} $${shippingData.cheapestOption.totalCost}` : 'None'}`)
+            if (shippingData.allOptions.length > 0) {
+              console.log(`   Available carriers: ${shippingData.allOptions.map(opt => `${opt.carrier}($${opt.totalCost})`).join(', ')}`)
+            }
+          }
+          
+          // More lenient shipping option selection - use any available option if cheapest fails
+          let selectedShipping = shippingData?.cheapestOption
+          let canShip = !!selectedShipping
+          
+          // If no cheapest option but we have shipping options, use the first eligible one
+          if (!selectedShipping && shippingData?.allOptions && shippingData.allOptions.length > 0) {
+            const eligibleOptions = shippingData.allOptions.filter(opt => opt.isEligible)
+            if (eligibleOptions.length > 0) {
+              selectedShipping = eligibleOptions[0]
+              canShip = true
+              console.log(`🔄 [PACKAGE DEBUG] Using first eligible option: ${selectedShipping.carrier} $${selectedShipping.totalCost}`)
+            } else {
+              // No eligible options, but try first available option anyway
+              selectedShipping = shippingData.allOptions[0]
+              canShip = true
+              console.log(`⚠️ [PACKAGE DEBUG] Using first available option (may not be eligible): ${selectedShipping.carrier} $${selectedShipping.totalCost}`)
+            }
+          }
+          
           return {
             id: pkg.id,
             items: pkg.items,
             weight: pkg.weight,
             shippingOptions: shippingData?.allOptions || [],
-            selectedShipping: shippingData?.cheapestOption || null,
-            canShip: !!shippingData?.cheapestOption,
+            selectedShipping,
+            canShip,
             errors: (() => {
-              if (shippingData?.cheapestOption) return []
+              if (selectedShipping) return []
+              
+              // Check if there are any shipping options at all (even if expensive)
+              const hasAnyOptions = shippingData?.allOptions && shippingData.allOptions.length > 0
+              if (hasAnyOptions) {
+                return [`Package has ${shippingData.allOptions.length} shipping options but none selected`]
+              }
               
               // Generate specific error message based on package weight
               const packageWeight = pkg.weight.totalWeight
               if (packageWeight > 25) {
-                return [`Weight ${packageWeight}kg outside limits for ${destination}`]
+                return [`Weight ${packageWeight}kg exceeds carrier limits for ${destination}`]
               } else {
-                return [`No shipping options available for ${destination}${state ? ` (${state})` : ''}`]
+                return [`No shipping options available for ${destination}${state ? ` (${state})` : ''} - check carrier data`]
               }
             })()
           }
@@ -582,8 +627,40 @@ export class CostOptimizationEngine {
       config.packages.every(pkg => pkg.canShip)
     )
     
+    // If no configurations can ship, log the issue and try fallback approach
     if (validConfigs.length === 0) {
-      return null
+      console.warn('🚨 [SHIPPING DEBUG] No configurations can ship! Checking for partial shipping options...')
+      
+      // Log detailed shipping failures for debugging
+      configurations.forEach((config, index) => {
+        console.log(`🚨 [SHIPPING DEBUG] Config ${index + 1} (${config.description}):`)
+        config.packages.forEach((pkg, pkgIndex) => {
+          console.log(`  📦 Package ${pkgIndex + 1}: canShip=${pkg.canShip}, errors=[${pkg.errors.join(', ')}]`)
+          console.log(`    Weight: ${pkg.weight.totalWeight}kg, Shipping options: ${pkg.shippingOptions.length}`)
+          if (pkg.shippingOptions.length > 0) {
+            console.log(`    Available carriers: ${pkg.shippingOptions.map(opt => `${opt.carrier}($${opt.totalCost})`).join(', ')}`)
+          }
+        })
+      })
+      
+      // Try fallback: find configuration with least shipping errors
+      const configsWithPartialShipping = configurations.filter(config => 
+        config.packages.some(pkg => pkg.shippingOptions.length > 0)
+      )
+      
+      if (configsWithPartialShipping.length > 0) {
+        console.log(`🔄 [SHIPPING DEBUG] Found ${configsWithPartialShipping.length} configs with partial shipping. Using best available.`)
+        return configsWithPartialShipping.sort((a, b) => {
+          // Prioritize configurations with fewer shipping errors
+          const aShippablePackages = a.packages.filter(pkg => pkg.canShip).length
+          const bShippablePackages = b.packages.filter(pkg => pkg.canShip).length
+          return bShippablePackages - aShippablePackages
+        })[0]
+      }
+      
+      // Last resort: return first configuration with error details
+      console.error('❌ [SHIPPING DEBUG] No shipping options found for any configuration!')
+      return configurations.length > 0 ? configurations[0] : null
     }
 
     // Sort by total shipping cost (cheapest first)

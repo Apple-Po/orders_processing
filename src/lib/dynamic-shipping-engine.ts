@@ -265,6 +265,7 @@ export class DynamicShippingEngine {
       }
       
       console.log(`[DEBUG] Dynamic Shipping Engine - Creating package ${packageId} with ${mockItems.length} mock items, productType: ${productType}`)
+      console.log(`[DEBUG] Package details: weight=${weight}kg, country=${country}, state=${state}, shippingMethod=${shippingMethod}`)
 
       // Calculate shipping using state-aware calculator
       const result = await this.shippingCalculator.calculatePackageShippingCost(
@@ -320,16 +321,26 @@ export class DynamicShippingEngine {
     } catch (error) {
       console.error(`Failed to calculate state-aware shipping for package ${packageId}:`, error)
       
-      // Return error result
-      return {
-        packageId,
-        weight,
-        country,
-        state,
-        allOptions: [],
-        cheapestOption: null,
-        stateSpecificOptions: [],
-        generalOptions: []
+      // Try fallback to legacy calculation method
+      console.log(`🔄 [SHIPPING DEBUG] Trying fallback legacy calculation for package ${packageId}`)
+      try {
+        const fallbackResult = await this.calculateShippingLegacy(packageId, weight, country)
+        console.log(`✅ [SHIPPING DEBUG] Fallback successful: ${fallbackResult.allOptions.length} options found`)
+        return fallbackResult
+      } catch (fallbackError) {
+        console.error(`❌ [SHIPPING DEBUG] Fallback also failed for package ${packageId}:`, fallbackError)
+        
+        // Return error result with detailed debugging info
+        return {
+          packageId,
+          weight,
+          country,
+          state,
+          allOptions: [],
+          cheapestOption: null,
+          stateSpecificOptions: [],
+          generalOptions: []
+        }
       }
     }
   }

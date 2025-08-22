@@ -223,7 +223,9 @@ export class CarriersService {
   async isPOBoxSupported(carrier: CarrierName, country: string): Promise<boolean> {
     try {
       const prices = await this.getCarrierPrices(carrier, country);
-      return prices.some(price => price.po_box === 'true');
+      return prices.some(price => 
+        price.po_box === true || price.po_box === 'TRUE' || price.po_box === 'true'
+      );
     } catch (error) {
       console.error('Error checking PO Box support:', error);
       return false;

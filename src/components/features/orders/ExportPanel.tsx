@@ -120,9 +120,16 @@ export function ExportPanel({ processedOrders, onClose }: ExportPanelProps) {
           // Sort orders for Dianxiaomi export (exclude DHL, sort by method count then P.Order#)
           const sortedOrders = sortOrdersForDianxiaomi(processedOrders)
           console.log(`📋 Dianxiaomi Export: ${sortedOrders.length} orders (${processedOrders.length - sortedOrders.length} DHL orders excluded)`)
-          const dianxiaomiResult = await exportManager.exportToDianxiaomi(sortedOrders, exportOptions)
-          result = { filename: dianxiaomiResult.filename, content: dianxiaomiResult.content }
-          exportManager.downloadFile(result.filename, result.content, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+          
+          // Generate both files
+          const dualExportResult = await exportManager.exportToDianxiaomi(sortedOrders, exportOptions)
+          
+          // Download both files
+          exportManager.downloadBothFiles(dualExportResult.dianxiaomi, dualExportResult.shippingCostSummary)
+          
+          console.log(`✅ Generated 2 files:`)
+          console.log(`   📊 ${dualExportResult.dianxiaomi.filename} (Dianxiaomi Excel)`)
+          console.log(`   📈 ${dualExportResult.shippingCostSummary.filename} (Shipping Cost Summary Excel)`)
           break
         
         case 'csv':

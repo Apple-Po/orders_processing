@@ -152,8 +152,10 @@ export class CarrierAvailabilityEngine {
     // Get restrictions
     const restrictions = this.getCarrierRestrictions(carrierName, destination, relevantPrices, state)
     
-    // Check PO Box support
-    const supportsPOBox = relevantPrices.some(price => price.po_box === 'TRUE')
+    // Check PO Box support - handle both boolean and string formats
+    const supportsPOBox = relevantPrices.some(price => 
+      price.po_box === true || price.po_box === 'TRUE' || price.po_box === 'true'
+    )
     
     return {
       carrier: carrierName,
