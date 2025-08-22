@@ -56,7 +56,8 @@
       "Bash(npm run lint)",
       "Bash(timeout 10 npm run dev:frontend)",
       "Bash(jq:*)",
-      "Bash(sed:*)"
+      "Bash(sed:*)",
+      "Bash(del convert-4px-prices.js)"
     ],
     "deny": [
       "Bash(git:*)",

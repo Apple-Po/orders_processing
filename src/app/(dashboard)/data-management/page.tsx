@@ -580,9 +580,24 @@ const DataManagementPage = () => {
     {
       accessorKey: 'postal_code',
       header: 'Postal Code',
-      cell: ({ row }) => (
-        <span className="text-cyan-300">{row.getValue('postal_code') || 'N/A'}</span>
-      ),
+      cell: ({ row }) => {
+        const postalCode = row.getValue('postal_code');
+        if (!postalCode) return <span className="text-cyan-300">N/A</span>;
+        
+        const postalCodeStr = String(postalCode);
+        const truncated = postalCodeStr.length > 80 
+          ? `${postalCodeStr.substring(0, 80)}...` 
+          : postalCodeStr;
+          
+        return (
+          <span 
+            className="text-cyan-300 whitespace-nowrap overflow-hidden text-ellipsis max-w-[200px] inline-block" 
+            title={postalCodeStr}
+          >
+            {truncated}
+          </span>
+        );
+      },
     },
     {
       accessorKey: 'note_json',
