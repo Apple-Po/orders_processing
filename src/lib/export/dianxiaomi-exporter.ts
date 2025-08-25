@@ -658,10 +658,11 @@ export class DianxiaomiExporter {
     // Get carrier code
     const carrierCode = this.getCarrierCode(order.optimizedShipping?.selectedCarrier || '')
     
-    // Calculate declared weight in grams
-    const declaredWeightG = order.optimizedShipping?.totalWeight 
-      ? Math.round(order.optimizedShipping.totalWeight * 1000) 
-      : 500
+    // Calculate declared weight in grams - use individual item weight, not total package weight
+    const itemWeightKg = parseFloat(data?.['Weight Kg'] || '0') || 0
+    const declaredWeightG = itemWeightKg > 0 
+      ? Math.round(itemWeightKg * 1000 * item.quantity) // Convert kg to grams and multiply by quantity
+      : 500 // Default fallback weight
 
     // Get seller-specific IOSS number for EU member states only
     const seller = data?.Seller || ''

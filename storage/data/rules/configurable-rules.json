@@ -108,12 +108,12 @@
         "total_digits": 8
       },
       "default": {
-        "format_pattern": "XXXX.XX.XX",
-        "separator": ".",
+        "format_pattern": "XXXXXXXX",
+        "separator": "",
         "total_digits": 8
       }
     },
-    "updatedAt": "2025-08-14T17:29:40.965Z"
+    "updatedAt": "2025-08-25T09:11:39.734Z"
   },
   {
     "id": "rmb_to_usd_exchange_rate",

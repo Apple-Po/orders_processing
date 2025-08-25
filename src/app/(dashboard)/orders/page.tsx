@@ -13,6 +13,7 @@ import CsvUploader from '@/components/features/orders/CsvUploader'
 import ProcessingPanel from '@/components/features/orders/ProcessingPanel'
 import OptimizationPanel from '@/components/features/orders/OptimizationPanel'
 import ExportPanel from '@/components/features/orders/ExportPanel'
+import TrackingNumberImport from '@/components/features/tracking/tracking-number-import'
 import { CyberCard } from '@/components/ui/cyber-card'
 import { CyberButton } from '@/components/ui/cyber-button'
 import CyberLoader from '@/components/ui/CyberLoader'
@@ -610,6 +611,40 @@ export default function OrdersPage() {
               })
             })()}
             onClose={() => setCurrentStep('results')}
+          />
+
+          <TrackingNumberImport
+            processedOrders={(() => {
+              if (!processingResult?.validOrders || optimizationResults.length === 0) {
+                return []
+              }
+
+              return processingResult.validOrders.map(order => {
+                const originalOrderNumber = order.originalOrder['Order #'].replace(/-S\d+.*$/, '')
+                const optimizationResult = optimizationResults.find(opt => opt.orderId === originalOrderNumber)
+
+                return {
+                  pOrderNumber: order.pOrderNumber || order.originalOrder['Order #'],
+                  originalData: order.originalOrder,
+                  optimizedShipping: optimizationResult ? {
+                    selectedCarrier: optimizationResult.optimalConfiguration?.carrierBreakdown?.[0]?.carrier || 'Unknown',
+                    totalCost: optimizationResult.optimalShippingCost || 0,
+                    totalWeight: optimizationResult.optimalConfiguration?.totalWeight || 0,
+                    packageCount: optimizationResult.optimalConfiguration?.packages.length || 1,
+                    serviceName: optimizationResult.optimalConfiguration?.carrierBreakdown?.[0]?.method || '',
+                    shipmentNumber: optimizationResult.optimalConfiguration?.packages?.[0]?.selectedShipping?.shipmentNumber || '',
+                    carrierBreakdown: optimizationResult.optimalConfiguration?.carrierBreakdown || []
+                  } : undefined,
+                  optimizationResult: optimizationResult,
+                  processingStatus: 'success' as const,
+                  appliedRules: optimizationResult?.appliedRules || [],
+                  warnings: optimizationResult?.warnings || [],
+                  errors: order.skipReason ? [order.skipReason] : [],
+                  processingTime: Date.now()
+                }
+              })
+            })()}
+            className="mt-6"
           />
           
           <div className="flex justify-between">
