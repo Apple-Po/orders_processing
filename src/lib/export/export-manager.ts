@@ -74,7 +74,7 @@ export class ExportManager {
       
       // Stage 4: Generate shipping cost summary
       this.updateProgress('Generating shipping cost summary...', 3, 6)
-      const summaryData = this.shippingCostSummaryExporter.generateShippingCostSummary(processedOrders)
+      const summaryData = this.shippingCostSummaryExporter.generateShippingCostSummary(processedOrders, options.exchangeRate)
       const summaryBuffer = this.shippingCostSummaryExporter.exportToXLSX(summaryData)
       
       // Stage 5: Generate filenames

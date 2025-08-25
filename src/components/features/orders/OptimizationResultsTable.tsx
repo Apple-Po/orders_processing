@@ -7,6 +7,7 @@ import { OptimizationResult } from '@/lib/cost-optimization-engine'
 import SmartTooltip from '@/components/ui/SmartTooltip'
 import RevolutionaryActionDropdown from './RevolutionaryActionDropdown'
 import TableControls from '@/components/ui/TableControls'
+import { useExchangeRate } from '@/hooks/useExchangeRate'
 
 // Note: SHIPPING_METHOD_MAP removed - now using shipment numbers directly from optimization results
 
@@ -37,6 +38,9 @@ export default function OptimizationResultsTable({
   const [hoveredProductType, setHoveredProductType] = useState<string | null>(null)
   const [hoveredShipment, setHoveredShipment] = useState<string | null>(null)
   const [tooltipPosition, setTooltipPosition] = useState<{x: number, y: number}>({x: 0, y: 0})
+
+  // Add exchange rate hook
+  const { convertRmbToUsd } = useExchangeRate()
 
   const filteredResults = useMemo(() => {
     let filtered = results
@@ -165,8 +169,9 @@ export default function OptimizationResultsTable({
     document.addEventListener('mouseup', handleMouseUp, { capture: true })
   }, [tableHeight])
 
-  const formatCurrency = (amount: number): string => {
-    return `$${amount.toFixed(2)}`
+  const formatCurrency = (rmbAmount: number): string => {
+    const usdAmount = convertRmbToUsd(rmbAmount)
+    return `$${usdAmount.toFixed(2)}`
   }
 
   const getStatusBadge = (result: OptimizationResult) => {

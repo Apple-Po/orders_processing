@@ -24,7 +24,7 @@ export class ShippingCostSummaryExporter {
   /**
    * Generate shipping cost summary from processed orders
    */
-  public generateShippingCostSummary(processedOrders: ProcessedOrder[]): ShippingCostSummaryData[] {
+  public generateShippingCostSummary(processedOrders: ProcessedOrder[], exchangeRate: number = 0.139271): ShippingCostSummaryData[] {
     // Initialize summary data for each carrier
     const carriers = ['SF', 'Yun', 'CP', '4PX', 'DHL']
     const summaryData: ShippingCostSummaryData[] = carriers.map(carrier => ({
@@ -38,15 +38,17 @@ export class ShippingCostSummaryExporter {
     }))
 
     console.log(`📊 Processing ${processedOrders.length} orders for shipping cost summary`)
+    console.log(`💱 Using exchange rate: ${exchangeRate} (RMB to USD)`)
 
-    // Process each order and accumulate costs (already in USD)
+    // Process each order and accumulate costs (convert RMB to USD)
     processedOrders.forEach(order => {
       const originalData = order.originalData
       const seller = originalData.Seller || ''
       const supplier = originalData.Supplier || ''
       
-      // Get shipping cost in USD (should already be converted)
-      const shippingCostUSD = order.optimizedShipping?.totalCost || 0
+      // Get shipping cost in RMB and convert to USD
+      const shippingCostRMB = order.optimizedShipping?.totalCost || 0
+      const shippingCostUSD = shippingCostRMB * exchangeRate
       
       // Determine carrier from optimized shipping or original shipping method
       let carrier = this.determineCarrier(order)
@@ -67,7 +69,7 @@ export class ShippingCostSummaryExporter {
       const category = this.categorizeOrder(seller, supplier)
       carrierData[category] += shippingCostUSD
       
-      console.log(`💰 Order ${order.pOrderNumber}: ${seller}/${supplier} → ${carrier} → ${category} → ${shippingCostUSD.toFixed(2)} USD`)
+      console.log(`💰 Order ${order.pOrderNumber}: ${seller}/${supplier} → ${carrier} → ${category} → ¥${shippingCostRMB.toFixed(2)} → $${shippingCostUSD.toFixed(2)} USD`)
     })
 
     // Log summary

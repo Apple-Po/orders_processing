@@ -7,6 +7,7 @@ import { CyberSpinner } from '@/components/ui/cyber-loading'
 import { ProcessedOrder, ExportHistory, ProcessingStatistics } from '@/types'
 import { ExportManager } from '@/lib/export/export-manager'
 import { AnalyticsManager } from '@/lib/analytics/analytics-manager'
+import { useExchangeRate } from '@/hooks/useExchangeRate'
 
 interface ExportPanelProps {
   processedOrders: ProcessedOrder[]
@@ -23,6 +24,7 @@ interface ExportProgress {
 export function ExportPanel({ processedOrders, onClose }: ExportPanelProps) {
   const [exportManager] = useState(() => ExportManager.getInstance())
   const [analyticsManager] = useState(() => AnalyticsManager.getInstance())
+  const { exchangeRate } = useExchangeRate()
   const [isLoading, setIsLoading] = useState(false)
   const [exportProgress, setExportProgress] = useState<ExportProgress | null>(null)
   const [exportHistory, setExportHistory] = useState<ExportHistory[]>([])
@@ -122,7 +124,10 @@ export function ExportPanel({ processedOrders, onClose }: ExportPanelProps) {
           console.log(`📋 Dianxiaomi Export: ${sortedOrders.length} orders (${processedOrders.length - sortedOrders.length} DHL orders excluded)`)
           
           // Generate both files
-          const dualExportResult = await exportManager.exportToDianxiaomi(sortedOrders, exportOptions)
+          const dualExportResult = await exportManager.exportToDianxiaomi(sortedOrders, {
+            ...exportOptions,
+            exchangeRate
+          })
           
           // Download both files
           exportManager.downloadBothFiles(dualExportResult.dianxiaomi, dualExportResult.shippingCostSummary)

@@ -130,17 +130,25 @@ export class DianxiaomiExporter {
       shopAccount?: string
       defaultWarehouse?: string
       includeShipping?: boolean
+      exchangeRate?: number
     } = {}
   ): Promise<DianxiaomiExportField[]> {
     const {
       shopAccount = '',
       defaultWarehouse = '默认仓库',
-      includeShipping = false
+      includeShipping = false,
+      exchangeRate = 0.139271 // Default RMB to USD exchange rate
     } = options
 
     const exportData: DianxiaomiExportField[] = []
     
     console.log(`🔍 DianxiaomiExporter: Starting export with ${processedOrders.length} processed orders`)
+    console.log(`🔍 DianxiaomiExporter: Using exchange rate: ${exchangeRate} (RMB to USD)`)
+    
+    // Helper function to convert RMB to USD
+    const convertRmbToUsd = (rmbAmount: number): number => {
+      return rmbAmount * exchangeRate
+    }
 
     // First pass: collect all items with their shipment information
     const allItems: Array<{
@@ -242,7 +250,8 @@ export class DianxiaomiExporter {
         shopAccount,
         defaultWarehouse,
         includeShipping,
-        shipmentNumber
+        shipmentNumber,
+        convertRmbToUsd
       )
       
       console.log(`🔍 EXPORT FIELD: shipment_number = ${exportField.shipment_number}`)
@@ -638,7 +647,8 @@ export class DianxiaomiExporter {
     shopAccount: string,
     defaultWarehouse: string,
     includeShipping: boolean,
-    shipmentNumber?: string
+    shipmentNumber?: string,
+    convertRmbToUsd?: (rmbAmount: number) => number
   ): Promise<DianxiaomiExportField> {
     const data = order.originalData as any
     
@@ -667,7 +677,9 @@ export class DianxiaomiExporter {
       attributes: this.formatAttributes(item.size, item.color),
       quantity: item.quantity,
       unit_price: item.unitPrice,
-      total_shipping: includeShipping ? (order.optimizedShipping?.totalCost || 0) : 0,
+      total_shipping: includeShipping && convertRmbToUsd 
+        ? convertRmbToUsd(order.optimizedShipping?.totalCost || 0) 
+        : (includeShipping ? (order.optimizedShipping?.totalCost || 0) : 0),
       currency: 'USD',
       buyer_specified_logistics: carrierCode,
       shipping_warehouse: defaultWarehouse,

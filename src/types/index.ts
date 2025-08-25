@@ -48,6 +48,7 @@ export interface ExportOptions {
   shopAccount?: string
   defaultWarehouse?: string
   includeShipping?: boolean
+  exchangeRate?: number
   dateRange?: {
     start: Date
     end: Date
