@@ -185,40 +185,85 @@ export class DianxiaomiExporter {
       const hasMultiplePackages = optimizationResult?.optimalConfiguration?.packages?.length > 1
       
       if (hasMultiplePackages && optimizationResult?.optimalConfiguration?.packages) {
-        // Use the actual shipment numbers from the optimization result packages
+        // Use the actual package assignments from optimization result
         const packages = optimizationResult.optimalConfiguration.packages
-        const shipmentNumbers: string[] = []
-
-        packages.forEach((pkg: any, index: number) => {
-          const shipmentNumber = pkg.selectedShipping?.shipmentNumber
-          if (shipmentNumber) {
-            shipmentNumbers.push(shipmentNumber)
-          } else {
-            console.warn(`⚠️ No shipment number found in package ${index + 1} selectedShipping!`)
-            shipmentNumbers.push(`NO-SHIPMENT-${index + 1}`)
-          }
-        })
 
         console.log(`🔍 Split package detected for ${order.pOrderNumber}:`, {
           packagesCount: packages.length,
-          shipmentNumbers: shipmentNumbers,
           itemsCount: orderItems.length
         })
 
-        // For multi-package orders, distribute items across the available shipment numbers
-        orderItems.forEach((item, itemIndex) => {
-          const packageIndex = itemIndex % packages.length
-          const shipmentNumber = shipmentNumbers[packageIndex]
+        // Create a global tracking set across all packages to prevent duplication
+        const globalUsedOrderItems = new Set<string>()
+        
+        // Map each package's items to their corresponding shipment numbers
+        packages.forEach((pkg: any, packageIndex: number) => {
+          const shipmentNumber = pkg.selectedShipping?.shipmentNumber
+          if (!shipmentNumber) {
+            console.warn(`⚠️ No shipment number found in package ${packageIndex + 1} selectedShipping!`)
+            return
+          }
 
-          console.log(`🔍 Item ${itemIndex + 1} (${item.sku}) → Package ${packageIndex + 1}/${packages.length} → Shipment ${shipmentNumber}`)
+          console.log(`🔍 Package ${packageIndex + 1} has ${pkg.items?.length || 0} items with shipment ${shipmentNumber}`)
 
-          allItems.push({
-            order,
-            item,
-            shipmentNumber,
-            countryCode,
-            packageIndex
-          })
+          // Process each item that belongs to this specific package
+          if (pkg.items && Array.isArray(pkg.items)) {
+            pkg.items.forEach((packageItem: any, itemIndex: number) => {
+              // Get the order data from the package item
+              const orderData = packageItem.order || packageItem
+              const originalOrderNumber = orderData['Order #'] || orderData.orderNumber || ''
+              const productType = orderData['Product Type'] || ''
+              const size = orderData['Eu SIZE'] || ''
+              
+              console.log(`🔍 Package ${packageIndex + 1}, Item ${itemIndex + 1}: Processing ${originalOrderNumber} (${productType}, ${size})`)
+              
+              // Find the most specific matching order item that hasn't been used yet
+              const matchingOrderItem = orderItems.find(orderItem => {
+                // Skip if already used globally
+                if (globalUsedOrderItems.has(orderItem.sku)) {
+                  return false
+                }
+                
+                console.log(`🔍 Checking ${orderItem.sku} against package item ${originalOrderNumber} (${productType}, ${size})`)
+                
+                // Match by exact product type and size combination
+                const productMatches = orderItem.productType.toLowerCase() === productType.toLowerCase()
+                const sizeMatches = orderItem.size === size.toString()
+                
+                // Only match if both product type AND size match exactly
+                if (productMatches && sizeMatches) {
+                  console.log(`🔍 ✅ Exact match: ${orderItem.sku} (${orderItem.productType}, ${orderItem.size})`)
+                  return true
+                }
+                
+                return false
+              })
+
+              if (matchingOrderItem) {
+                console.log(`🔍 ✅ FINAL: Package ${packageIndex + 1}, Item ${itemIndex + 1}: ${matchingOrderItem.sku} → Shipment ${shipmentNumber}`)
+                
+                // Mark this order item as used globally to prevent any duplication
+                globalUsedOrderItems.add(matchingOrderItem.sku)
+
+                allItems.push({
+                  order,
+                  item: matchingOrderItem,
+                  shipmentNumber,
+                  countryCode,
+                  packageIndex
+                })
+              } else {
+                console.warn(`⚠️ Could not match package item to order item:`, {
+                  packageItemOrder: originalOrderNumber,
+                  productType,
+                  size,
+                  remainingOrderItems: orderItems.filter(item => !globalUsedOrderItems.has(item.sku)).map(i => ({ sku: i.sku, productType: i.productType, size: i.size }))
+                })
+              }
+            })
+          } else {
+            console.warn(`⚠️ Package ${packageIndex + 1} has no items array or is not an array`)
+          }
         })
       } else {
         // Single package - use the single shipment number
@@ -658,11 +703,88 @@ export class DianxiaomiExporter {
     // Get carrier code
     const carrierCode = this.getCarrierCode(order.optimizedShipping?.selectedCarrier || '')
     
-    // Calculate declared weight in grams - use individual item weight, not total package weight
-    const itemWeightKg = parseFloat(data?.['Weight Kg'] || '0') || 0
-    const declaredWeightG = itemWeightKg > 0 
-      ? Math.round(itemWeightKg * 1000 * item.quantity) // Convert kg to grams and multiply by quantity
-      : 500 // Default fallback weight
+    // Calculate declared weight in grams - use Product Database weight, not CSV weight
+    let declaredWeightG = 500 // Default fallback weight
+    
+    try {
+      // First, normalize the product type using the product type mappings
+      let normalizedProductType = item.productType
+      
+      // Apply product type mappings (e.g., "Classicvibecap" → "Classiccaps")
+      const productTypeMappings = await this.loadProductTypeMappings()
+      
+      // Convert array format to lookup map
+      const mappingLookup: { [key: string]: string } = {}
+      productTypeMappings.forEach(mapping => {
+        mapping.aliases.forEach(alias => {
+          mappingLookup[alias] = mapping.canonical_name
+        })
+      })
+      
+      if (mappingLookup[item.productType]) {
+        normalizedProductType = mappingLookup[item.productType]
+        console.log(`🔄 Mapped product type: "${item.productType}" → "${normalizedProductType}"`)
+      }
+      
+      // Normalize the size (database uses "One size" not "One Size")
+      let normalizedSize = item.size
+      if (item.size === 'One Size') {
+        normalizedSize = 'One size'
+        console.log(`🔄 Normalized size: "${item.size}" → "${normalizedSize}"`)
+      }
+      
+      // Create product ID from normalized product type and size
+      const productId = `${normalizedProductType}${normalizedSize}`
+      console.log(`🔍 Looking up product: "${productId}" (original: "${item.productType}${item.size}")`)
+      
+      const product = await productsService.getProduct(productId)
+      
+      if (product && product.weight) {
+        // Use Product Database weight (in kg) and convert to grams
+        declaredWeightG = Math.round(product.weight * 1000 * item.quantity)
+        console.log(`✅ Found product ${productId}: ${product.weight}kg → ${declaredWeightG}g`)
+      } else {
+        console.warn(`❌ Product not found in database: "${productId}", trying variations...`)
+        
+        // Try comprehensive variations
+        const variations = [
+          // Original combinations
+          `${item.productType}${item.size}`,
+          `${item.productType}${normalizedSize}`,
+          `${normalizedProductType}${item.size}`,
+          `${normalizedProductType}${normalizedSize}`,
+          // Case variations
+          `${item.productType.toLowerCase()}${item.size}`,
+          `${item.productType.toLowerCase()}${normalizedSize}`,
+          `${normalizedProductType.toLowerCase()}${item.size}`,
+          `${normalizedProductType.toLowerCase()}${normalizedSize}`,
+          // Title case variations
+          `${item.productType.charAt(0).toUpperCase() + item.productType.slice(1).toLowerCase()}${item.size}`,
+          `${item.productType.charAt(0).toUpperCase() + item.productType.slice(1).toLowerCase()}${normalizedSize}`,
+          `${normalizedProductType.charAt(0).toUpperCase() + normalizedProductType.slice(1).toLowerCase()}${item.size}`,
+          `${normalizedProductType.charAt(0).toUpperCase() + normalizedProductType.slice(1).toLowerCase()}${normalizedSize}`
+        ]
+        
+        console.log(`🔍 Trying ${variations.length} variations for "${item.productType}" + "${item.size}"`)
+        
+        for (const variation of variations) {
+          if (variation === productId) continue // Skip the one we already tried
+          
+          const testProduct = await productsService.getProduct(variation)
+          if (testProduct && testProduct.weight) {
+            console.log(`💡 Found alternative: "${variation}" with weight ${testProduct.weight}kg`)
+            declaredWeightG = Math.round(testProduct.weight * 1000 * item.quantity)
+            break
+          }
+        }
+        
+        if (declaredWeightG === 500) {
+          console.error(`❌ All ${variations.length} variations failed for "${item.productType}" + "${item.size}", using fallback weight 500g`)
+        }
+      }
+    } catch (error) {
+      console.error(`Error getting product weight for ${item.productType} size ${item.size}:`, error)
+    }
 
     // Get seller-specific IOSS number for EU member states only
     const seller = data?.Seller || ''

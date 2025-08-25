@@ -110,8 +110,9 @@ export class CostOptimizationEngine {
    */
   async initialize(): Promise<void> {
     try {
-      // Initialize weight calculator
-      this.weightCalculator = await createPackageWeightCalculator()
+      // Initialize weight calculator with force refresh to get latest product database
+      console.log('🔄 [CostOptimizationEngine] Forcing refresh of PackageWeightCalculator...')
+      this.weightCalculator = await createPackageWeightCalculator(true) // Force refresh
       
       // Initialize configuration generator (for fallback)
       this.configurationGenerator = new PackageConfigurationGenerator(this.weightCalculator, {

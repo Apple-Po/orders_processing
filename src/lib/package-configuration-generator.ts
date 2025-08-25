@@ -45,9 +45,9 @@ export class PackageConfigurationGenerator {
   /**
    * Generate all valid package configurations for a set of orders
    */
-  generateConfigurations(orders: OrderRow[], seller: string): PackageConfiguration[] {
+  async generateConfigurations(orders: OrderRow[], seller: string): Promise<PackageConfiguration[]> {
     // Convert orders to package items
-    const packageItems = this.convertOrdersToPackageItems(orders, seller)
+    const packageItems = await this.convertOrdersToPackageItems(orders, seller)
     
     if (packageItems.length === 0) {
       return []
@@ -309,11 +309,11 @@ export class PackageConfigurationGenerator {
   /**
    * Convert orders to package items
    */
-  private convertOrdersToPackageItems(orders: OrderRow[], seller: string): PackageItem[] {
+  private async convertOrdersToPackageItems(orders: OrderRow[], seller: string): Promise<PackageItem[]> {
     const packageItems: PackageItem[] = []
     
-    orders.forEach(order => {
-      const productData = this.weightCalculator.getProductData(order['Product Type'], order['Eu SIZE'])
+    for (const order of orders) {
+      const productData = await this.weightCalculator.getProductData(order['Product Type'], order['Eu SIZE'])
       
       if (productData) {
         packageItems.push({
@@ -322,7 +322,7 @@ export class PackageConfigurationGenerator {
           quantity: parseInt(order.Quantity)
         })
       }
-    })
+    }
     
     return packageItems
   }

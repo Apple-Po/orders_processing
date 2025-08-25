@@ -17,6 +17,7 @@ import TrackingNumberImport from '@/components/features/tracking/tracking-number
 import { CyberCard } from '@/components/ui/cyber-card'
 import { CyberButton } from '@/components/ui/cyber-button'
 import CyberLoader from '@/components/ui/CyberLoader'
+import { useExchangeRate } from '@/hooks/useExchangeRate'
 
 
 export default function OrdersPage() {
@@ -44,6 +45,9 @@ export default function OrdersPage() {
   // State for hover tooltips
   const [hoveredShipment, setHoveredShipment] = useState<string | null>(null)
   const [tooltipPosition, setTooltipPosition] = useState<{x: number, y: number}>({x: 0, y: 0})
+
+  // Add exchange rate hook
+  const { convertRmbToUsd } = useExchangeRate()
 
   // Filtered optimization results for the table
   const filteredOptimizationResults = useMemo(() => {
@@ -529,7 +533,7 @@ export default function OrdersPage() {
                           </td>
                           <td className="p-3 text-gray-300">{result.optimalConfiguration?.carrierBreakdown?.[0]?.method || 'N/A'}</td>
                           <td className="p-3 text-right text-green-400 font-mono">
-                            ${(result.optimalShippingCost || 0).toFixed(2)}
+                            ${convertRmbToUsd(result.optimalShippingCost || 0).toFixed(2)}
                           </td>
                         </tr>
                       )
@@ -560,7 +564,7 @@ export default function OrdersPage() {
                 </div>
                 <div className="text-center">
                   <div className="text-xl font-bold text-cyan-400">
-                    ${filteredOptimizationResults.reduce((sum, result) => sum + (result.optimalShippingCost || 0), 0).toFixed(2)}
+                    ${filteredOptimizationResults.reduce((sum, result) => sum + convertRmbToUsd(result.optimalShippingCost || 0), 0).toFixed(2)}
                   </div>
                   <div className="text-xs text-gray-400">Total Cost</div>
                 </div>

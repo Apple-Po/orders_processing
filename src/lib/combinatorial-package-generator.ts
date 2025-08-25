@@ -1,6 +1,7 @@
 import { OrderRow } from '@/components/features/orders/CsvUploader'
 import { Package } from './package-configuration-generator'
 import { PackageWeightResult } from './package-weight-calculator'
+import { productsService } from './storage/products'
 
 interface PackageWeight {
   productWeight: number
@@ -45,7 +46,7 @@ export class CombinatorialPackageGenerator {
     this.packageInserts.clear()
     
     // Convert orders to items
-    const items = this.convertOrdersToItems(orders)
+    const items = await this.convertOrdersToItems(orders)
     
     if (items.length === 0) {
       return []
@@ -111,7 +112,7 @@ export class CombinatorialPackageGenerator {
    * Convert orders to individual items for processing
    * Separates Stickers as package inserts from regular products
    */
-  private convertOrdersToItems(orders: OrderRow[]): OrderItem[] {
+  private async convertOrdersToItems(orders: OrderRow[]): Promise<OrderItem[]> {
     const items: OrderItem[] = []
     
     // First pass: identify orders with Stickers (package inserts)
@@ -134,16 +135,93 @@ export class CombinatorialPackageGenerator {
     })
     
     // Second pass: convert non-Sticker orders to items
-    orders.forEach(order => {
+    for (const order of orders) {
       // Skip Stickers - they become package inserts, not separate items
       if (order['Product Type'] === 'Stickers') {
         console.log(`🔍 [DEBUG] Skipping Stickers order ${order['Order #']} - will be added as package insert`)
-        return
+        continue
       }
       
       const quantity = parseInt(order.Quantity) || 1
-      const weight = parseFloat(order['Weight Kg']) || 0
       const cmb = parseFloat(order.cmb || '0') || 0
+      
+      // Get weight from Product Database instead of CSV
+      let weight = 0
+      try {
+        // First, normalize the product type using the product type mappings
+        let normalizedProductType = order['Product Type']
+        
+        // Apply product type mappings (e.g., "Classicvibecap" → "Classiccaps")
+        // Simple hardcoded mappings for common cases - could be expanded
+        const productTypeMappings: { [key: string]: string } = {
+          'Classicvibecap': 'Classiccaps',
+          // Add more mappings as needed
+        }
+        
+        if (productTypeMappings[order['Product Type']]) {
+          normalizedProductType = productTypeMappings[order['Product Type']]
+          console.log(`🔄 [PackageGen] Mapped product type: "${order['Product Type']}" → "${normalizedProductType}"`)
+        }
+        
+        // Normalize the size (database uses "One size" not "One Size")
+        let normalizedSize = order['Eu SIZE']
+        if (order['Eu SIZE'] === 'One Size') {
+          normalizedSize = 'One size'
+          console.log(`🔄 [PackageGen] Normalized size: "${order['Eu SIZE']}" → "${normalizedSize}"`)
+        }
+        
+        // Create product ID from normalized product type and size
+        const productId = `${normalizedProductType}${normalizedSize}`
+        console.log(`🔍 [PackageGen] Looking up product: "${productId}" (original: "${order['Product Type']}${order['Eu SIZE']}")`)
+        
+        const product = await productsService.getProduct(productId)
+        if (product && product.weight) {
+          weight = product.weight // Use Product Database weight in kg
+          console.log(`✅ [PackageGen] Found product ${productId}: ${product.weight}kg`)
+        } else {
+          console.warn(`❌ [PackageGen] Product not found in database: "${productId}", trying variations...`)
+          
+          // Try comprehensive variations
+          const variations = [
+            // Original combinations
+            `${order['Product Type']}${order['Eu SIZE']}`,
+            `${order['Product Type']}${normalizedSize}`,
+            `${normalizedProductType}${order['Eu SIZE']}`,
+            `${normalizedProductType}${normalizedSize}`,
+            // Case variations
+            `${order['Product Type'].toLowerCase()}${order['Eu SIZE']}`,
+            `${order['Product Type'].toLowerCase()}${normalizedSize}`,
+            `${normalizedProductType.toLowerCase()}${order['Eu SIZE']}`,
+            `${normalizedProductType.toLowerCase()}${normalizedSize}`,
+            // Title case variations
+            `${order['Product Type'].charAt(0).toUpperCase() + order['Product Type'].slice(1).toLowerCase()}${order['Eu SIZE']}`,
+            `${order['Product Type'].charAt(0).toUpperCase() + order['Product Type'].slice(1).toLowerCase()}${normalizedSize}`,
+            `${normalizedProductType.charAt(0).toUpperCase() + normalizedProductType.slice(1).toLowerCase()}${order['Eu SIZE']}`,
+            `${normalizedProductType.charAt(0).toUpperCase() + normalizedProductType.slice(1).toLowerCase()}${normalizedSize}`
+          ]
+          
+          for (const variation of variations) {
+            if (variation === productId) continue // Skip the one we already tried
+            
+            const testProduct = await productsService.getProduct(variation)
+            if (testProduct && testProduct.weight) {
+              console.log(`💡 [PackageGen] Found alternative: "${variation}" with weight ${testProduct.weight}kg`)
+              weight = testProduct.weight
+              break
+            }
+          }
+          
+          if (weight === 0) {
+            console.error(`❌ [PackageGen] All variations failed for "${order['Product Type']}" + "${order['Eu SIZE']}", using CSV weight`)
+            // Fallback to CSV weight if product not found
+            weight = parseFloat(order['Weight Kg']) || 0
+          }
+        }
+      } catch (error) {
+        console.error(`Error getting product weight for ${order['Product Type']} size ${order['Eu SIZE']}:`, error)
+        // Fallback to CSV weight on error
+        weight = parseFloat(order['Weight Kg']) || 0
+      }
       
       // Create individual items based on quantity
       for (let i = 0; i < quantity; i++) {
@@ -158,7 +236,7 @@ export class CombinatorialPackageGenerator {
           originalOrder: order
         })
       }
-    })
+    }
     
     return items
   }

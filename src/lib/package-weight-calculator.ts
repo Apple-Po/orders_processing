@@ -1,5 +1,6 @@
 import { OrderRow } from '@/components/features/orders/CsvUploader'
 import { productMappingsService } from './storage/product-mappings'
+import { productsService } from './storage/products'
 
 // Weight constants from documentation
 const BAG_WEIGHTS = {
@@ -177,24 +178,96 @@ export class PackageWeightCalculator {
   /**
    * Get product data from database with automatic product type normalization
    */
-  getProductData(productType: string, size: string | number): ProductData | null {
-    // Normalize size case for consistent lookup (database uses lowercase 'size')
-    const normalizedSize = size.toString() === 'One Size' ? 'One size' : size
-    
-    // Try direct lookup first (fastest path)
-    let productId = `${productType}${normalizedSize}`
-    let productData = this.productDatabase.find(p => p.id === productId) || null
-    
-    // If not found and mappings are available, try normalized lookup
-    if (!productData && this.mappingsInitialized) {
-      const normalizedType = productMappingsService.normalizeProductType(productType)
-      if (normalizedType !== productType) {
-        productId = `${normalizedType}${normalizedSize}`
-        productData = this.productDatabase.find(p => p.id === productId) || null
+  async getProductData(productType: string, size: string | number): Promise<ProductData | null> {
+    try {
+      // First, normalize the product type using basic mappings
+      let normalizedProductType = productType
+      const productTypeMappings: { [key: string]: string } = {
+        'Classicvibecap': 'Classiccaps',
+        // Add more mappings as needed
       }
+      
+      if (productTypeMappings[productType]) {
+        normalizedProductType = productTypeMappings[productType]
+        console.log(`🔄 [PackageWeightCalc] Mapped product type: "${productType}" → "${normalizedProductType}"`)
+      }
+      
+      // Normalize the size (database uses "One size" not "One Size")
+      let normalizedSize = size.toString()
+      if (size.toString() === 'One Size') {
+        normalizedSize = 'One size'
+        console.log(`🔄 [PackageWeightCalc] Normalized size: "${size}" → "${normalizedSize}"`)
+      }
+      
+      // Create product ID from normalized product type and size
+      const productId = `${normalizedProductType}${normalizedSize}`
+      console.log(`🔍 [PackageWeightCalc] Looking up product: "${productId}" (original: "${productType}${size}")`)
+      
+      const product = await productsService.getProduct(productId)
+      
+      if (product && product.weight) {
+        console.log(`✅ [PackageWeightCalc] Found product ${productId}: ${product.weight}kg`)
+        // Convert Product to ProductData format
+        return {
+          id: product.id,
+          product_type: product.product_type,
+          size: product.size,
+          weight: product.weight,
+          air_bubble_bag_size: product.air_bubble_bag_size,
+          string_bag_size: product.string_bag_size,
+          qty_per_package: product.qty_per_package,
+          chinese_name: product.chinese_name,
+          hs_code: product.hs_code
+        }
+      } else {
+        console.warn(`❌ [PackageWeightCalc] Product not found in database: "${productId}", trying variations...`)
+        
+        // Try comprehensive variations
+        const variations = [
+          // Original combinations
+          `${productType}${size}`,
+          `${productType}${normalizedSize}`,
+          `${normalizedProductType}${size}`,
+          `${normalizedProductType}${normalizedSize}`,
+          // Case variations
+          `${productType.toLowerCase()}${size}`,
+          `${productType.toLowerCase()}${normalizedSize}`,
+          `${normalizedProductType.toLowerCase()}${size}`,
+          `${normalizedProductType.toLowerCase()}${normalizedSize}`,
+          // Title case variations
+          `${productType.charAt(0).toUpperCase() + productType.slice(1).toLowerCase()}${size}`,
+          `${productType.charAt(0).toUpperCase() + productType.slice(1).toLowerCase()}${normalizedSize}`,
+          `${normalizedProductType.charAt(0).toUpperCase() + normalizedProductType.slice(1).toLowerCase()}${size}`,
+          `${normalizedProductType.charAt(0).toUpperCase() + normalizedProductType.slice(1).toLowerCase()}${normalizedSize}`
+        ]
+        
+        for (const variation of variations) {
+          if (variation === productId) continue // Skip the one we already tried
+          
+          const testProduct = await productsService.getProduct(variation)
+          if (testProduct && testProduct.weight) {
+            console.log(`💡 [PackageWeightCalc] Found alternative: "${variation}" with weight ${testProduct.weight}kg`)
+            return {
+              id: testProduct.id,
+              product_type: testProduct.product_type,
+              size: testProduct.size,
+              weight: testProduct.weight,
+              air_bubble_bag_size: testProduct.air_bubble_bag_size,
+              string_bag_size: testProduct.string_bag_size,
+              qty_per_package: testProduct.qty_per_package,
+              chinese_name: testProduct.chinese_name,
+              hs_code: testProduct.hs_code
+            }
+          }
+        }
+        
+        console.error(`❌ [PackageWeightCalc] All variations failed for "${productType}" + "${size}"`)
+        return null
+      }
+    } catch (error) {
+      console.error(`Error getting product data for ${productType} ${size}:`, error)
+      return null
     }
-    
-    return productData
   }
 
   /**
@@ -207,16 +280,16 @@ export class PackageWeightCalculator {
   /**
    * Validate that all required products exist in database with enhanced error reporting
    */
-  validateProductsExist(orders: OrderRow[]): { 
+  async validateProductsExist(orders: OrderRow[]): Promise<{ 
     valid: boolean; 
     missingProducts: string[];
     suggestions?: { [key: string]: string[] };
-  } {
+  }> {
     const missingProducts: string[] = []
     const suggestions: { [key: string]: string[] } = {}
     
-    orders.forEach(order => {
-      const productData = this.getProductData(order['Product Type'], order['Eu SIZE'])
+    for (const order of orders) {
+      const productData = await this.getProductData(order['Product Type'], order['Eu SIZE'])
       if (!productData) {
         const productId = `${order['Product Type']} size ${order['Eu SIZE']}`
         if (!missingProducts.includes(productId)) {
@@ -231,7 +304,7 @@ export class PackageWeightCalculator {
           }
         }
       }
-    })
+    }
     
     return {
       valid: missingProducts.length === 0,
@@ -243,16 +316,16 @@ export class PackageWeightCalculator {
   /**
    * Get maximum quantity per package for a product
    */
-  getMaxQuantityPerPackage(productType: string, size: string | number): number {
-    const productData = this.getProductData(productType, size)
+  async getMaxQuantityPerPackage(productType: string, size: string | number): Promise<number> {
+    const productData = await this.getProductData(productType, size)
     return productData ? productData.qty_per_package : 1
   }
 
   /**
    * Calculate weight for a single item (for estimation purposes)
    */
-  calculateSingleItemWeight(order: OrderRow, seller: string): number {
-    const productData = this.getProductData(order['Product Type'], order['Eu SIZE'])
+  async calculateSingleItemWeight(order: OrderRow, seller: string): Promise<number> {
+    const productData = await this.getProductData(order['Product Type'], order['Eu SIZE'])
     if (!productData) {
       return 0
     }
@@ -348,19 +421,24 @@ export class PackageWeightCalculator {
 // Load databases and create calculator instance
 let cachedCalculator: PackageWeightCalculator | null = null
 
-export async function createPackageWeightCalculator(): Promise<PackageWeightCalculator> {
-  if (cachedCalculator) {
+export function clearPackageWeightCalculatorCache(): void {
+  cachedCalculator = null
+}
+
+export async function createPackageWeightCalculator(forceRefresh: boolean = false): Promise<PackageWeightCalculator> {
+  if (cachedCalculator && !forceRefresh) {
     return cachedCalculator
   }
 
   try {
-    // Load product database
-    const productResponse = await fetch('/api/data/products')
+    // Load product database with cache-busting
+    const timestamp = new Date().getTime()
+    const productResponse = await fetch(`/api/data/products?t=${timestamp}`)
     const productData = await productResponse.json()
     const productDatabase: ProductData[] = productData.productDatabase || []
 
     // Load seller database (from mappings)
-    const sellerResponse = await fetch('/api/data/mappings')
+    const sellerResponse = await fetch(`/api/data/mappings?t=${timestamp}`)
     const mappingsData = await sellerResponse.json()
     const sellerDatabase: SellerData[] = mappingsData.sellerAliases || []
 

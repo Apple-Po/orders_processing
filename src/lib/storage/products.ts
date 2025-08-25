@@ -14,8 +14,17 @@ export class ProductsService {
    */
   async getProduct(productId: string): Promise<Product | null> {
     try {
-      const product = await storage.get<Product>(STORES.PRODUCTS, productId);
-      return product || null;
+      // Products are stored as an array under the 'database' key, not as individual items
+      const allProducts = await this.getAllProducts();
+      const product = allProducts.find(p => p.id === productId);
+      
+      if (product) {
+        console.log(`🔍 [ProductsService] Found product ${productId}: ${product.weight}kg`);
+        return product;
+      } else {
+        console.warn(`❌ [ProductsService] Product not found: ${productId}`);
+        return null;
+      }
     } catch (error) {
       console.error('Error getting product:', error);
       return null;
