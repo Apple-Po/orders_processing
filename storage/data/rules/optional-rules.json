@@ -90,7 +90,8 @@
         "Sneakers",
         "Trendysneakers",
         "Wintercasualshoes",
-        "Wintersneakers"
+        "Wintersneakers",
+        "Aquabarefootshoes"
       ]
     },
     "action": {
@@ -99,6 +100,6 @@
     },
     "id": "rule_1755801955098_xikgah7if",
     "createdAt": "2025-08-21T18:45:55.098Z",
-    "updatedAt": "2025-08-21T18:45:55.098Z"
+    "updatedAt": "2025-08-25T12:49:32.176Z"
   }
 ]

@@ -813,8 +813,8 @@ export class DianxiaomiExporter {
       province_state: data?.['Shipping State/Province'] || '',
       country_code: data?.['Shipping Country'] || '',
       postal_code: data?.['Shipping Postal Code'] || '',
-      phone: data?.['Shipping Phone'] || '',
-      mobile: data?.['Shipping Phone'] || '',
+      phone: this.convertScientificToPhone(data?.['Shipping Phone']),
+      mobile: this.convertScientificToPhone(data?.['Shipping Phone']),
       email: data?.['Email Address'] || '',
       buyer_tax_number: '',
       house_number: '',
@@ -920,6 +920,31 @@ export class DianxiaomiExporter {
 
     // Step 4: Join back with hyphens
     return processedParts.join('-')
+  }
+
+  /**
+   * Convert scientific notation phone numbers back to normal format
+   */
+  private convertScientificToPhone(phoneValue: any): string {
+    if (!phoneValue) return ''
+    
+    const phoneStr = phoneValue.toString()
+    
+    // Check if it's in scientific notation (contains E+ or e+)
+    if (phoneStr.match(/^\d+\.?\d*[eE][+\-]\d+$/)) {
+      try {
+        // Convert scientific notation to number, then to string without decimals
+        const phoneNumber = Math.round(parseFloat(phoneStr)).toString()
+        console.log(`Converted scientific notation ${phoneStr} to ${phoneNumber}`)
+        return `'${phoneNumber}` // Prefix with quote to prevent Excel conversion
+      } catch (error) {
+        console.warn(`Failed to convert scientific notation phone: ${phoneStr}`, error)
+        return `'${phoneStr}` // Return as-is with quote prefix
+      }
+    }
+    
+    // If it's already a regular phone number, just add quote prefix
+    return phoneStr.startsWith("'") ? phoneStr : `'${phoneStr}`
   }
 
   /**
@@ -1094,8 +1119,8 @@ export class DianxiaomiExporter {
       item.province_state, // Column O: *省/州 -> Province/State
       item.country_code, // Column P: *国家二字码 -> Country Code
       item.postal_code, // Column Q: *邮编 -> Postal Code
-      item.phone || '18305944019', // Column R: 电话 -> Phone with fallback
-      item.mobile || '18305944019', // Column S: 手机 -> Mobile with fallback
+      item.phone || "'18305944019", // Column R: 电话 -> Phone with fallback
+      item.mobile || "'18305944019", // Column S: 手机 -> Mobile with fallback
       item.email, // Column T: E-mail -> Email
       item.buyer_tax_number, // Column U: 买家税号 -> Buyer Tax Number
       item.house_number, // Column V: 门牌号 -> House Number
@@ -1155,8 +1180,8 @@ export class DianxiaomiExporter {
       item.province_state, // Column O: *省/州 -> Province/State
       item.country_code, // Column P: *国家二字码 -> Country Code
       item.postal_code, // Column Q: *邮编 -> Postal Code
-      item.phone || '18305944019', // Column R: 电话 -> Phone with fallback
-      item.mobile || '18305944019', // Column S: 手机 -> Mobile with fallback
+      item.phone || "'18305944019", // Column R: 电话 -> Phone with fallback
+      item.mobile || "'18305944019", // Column S: 手机 -> Mobile with fallback
       item.email, // Column T: E-mail -> Email
       item.buyer_tax_number, // Column U: 买家税号 -> Buyer Tax Number
       item.house_number, // Column V: 门牌号 -> House Number
