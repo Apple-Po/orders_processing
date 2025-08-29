@@ -81,7 +81,7 @@ export class PackageWeightCalculator {
         await productMappingsService.loadMappings()
         this.mappingsInitialized = true
       } catch (error) {
-        console.warn('Failed to load product mappings, using direct lookups only:', error)
+
       }
     }
   }
@@ -189,24 +189,24 @@ export class PackageWeightCalculator {
       
       if (productTypeMappings[productType]) {
         normalizedProductType = productTypeMappings[productType]
-        console.log(`🔄 [PackageWeightCalc] Mapped product type: "${productType}" → "${normalizedProductType}"`)
+
       }
       
       // Normalize the size (database uses "One size" not "One Size")
       let normalizedSize = size.toString()
       if (size.toString() === 'One Size') {
         normalizedSize = 'One size'
-        console.log(`🔄 [PackageWeightCalc] Normalized size: "${size}" → "${normalizedSize}"`)
+
       }
       
       // Create product ID from normalized product type and size
       const productId = `${normalizedProductType}${normalizedSize}`
-      console.log(`🔍 [PackageWeightCalc] Looking up product: "${productId}" (original: "${productType}${size}")`)
+
       
       const product = await productsService.getProduct(productId)
       
       if (product && product.weight) {
-        console.log(`✅ [PackageWeightCalc] Found product ${productId}: ${product.weight}kg`)
+
         // Convert Product to ProductData format
         return {
           id: product.id,
@@ -220,7 +220,7 @@ export class PackageWeightCalculator {
           hs_code: product.hs_code
         }
       } else {
-        console.warn(`❌ [PackageWeightCalc] Product not found in database: "${productId}", trying variations...`)
+
         
         // Try comprehensive variations
         const variations = [
@@ -246,7 +246,7 @@ export class PackageWeightCalculator {
           
           const testProduct = await productsService.getProduct(variation)
           if (testProduct && testProduct.weight) {
-            console.log(`💡 [PackageWeightCalc] Found alternative: "${variation}" with weight ${testProduct.weight}kg`)
+
             return {
               id: testProduct.id,
               product_type: testProduct.product_type,
@@ -261,11 +261,11 @@ export class PackageWeightCalculator {
           }
         }
         
-        console.error(`❌ [PackageWeightCalc] All variations failed for "${productType}" + "${size}"`)
+
         return null
       }
     } catch (error) {
-      console.error(`Error getting product data for ${productType} ${size}:`, error)
+
       return null
     }
   }
@@ -400,14 +400,14 @@ export class PackageWeightCalculator {
   /**
    * Check if items can fit in a single package
    */
-  canFitInSinglePackage(orders: OrderRow[]): boolean {
+  async canFitInSinglePackage(orders: OrderRow[]): Promise<boolean> {
     const productGroups = this.groupOrdersByProduct(orders)
     
     for (const productKey of Array.from(productGroups.keys())) {
       const groupOrders = productGroups.get(productKey)!
       const firstOrder = groupOrders[0]
-      const maxPerPackage = this.getMaxQuantityPerPackage(firstOrder['Product Type'], firstOrder['Eu SIZE'])
-      const totalQuantity = this.calculateTotalQuantity(groupOrders)
+      const maxPerPackage = await this.getMaxQuantityPerPackage(firstOrder['Product Type'], firstOrder['Eu SIZE'])
+      const totalQuantity: number = this.calculateTotalQuantity(groupOrders)
       
       if (totalQuantity > maxPerPackage) {
         return false
@@ -449,7 +449,7 @@ export async function createPackageWeightCalculator(forceRefresh: boolean = fals
     
     return cachedCalculator
   } catch (error) {
-    console.error('Failed to create package weight calculator:', error)
+
     throw new Error('Failed to initialize package weight calculator')
   }
 }

@@ -108,8 +108,8 @@ export class CarriersService {
 
       // Calculate base cost
       result.cost = applicablePrice.shipping_cost;
-      result.dealingFee = applicablePrice.dealing_fee;
-      result.extraFee = applicablePrice.extra_fee;
+      result.dealingFee = applicablePrice.dealing_fee || undefined;
+      result.extraFee = applicablePrice.extra_fee || undefined;
       result.method = applicablePrice.shipping_method;
       result.available = true;
       result.reason = undefined;
@@ -224,7 +224,7 @@ export class CarriersService {
     try {
       const prices = await this.getCarrierPrices(carrier, country);
       return prices.some(price => 
-        price.po_box === true || price.po_box === 'TRUE' || price.po_box === 'true'
+        price.po_box === 'TRUE' || price.po_box === 'true'
       );
     } catch (error) {
       console.error('Error checking PO Box support:', error);

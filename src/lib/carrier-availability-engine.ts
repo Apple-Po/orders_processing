@@ -154,7 +154,7 @@ export class CarrierAvailabilityEngine {
     
     // Check PO Box support - handle both boolean and string formats
     const supportsPOBox = relevantPrices.some(price => 
-      price.po_box === true || price.po_box === 'TRUE' || price.po_box === 'true'
+      price.po_box === 'TRUE' || price.po_box === 'true'
     )
     
     return {

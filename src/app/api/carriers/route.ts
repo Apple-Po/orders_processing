@@ -54,13 +54,13 @@ export async function GET(request: NextRequest) {
       count: carriers.length
     })
     
-  } catch (error) {
-    console.error('Failed to load carrier data:', error)
+  } catch (err) {
+    console.error('Failed to load carrier data:', err)
     return NextResponse.json(
       { 
         success: false, 
         error: 'Failed to load carrier data',
-        details: error instanceof Error ? error.message : 'Unknown error'
+        details: err instanceof Error ? err.message : 'Unknown error'
       }, 
       { status: 500 }
     )

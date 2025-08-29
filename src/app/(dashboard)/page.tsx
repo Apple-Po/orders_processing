@@ -7,18 +7,17 @@ import {
   CyberUploadZone, 
   CyberDateSelector,
   CyberProgress,
-  CyberActivity,
-  CyberLoadingOverlay 
+  CyberActivity
 } from '@/components/ui';
 import { Upload, Zap, Database, FileText, Settings, Activity } from 'lucide-react';
 
 export default function DashboardPage() {
-  const handleFileUpload = (files: File[]) => {
-    console.log('Files uploaded:', files);
+  const handleFileUpload = () => {
+    // Handle file upload
   };
 
-  const handleDateSelect = (date: Date, option: string) => {
-    console.log('Date selected:', date, option);
+  const handleDateSelect = () => {
+    // Handle date selection
   };
 
   return (

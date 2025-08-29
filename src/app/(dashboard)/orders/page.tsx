@@ -16,7 +16,7 @@ import ExportPanel from '@/components/features/orders/ExportPanel'
 import TrackingNumberImport from '@/components/features/tracking/tracking-number-import'
 import { CyberCard } from '@/components/ui/cyber-card'
 import { CyberButton } from '@/components/ui/cyber-button'
-import CyberLoader from '@/components/ui/CyberLoader'
+
 import { useExchangeRate } from '@/hooks/useExchangeRate'
 
 
@@ -171,9 +171,9 @@ export default function OrdersPage() {
         result,
         uploadFileName
       )
-      console.log('Processing session stored successfully')
-    } catch (error) {
-      console.error('Failed to store processing session:', error)
+
+    } catch {
+      // Failed to store processing session
     }
   }, [selectedDate, selectedDateLabel, uploadedOrders, uploadFileName])
 
@@ -206,18 +206,7 @@ export default function OrdersPage() {
     // Will be called when upload is complete
   }, [])
 
-  const resetWorkflow = useCallback(() => {
-    setUploadedOrders([])
-    setValidationErrors([])
-    setSelectedDate(null)
-    setSelectedDateLabel('')
-    setProcessingResult(null)
-    setOptimizationResults([])
-    setIsProcessing(false)
-    setCurrentStep('upload')
-    setUploadFileName('')
-    setProcessingHistory([])
-  }, [])
+
 
   const getStepStatus = (step: string) => {
     switch (step) {
@@ -578,20 +567,13 @@ export default function OrdersPage() {
                 return []
               }
 
-              console.log('🔍 Creating export data:', {
-                validOrdersCount: processingResult.validOrders.length,
-                optimizationResultsCount: optimizationResults.length
-              })
+
 
               return processingResult.validOrders.map(order => {
                 const originalOrderNumber = order.originalOrder['Order #'].replace(/-S\d+.*$/, '')
                 const optimizationResult = optimizationResults.find(opt => opt.orderId === originalOrderNumber)
 
-                console.log(`🔍 Mapping order ${order.pOrderNumber} (${originalOrderNumber}):`, {
-                  hasOptimizationResult: !!optimizationResult,
-                  packagesCount: optimizationResult?.optimalConfiguration?.packages?.length || 'N/A',
-                  shipmentNumbers: optimizationResult?.optimalConfiguration?.packages?.map(p => p.selectedShipping?.shipmentNumber) || []
-                })
+
 
                 return {
                   pOrderNumber: order.pOrderNumber || order.originalOrder['Order #'],

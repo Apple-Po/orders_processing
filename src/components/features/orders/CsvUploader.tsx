@@ -395,7 +395,7 @@ export default function CsvUploader({ onDataParsed, onUploadStart, onUploadCompl
                       <p className="text-red-300 text-sm">{error.message}</p>
                       {error.value && (
                         <p className="text-gray-400 text-xs mt-1 font-mono">
-                          Value: "{error.value}"
+                          Value: &quot;{error.value}&quot;
                         </p>
                       )}
                     </div>

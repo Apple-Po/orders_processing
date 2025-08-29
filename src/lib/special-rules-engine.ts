@@ -11,7 +11,7 @@ interface SpecialRule {
   name: string
   description: string
   active: boolean
-  type: 'address_formatting' | 'contact_handling' | 'pricing' | 'carrier_priority' | 'country_override' | 'validation'
+  type: 'address_formatting' | 'contact_handling' | 'pricing' | 'carrier_priority' | 'country_override' | 'validation' | 'shipping_validation'
   priority: number
 }
 

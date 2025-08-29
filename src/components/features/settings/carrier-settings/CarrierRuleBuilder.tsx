@@ -107,7 +107,7 @@ export const CarrierRuleBuilder: React.FC<CarrierRuleBuilderProps> = ({
           // Extract unique product types
           const types = Array.from(new Set(
             data.productDatabase.map((product: any) => product.product_type)
-          )).sort()
+          )).sort() as string[]
           setProductTypes(types)
         } else {
           console.error('Failed to load products')

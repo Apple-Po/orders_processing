@@ -355,9 +355,24 @@ export class ShippingCostCalculator {
         errorMessage += `. Weight ${weight}kg outside limits. Available ranges: ${weightRanges.join(', ')}`
       }
 
-      // Log weight/bracket matching issues for debugging
+      // Enhanced debug logging for weight/bracket matching issues
       if (weightRanges.length > 0) {
         console.log(`[DEBUG] ${carrierName} ${method}: Weight ${weight}kg outside available ranges for ${destination}`)
+        console.log(`[DEBUG] Available weight ranges: ${weightRanges.join(', ')}`)
+        
+        // Special logging for the problematic weight range around 0.67kg
+        if (weight >= 0.6 && weight <= 0.7) {
+          console.log(`[DEBUG] *** CRITICAL: Order weight ${weight}kg should match 0.45kg-0.7kg bracket ***`)
+          const matchingEntries = methodPrices.filter(p => 
+            p.country === destination && 
+            p.min_weight <= 0.67 && 
+            p.max_weight >= 0.67
+          )
+          console.log(`[DEBUG] Found ${matchingEntries.length} entries that should match 0.67kg:`)
+          matchingEntries.forEach((entry, idx) => {
+            console.log(`[DEBUG]   ${idx + 1}. Range: ${entry.min_weight}kg-${entry.max_weight}kg, State: ${entry.states_province || 'General'}, PO Box: ${entry.po_box}`)
+          })
+        }
       }
 
       errors.push(errorMessage)
@@ -394,19 +409,30 @@ export class ShippingCostCalculator {
       console.log(`DHL Bracket Total: $${baseCost.toFixed(2)} (bracket) + $${surchargeAmount.toFixed(2)} (${(surchargeAmount/baseCost*100).toFixed(1)}% surcharge) + $${(dealingFee + extraFee).toFixed(2)} (fees) = $${totalCost.toFixed(2)}`)
     }
 
-    // Check PO Box compatibility
+    // Check PO Box compatibility with enhanced debugging
     let canShip = true
     if (this.options.enablePOBoxCheck && shippingAddress) {
       const isPOBox = this.isPOBoxAddress(shippingAddress)
+      
+      // Enhanced PO Box debugging
+      if (shippingAddress.includes('P.O.BOX') || shippingAddress.includes('PO BOX')) {
+        console.log(`[DEBUG] PO Box address detected: "${shippingAddress}"`)
+        console.log(`[DEBUG] isPOBox result: ${isPOBox}`)
+        console.log(`[DEBUG] ${carrierName} ${method} PO Box support: ${priceEntry.po_box}`)
+      }
+      
       if (isPOBox) {
         // Handle both boolean and string formats for po_box field
-        const supportsPOBox = priceEntry.po_box === true || 
-                              priceEntry.po_box === 'TRUE' || 
-                              priceEntry.po_box === 'true'
+        const supportsPOBox = priceEntry.po_box === 'TRUE' ||
+                              priceEntry.po_box === 'true' ||
+                              priceEntry.po_box === true
+        
+        console.log(`[DEBUG] ${carrierName} ${method}: PO Box address, supports PO Box: ${supportsPOBox}`)
         
         if (!supportsPOBox) {
           canShip = false
           errors.push(`${carrierName} ${method} does not deliver to PO Box addresses`)
+          console.log(`[DEBUG] *** BLOCKED: ${carrierName} ${method} blocked due to PO Box restriction ***`)
         }
       }
     }

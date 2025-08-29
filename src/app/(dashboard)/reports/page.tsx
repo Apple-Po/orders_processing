@@ -9,18 +9,13 @@ import { ExportManager } from '@/lib/export/export-manager'
 import { indexedDBStorage } from '@/lib/indexeddb-storage'
 import { ProcessedOrder, ProcessingStatistics, ExportHistory } from '@/types'
 import { 
-  BarChart, 
-  PieChart, 
   TrendingUp, 
-  TrendingDown, 
   DollarSign,
   Package,
-  Clock,
   AlertTriangle,
   CheckCircle,
   XCircle,
   Download,
-  Filter,
   Calendar,
   Activity
 } from 'lucide-react'
@@ -103,8 +98,7 @@ export default function ReportsPage() {
       const history = exportManager.getExportHistory()
       setExportHistory(history)
       
-    } catch (err) {
-      console.error('Failed to load reports data:', err)
+    } catch {
       setError('Failed to load reports data. Please try again.')
     } finally {
       setIsLoading(false)
@@ -136,8 +130,7 @@ export default function ReportsPage() {
       a.download = `analytics_report_${new Date().toISOString().split('T')[0]}.json`
       a.click()
       URL.revokeObjectURL(url)
-    } catch (err) {
-      console.error('Failed to export report:', err)
+    } catch {
     }
   }
 

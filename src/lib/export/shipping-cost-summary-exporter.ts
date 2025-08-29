@@ -37,8 +37,7 @@ export class ShippingCostSummaryExporter {
       sellersOthers: 0
     }))
 
-    console.log(`📊 Processing ${processedOrders.length} orders for shipping cost summary`)
-    console.log(`💱 Using exchange rate: ${exchangeRate} (RMB to USD)`)
+
 
     // Process each order and accumulate costs (convert RMB to USD)
     processedOrders.forEach(order => {
@@ -51,17 +50,17 @@ export class ShippingCostSummaryExporter {
       const shippingCostUSD = shippingCostRMB * exchangeRate
       
       // Determine carrier from optimized shipping or original shipping method
-      let carrier = this.determineCarrier(order)
+      const carrier = this.determineCarrier(order)
       
       // Find the carrier in our summary data
       const carrierData = summaryData.find(c => c.carrier === carrier)
       if (!carrierData) {
-        console.warn(`⚠️ Unknown carrier: ${carrier} for order ${order.pOrderNumber}`)
+
         return
       }
 
       if (shippingCostUSD === 0) {
-        console.warn(`⚠️ No shipping cost for order ${order.pOrderNumber}`)
+
         return
       }
 
@@ -69,15 +68,15 @@ export class ShippingCostSummaryExporter {
       const category = this.categorizeOrder(seller, supplier)
       carrierData[category] += shippingCostUSD
       
-      console.log(`💰 Order ${order.pOrderNumber}: ${seller}/${supplier} → ${carrier} → ${category} → ¥${shippingCostRMB.toFixed(2)} → $${shippingCostUSD.toFixed(2)} USD`)
+
     })
 
     // Log summary
-    console.log('📈 Shipping Cost Summary (USD):')
+
     summaryData.forEach(data => {
       const total = data.ywvHfch + data.ywvPech + data.ywvOthers + data.sellersHfch + data.sellersPech + data.sellersOthers
       if (total > 0) {
-        console.log(`  ${data.carrier}: ${total.toFixed(2)} USD`)
+
       }
     })
 
@@ -107,7 +106,7 @@ export class ShippingCostSummaryExporter {
     if (shippingMethod.includes('DHL')) return 'DHL'
 
     // Default to SF if unknown
-    console.warn(`⚠️ Unknown shipping method: ${shippingMethod}, defaulting to SF`)
+
     return 'SF'
   }
 

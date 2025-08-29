@@ -58,7 +58,9 @@
       "Bash(jq:*)",
       "Bash(sed:*)",
       "Bash(del convert-4px-prices.js)",
-      "Bash(del:*)"
+      "Bash(del:*)",
+      "WebSearch",
+      "Read(c:\\Users\\Admin\\Downloads/**)"
     ],
     "deny": [
       "Bash(git:*)",

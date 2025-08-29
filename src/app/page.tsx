@@ -14,12 +14,12 @@ import {
 import { Upload, Zap, Database, FileText, Settings, Activity } from 'lucide-react';
 
 export default function Home() {
-  const handleFileUpload = (files: File[]) => {
-    console.log('Files uploaded:', files);
+  const handleFileUpload = (_files: File[]) => {
+    // Handle file upload - files parameter unused in demo
   };
 
-  const handleDateSelect = (date: Date, option: string) => {
-    console.log('Date selected:', date, option);
+  const handleDateSelect = (_date: Date, _option: string) => {
+    // Handle date selection - parameters unused in demo
   };
 
   return (

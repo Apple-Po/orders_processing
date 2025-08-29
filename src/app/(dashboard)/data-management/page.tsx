@@ -115,7 +115,7 @@ const usePagination = (data: any[], pageSize: number = 20) => {
 
 const DataManagementPage = () => {
   const { carriers, products, productValues, packageExtras, sellerAliases, colorCodes, isLoading, error } = useDataStore();
-  const { exchangeRate, convertRmbToUsd, loading: exchangeLoading } = useExchangeRate();
+  const { convertRmbToUsd, loading: exchangeLoading } = useExchangeRate();
   const [activeTab, setActiveTab] = useState<DataType>('carriers');
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
@@ -142,15 +142,14 @@ const DataManagementPage = () => {
       if (dataLoaded) return; // Prevent multiple loads
       
       try {
-        console.log('Starting data load...');
+
         await useDataStore.getState().loadAllData();
         
         if (mounted) {
           setDataLoaded(true);
-          console.log('Data load completed');
+
         }
-      } catch (error) {
-        console.error('Failed to load data:', error);
+      } catch {
       }
     };
     
@@ -314,7 +313,7 @@ const DataManagementPage = () => {
       if (dataType) {
         await useDataStore.getState().refreshAfterImport(dataType);
       }
-    } catch (error) {
+    } catch {
       showNotification('error', 'Failed to refresh data after import');
     }
   }, [activeTab]);
@@ -355,7 +354,7 @@ const DataManagementPage = () => {
 
       showNotification('success', `Successfully imported ${parseResult.data.length} records`);
       
-    } catch (error) {
+    } catch {
       showNotification('error', 'Failed to import file');
     }
   }, [showNotification]);

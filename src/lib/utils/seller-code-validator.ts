@@ -31,7 +31,7 @@ export async function validateSellerCode(
     
     // Check for conflicts
     const conflicts = Object.entries(aliases)
-      .filter(([_, alias]) => alias.seller_alias.toUpperCase() === proposedUpper)
+      .filter(([, alias]) => alias.seller_alias.toUpperCase() === proposedUpper)
       .map(([seller, alias]) => ({ code: alias.seller_alias, seller }))
     
     const isDuplicate = existingCodeSet.has(proposedUpper)
@@ -51,7 +51,6 @@ export async function validateSellerCode(
     
     return result
   } catch (error) {
-    console.error('Error validating seller code:', error)
     return {
       isValid: false,
       isDuplicate: false,
@@ -123,7 +122,7 @@ export async function getSellerCodeReport(): Promise<{
     
     const usedCodes = Array.from(codeMap.keys()).sort()
     const duplicates = Array.from(codeMap.entries())
-      .filter(([_, sellers]) => sellers.length > 1)
+      .filter(([, sellers]) => sellers.length > 1)
       .map(([code, sellers]) => ({ code, sellers }))
     
     // Calculate total possible 2-letter codes (26*26 + 26*10 for alphanumeric)
@@ -137,7 +136,6 @@ export async function getSellerCodeReport(): Promise<{
       duplicates
     }
   } catch (error) {
-    console.error('Error generating seller code report:', error)
     return {
       totalCodes: 0,
       usedCodes: [],

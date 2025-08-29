@@ -49,6 +49,8 @@
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "@types/xlsx": "^0.0.35",
+    "@typescript-eslint/eslint-plugin": "^8.41.0",
+    "@typescript-eslint/parser": "^8.41.0",
     "autoprefixer": "^10.4.20",
     "concurrently": "^9.1.0",
     "eslint": "^8",

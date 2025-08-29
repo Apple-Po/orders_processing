@@ -9,7 +9,6 @@ import { ConfigurableRules } from '@/components/features/settings/carrier-settin
 import { RuleDisplayTable } from '@/components/features/settings/carrier-settings/RuleDisplayTable'
 import { CarrierAvailabilitySettings } from '@/components/features/settings/carrier-settings/CarrierAvailabilitySettings'
 import { useCarrierSettingsStore } from '@/stores/carrier-settings-store'
-import { useSettingsStore } from '@/stores/settings-store'
 import { 
   Cog6ToothIcon, 
   TruckIcon, 
@@ -31,7 +30,6 @@ export default function CarrierSettingsPage() {
     rules,
     activeRulesCount,
     loadRules,
-    isLoading,
     error,
     getRuleStats
   } = carrierSettings
@@ -44,8 +42,8 @@ export default function CarrierSettingsPage() {
         const data = await response.json()
         setConfigurableRules(data)
       }
-    } catch (error) {
-      console.error('Failed to load configurable rules:', error)
+    } catch {
+      // Failed to load configurable rules
     }
   }
 

@@ -6,12 +6,12 @@ import { CyberButton } from '@/components/ui/cyber-button'
 import { CyberSpinner } from '@/components/ui/cyber-loading'
 import CyberLoader from '@/components/ui/CyberLoader'
 import { OrderRow } from '@/types'
-import { CostOptimizationEngine, OptimizationResult, OptimizedPackage, OptimizedConfiguration } from '@/lib/cost-optimization-engine'
+import { CostOptimizationEngine, OptimizationResult } from '@/lib/cost-optimization-engine'
 import { ValidationSummary } from '@/lib/post-processing-validator'
-import OptimizationProgress from './OptimizationProgress'
+import OptimizationProgress, { OptimizationStep } from './OptimizationProgress'
 import OptimizationResultsTable from './OptimizationResultsTable'
 import ValidationResultsPanel from './ValidationResultsPanel'
-import { OptimizationStep } from './OptimizationProgress'
+
 
 // Note: SHIPPING_METHOD_MAP removed - shipment numbers now generated in CostOptimizationEngine
 
@@ -340,7 +340,7 @@ export default function OptimizationPanel({
         })) as OrderRow[]
       
       // Debug: Check if 183-9303 is in the processed orders
-      console.log('🔍 DEBUG: All processed orders:', pOrderResult.processedOrders.map(o => ({
+      console.log('🔍 DEBUG: All processed orders:', pOrderResult.processedOrders.map((o: any) => ({
         orderId: o.originalOrder['Order #'],
         supplier: o.originalOrder.Supplier,
         pOrderNumber: o.pOrderNumber,

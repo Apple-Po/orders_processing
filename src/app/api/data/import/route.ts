@@ -89,7 +89,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<ImportRes
     transformedData = transformedData.map((row, index) => {
       const transformedRow: any = {};
       
-      for (const [key, value] of Object.entries(row)) {
+      for (const [key, value] of Object.entries(row as Record<string, any>)) {
         let transformedValue = value;
         
         // Convert empty strings to null
@@ -133,7 +133,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<ImportRes
           errors.push({
             row: rowIndex + 1, // 1-based row numbers for user display
             field: fieldName,
-            value: transformedData[rowIndex]?.[fieldName],
+            value: (transformedData[rowIndex] as Record<string, any>)?.[fieldName],
             message: issue.message
           });
         }

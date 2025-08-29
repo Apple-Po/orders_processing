@@ -100,6 +100,9 @@ export class DynamicShippingEngine {
   
   // Add shipping cost calculator
   private shippingCalculator: any = null
+  
+  // Weight tolerance for floating point precision issues
+  private static readonly WEIGHT_TOLERANCE = 0.0001
 
   /**
    * Initialize the engine - loads all carriers from API and builds indexes
@@ -378,10 +381,24 @@ export class DynamicShippingEngine {
 
       const countryRanges = carrierMethod.weightRanges.get(country) || []
       
-      // Find applicable weight range
-      const applicableRange = countryRanges.find(range => 
-        weight >= range.min && weight < range.max
-      )
+      // Find applicable weight range with floating point tolerance
+      const applicableRange = countryRanges.find(range => {
+        const minCheck = weight >= (range.min - DynamicShippingEngine.WEIGHT_TOLERANCE)
+        const maxCheck = weight <= (range.max + DynamicShippingEngine.WEIGHT_TOLERANCE)
+        const matches = minCheck && maxCheck
+        
+        // Enhanced debug logging for weight bracket matching in legacy method
+        if (weight >= 0.6 && weight <= 0.7) {
+          console.log(`[DEBUG] Legacy weight bracket check for ${carrierMethod.name}:`)
+          console.log(`[DEBUG]   Weight: ${weight}kg`)
+          console.log(`[DEBUG]   Range: ${range.min}kg - ${range.max}kg`)
+          console.log(`[DEBUG]   Min check: ${weight} >= ${range.min - DynamicShippingEngine.WEIGHT_TOLERANCE} = ${minCheck}`)
+          console.log(`[DEBUG]   Max check: ${weight} <= ${range.max + DynamicShippingEngine.WEIGHT_TOLERANCE} = ${maxCheck}`)
+          console.log(`[DEBUG]   Matches: ${matches}`)
+        }
+        
+        return matches
+      })
 
       if (applicableRange) {
         results.push({
@@ -458,9 +475,23 @@ export class DynamicShippingEngine {
       if (method.supportedCountries.has(country)) {
         const ranges = method.weightRanges.get(country)
         if (ranges) {
-          const matchingRange = ranges.find(range => 
-            weight >= range.min && weight < range.max
-          )
+          const matchingRange = ranges.find(range => {
+            const minCheck = weight >= (range.min - DynamicShippingEngine.WEIGHT_TOLERANCE)
+            const maxCheck = weight <= (range.max + DynamicShippingEngine.WEIGHT_TOLERANCE)
+            const matches = minCheck && maxCheck
+            
+            // Enhanced debug logging for weight bracket matching
+            if (weight >= 0.6 && weight <= 0.7) {
+              console.log(`[DEBUG] Weight bracket check for ${method.name}:`)
+              console.log(`[DEBUG]   Weight: ${weight}kg`)
+              console.log(`[DEBUG]   Range: ${range.min}kg - ${range.max}kg`)
+              console.log(`[DEBUG]   Min check: ${weight} >= ${range.min - DynamicShippingEngine.WEIGHT_TOLERANCE} = ${minCheck}`)
+              console.log(`[DEBUG]   Max check: ${weight} <= ${range.max + DynamicShippingEngine.WEIGHT_TOLERANCE} = ${maxCheck}`)
+              console.log(`[DEBUG]   Matches: ${matches}`)
+            }
+            
+            return matches
+          })
           
           if (matchingRange) {
             // Create unique key to prevent duplicates

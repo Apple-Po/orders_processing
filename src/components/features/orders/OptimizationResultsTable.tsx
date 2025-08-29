@@ -82,7 +82,9 @@ export default function OptimizationResultsTable({
     const groupedNumbers: Record<string, string[]> = {}
     
     results.forEach(result => {
-      const baseOrderId = result.orderId.replace(/-S\d+$/, '')
+      if (!result.orderId) return // Skip if orderId is undefined
+      
+      const baseOrderId: string = result.orderId.replace(/-S\d+$/, '')
       
       console.log(`🔍 DEBUG Order ${result.orderId}:`, {
         hasOptimalConfiguration: !!result.optimalConfiguration,
@@ -98,7 +100,7 @@ export default function OptimizationResultsTable({
       if (result.optimalConfiguration?.packages) {
         const shipmentNumbers = result.optimalConfiguration.packages
           .map(pkg => pkg.selectedShipping?.shipmentNumber)
-          .filter(num => num) // Remove undefined/empty values
+          .filter((num): num is string => Boolean(num)) // Remove undefined/empty values with proper type narrowing
         
         console.log(`🔍 Order ${result.orderId}: Found ${shipmentNumbers.length} shipment numbers:`, shipmentNumbers)
         

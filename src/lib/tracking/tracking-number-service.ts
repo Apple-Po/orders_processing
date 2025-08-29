@@ -44,7 +44,7 @@ export class TrackingNumberService {
           // Convert to JSON
           const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 })
           
-          console.log('Raw XLSX data:', jsonData)
+
           
           const trackingData: TrackingNumberData[] = []
           
@@ -65,10 +65,9 @@ export class TrackingNumberService {
             }
           }
           
-          console.log(`Parsed ${trackingData.length} tracking number records`)
+
           resolve(trackingData)
         } catch (error) {
-          console.error('Error parsing tracking number file:', error)
           reject(new Error('Failed to parse tracking number file'))
         }
       }
@@ -97,7 +96,43 @@ export class TrackingNumberService {
   }
 
   /**
-   * Get carrier code from shipment number or carrier name
+   * Get carrier code from tracking number pattern
+   */
+  public getCarrierCodeFromTrackingNumber(trackingNumber: string): string {
+    if (!trackingNumber) return 'YUN'
+    
+    const tracking = trackingNumber.toUpperCase().trim()
+    
+    // DHL tracking numbers: 10-12 digits, often start with numbers
+    if (/^\d{10,12}$/.test(tracking)) {
+      return 'DHL'
+    }
+    
+    // 4PX tracking numbers: start with 4PX or end with CN
+    if (tracking.startsWith('4PX') || tracking.endsWith('CN')) {
+      return '4PX'
+    }
+    
+    // YUN tracking numbers: often start with YT
+    if (tracking.startsWith('YT')) {
+      return 'YUN'
+    }
+    
+    // SF Express: often start with SF
+    if (tracking.startsWith('SF')) {
+      return 'SF'
+    }
+    
+    // China Post: various patterns, often contain CP or start with specific letters
+    if (tracking.includes('CP') || /^[CLRSE][A-Z]\d+/.test(tracking)) {
+      return 'CP'
+    }
+    
+    return 'YUN' // Default fallback
+  }
+
+  /**
+   * Get carrier code from shipment number or carrier name (legacy method)
    */
   public getCarrierCodeFromShipment(shipmentNumber: string): string {
     // Extract carrier code from shipment number pattern
@@ -135,7 +170,7 @@ export class TrackingNumberService {
         return 'YUN Express'
       case '4PX':
       case 'PX':
-        return '4PX Express'
+        return '4PX'
       case 'CP':
       case 'E':
         return 'China Post e-Packet'
@@ -158,7 +193,7 @@ export class TrackingNumberService {
       year: 'numeric'
     })
 
-    console.log(`Matching ${trackingData.length} tracking numbers with ${processedOrders.length} orders`)
+
 
     for (const tracking of trackingData) {
       // Find matching order(s) by shipment number
@@ -179,30 +214,30 @@ export class TrackingNumberService {
       })
 
       if (matchingOrders.length === 0) {
-        console.warn(`No matching order found for shipment: ${tracking.shipmentNumber}`)
+
         continue
       }
 
       // Process each matching order
       for (const order of matchingOrders) {
-        const carrierCode = this.getCarrierCodeFromShipment(tracking.shipmentNumber)
+        const carrierCode = this.getCarrierCodeFromTrackingNumber(tracking.trackingNumber)
         const trackingUrl = this.generateTrackingUrl(tracking.trackingNumber, carrierCode)
         const shippingMethod = this.getShippingMethod(carrierCode)
 
         exportItems.push({
           date: currentDate,
-          orderNumber: order.pOrderNumber || order.orderNumber || '',
+          orderNumber: order.originalData?.['Order #'] || order.pOrderNumber || '', // Use original Order # from CSV
           trackingNumber: tracking.trackingNumber,
           trackingUrl,
           carrierCode,
           shippingMethod
         })
 
-        console.log(`Matched: ${tracking.shipmentNumber} -> ${order.pOrderNumber} -> ${tracking.trackingNumber}`)
+
       }
     }
 
-    console.log(`Generated ${exportItems.length} tracking export items`)
+
     return exportItems
   }
 
@@ -210,10 +245,10 @@ export class TrackingNumberService {
    * Export tracking data to Excel format
    */
   public exportToXLSX(trackingItems: TrackingNumberExportItem[]): ArrayBuffer {
-    // Headers matching the sample format
+    // Headers matching the Excel screenshot format
     const headers = [
       'Date',           // Column A
-      'Order Number',   // Column B  
+      'Order Number',   // Column B (original order #)
       'Tracking Number', // Column C
       'Tracking URL',   // Column D
       'Carrier Code',   // Column E

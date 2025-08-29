@@ -24,13 +24,12 @@ export async function GET() {
       const data = await fs.readFile(RULES_FILE_PATH, 'utf8')
       const rules = JSON.parse(data) as CarrierRule[]
       return NextResponse.json(rules)
-    } catch (fileError) {
+    } catch {
       // File doesn't exist or is invalid, return empty array
-      console.log('Carrier rules file not found or invalid, returning empty array')
       return NextResponse.json([])
     }
-  } catch (error) {
-    console.error('Error reading carrier rules:', error)
+  } catch {
+    // Error reading carrier rules
     return NextResponse.json(
       { error: 'Failed to read carrier rules' },
       { status: 500 }
@@ -66,15 +65,15 @@ export async function POST(request: NextRequest) {
     // Write to file with pretty formatting
     await fs.writeFile(RULES_FILE_PATH, JSON.stringify(rules, null, 2), 'utf8')
     
-    console.log(`Saved ${rules.length} carrier rules to file`)
+
     
     return NextResponse.json({ 
       success: true, 
       message: `Saved ${rules.length} rules successfully`,
       count: rules.length 
     })
-  } catch (error) {
-    console.error('Error saving carrier rules:', error)
+  } catch {
+    // Error saving carrier rules
     return NextResponse.json(
       { error: 'Failed to save carrier rules' },
       { status: 500 }
@@ -116,8 +115,8 @@ export async function PUT(request: NextRequest) {
       success: true, 
       message: 'Rule updated successfully' 
     })
-  } catch (error) {
-    console.error('Error updating carrier rule:', error)
+  } catch {
+    // Error updating carrier rule
     return NextResponse.json(
       { error: 'Failed to update carrier rule' },
       { status: 500 }
@@ -158,8 +157,8 @@ export async function DELETE(request: NextRequest) {
       success: true, 
       message: 'Rule deleted successfully' 
     })
-  } catch (error) {
-    console.error('Error deleting carrier rule:', error)
+  } catch {
+    // Error deleting carrier rule
     return NextResponse.json(
       { error: 'Failed to delete carrier rule' },
       { status: 500 }

@@ -5,7 +5,7 @@ import { CyberCard } from '@/components/ui/cyber-card'
 import { CyberButton } from '@/components/ui/cyber-button'
 import { CyberSpinner } from '@/components/ui/cyber-loading'
 import { useDataStore } from '@/stores/data-store'
-import { Truck, Package, DollarSign, Globe, Scale, Clock, AlertTriangle, CheckCircle } from 'lucide-react'
+import { Truck, DollarSign, Globe, Scale, AlertTriangle, CheckCircle } from 'lucide-react'
 
 interface CarrierInfo {
   name: string

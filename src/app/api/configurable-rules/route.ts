@@ -42,7 +42,7 @@ export async function GET() {
       return NextResponse.json([])
     }
     
-    console.error('Error reading configurable rules:', error)
+    // Error reading configurable rules
     return NextResponse.json({ error: 'Failed to read rules' }, { status: 500 })
   }
 }
@@ -80,8 +80,8 @@ export async function POST(request: Request) {
     await fs.writeFile(RULES_FILE, JSON.stringify(updatedRules, null, 2))
     
     return NextResponse.json({ success: true, rules: updatedRules })
-  } catch (error) {
-    console.error('Error saving configurable rules:', error)
+  } catch {
+    // Error saving configurable rules
     return NextResponse.json({ error: 'Failed to save rules' }, { status: 500 })
   }
 }
@@ -124,8 +124,8 @@ export async function PUT(request: Request) {
     await fs.writeFile(RULES_FILE, JSON.stringify(rules, null, 2))
     
     return NextResponse.json({ success: true, rule: rules[ruleIndex] })
-  } catch (error) {
-    console.error('Error updating configurable rule:', error)
+  } catch {
+    // Error updating configurable rule
     return NextResponse.json({ error: 'Failed to update rule' }, { status: 500 })
   }
 } 

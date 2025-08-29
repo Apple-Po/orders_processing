@@ -14,7 +14,7 @@ export interface ValidationIssue {
   orderId: string
   pOrderNumber?: string
   type: 'error' | 'warning' | 'info'
-  category: 'contact' | 'address' | 'product' | 'shipping' | 'general' | 'seller'
+  category: 'contact' | 'address' | 'product' | 'shipping' | 'general' | 'seller' | 'porder_format'
   field: string
   message: string
   suggestion?: string
@@ -570,7 +570,7 @@ export class PostProcessingValidator {
           console.log('AutoFix: Original phone:', order['Shipping Phone'])
           
           // Apply contact substitution using special rules engine
-          const processedResult = this.specialRulesEngine.processOrder(order)
+          const processedResult = this.specialRulesEngine.processOrder(order as any)
           console.log('AutoFix: SpecialRulesEngine result:', processedResult)
           
           if (processedResult.appliedRules.includes('contact_substitution')) {

@@ -116,11 +116,9 @@ export const useCarrierSettingsStore = create<CarrierSettingsState>()(
                 lastSaved: new Date()
               })
             } else {
-              console.log('Carrier rules API response not ok, starting with empty rules')
               set({ rules: [], activeRulesCount: 0 })
             }
           } catch (error) {
-            console.error('Error loading carrier rules:', error)
             set({ error: error instanceof Error ? error.message : 'Unknown error loading rules' })
           } finally {
             set({ isLoading: false })
@@ -143,11 +141,9 @@ export const useCarrierSettingsStore = create<CarrierSettingsState>()(
               throw new Error(errorData.error || 'Failed to save rules to server')
             }
             
-            const result = await response.json()
-            console.log('Rules saved to server:', result.message)
+            await response.json()
             return true
           } catch (error) {
-            console.error('Error saving rules to server:', error)
             throw error
           }
         },
@@ -184,10 +180,7 @@ export const useCarrierSettingsStore = create<CarrierSettingsState>()(
               lastSaved: new Date()
             })
             
-            console.log('Rule added successfully:', newRule.name)
-            
           } catch (error) {
-            console.error('Error adding rule:', error)
             set({ error: error instanceof Error ? error.message : 'Unknown error adding rule' })
           } finally {
             set({ isLoading: false })
@@ -233,10 +226,7 @@ export const useCarrierSettingsStore = create<CarrierSettingsState>()(
               lastSaved: new Date()
             })
             
-            console.log('Rule updated successfully:', updatedRule.name)
-            
           } catch (error) {
-            console.error('Error updating rule:', error)
             set({ error: error instanceof Error ? error.message : 'Unknown error updating rule' })
           } finally {
             set({ isLoading: false })
@@ -261,10 +251,7 @@ export const useCarrierSettingsStore = create<CarrierSettingsState>()(
               lastSaved: new Date()
             })
             
-            console.log('Rule deleted successfully')
-            
           } catch (error) {
-            console.error('Error deleting rule:', error)
             set({ error: error instanceof Error ? error.message : 'Unknown error deleting rule' })
           } finally {
             set({ isLoading: false })
@@ -316,7 +303,6 @@ export const useCarrierSettingsStore = create<CarrierSettingsState>()(
             await get().saveRulesToServer([])
             set({ rules: [], activeRulesCount: 0, lastSaved: new Date() })
           } catch (error) {
-            console.error('Error deleting all rules:', error)
             set({ error: error instanceof Error ? error.message : 'Unknown error deleting all rules' })
           } finally {
             set({ isLoading: false })
@@ -341,7 +327,6 @@ export const useCarrierSettingsStore = create<CarrierSettingsState>()(
               lastSaved: new Date()
             })
           } catch (error) {
-            console.error('Error activating all rules:', error)
             set({ error: error instanceof Error ? error.message : 'Unknown error activating all rules' })
           } finally {
             set({ isLoading: false })
@@ -366,7 +351,6 @@ export const useCarrierSettingsStore = create<CarrierSettingsState>()(
               lastSaved: new Date()
             })
           } catch (error) {
-            console.error('Error deactivating all rules:', error)
             set({ error: error instanceof Error ? error.message : 'Unknown error deactivating all rules' })
           } finally {
             set({ isLoading: false })
@@ -417,7 +401,6 @@ export const useCarrierSettingsStore = create<CarrierSettingsState>()(
             return true
             
           } catch (error) {
-            console.error('Error importing rules:', error)
             set({ error: error instanceof Error ? error.message : 'Invalid JSON format or save error' })
             return false
           } finally {

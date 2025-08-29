@@ -27,7 +27,6 @@ export function isCarrierEnabled(carrierName: string, carrierPreferences?: UserS
   
   // If carrier not found in mapping, assume enabled
   if (!preferenceKey) {
-    console.warn(`Unknown carrier name: ${carrierName}`)
     return true
   }
 
@@ -54,12 +53,12 @@ export function getEnabledCarriers(carrierPreferences?: UserSettings['carrier_pr
   }
 
   const enabledKeys = Object.entries(carrierPreferences.enabled_carriers)
-    .filter(([key, enabled]) => enabled)
+    .filter(([, enabled]) => enabled)
     .map(([key]) => key)
 
   // Map preference keys back to carrier names
   return Object.entries(CARRIER_NAME_MAPPING)
-    .filter(([carrierName, key]) => enabledKeys.includes(key))
+    .filter(([, key]) => enabledKeys.includes(key))
     .map(([carrierName]) => carrierName)
 }
 
@@ -72,12 +71,12 @@ export function getDisabledCarriers(carrierPreferences?: UserSettings['carrier_p
   }
 
   const disabledKeys = Object.entries(carrierPreferences.enabled_carriers)
-    .filter(([key, enabled]) => !enabled)
+    .filter(([, enabled]) => !enabled)
     .map(([key]) => key)
 
   // Map preference keys back to carrier names
   return Object.entries(CARRIER_NAME_MAPPING)
-    .filter(([carrierName, key]) => disabledKeys.includes(key))
+    .filter(([, key]) => disabledKeys.includes(key))
     .map(([carrierName]) => carrierName)
 }
 

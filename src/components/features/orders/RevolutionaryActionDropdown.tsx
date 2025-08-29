@@ -192,7 +192,7 @@ const RevolutionaryActionDropdown = ({ result, onClose }: RevolutionaryActionDro
         {/* Footer Actions */}
         <div className="flex justify-between items-center p-6 border-t border-gray-600 bg-gray-800/50">
           <div className="text-sm text-gray-400">
-            💡 Tip: Click "Compare All" to see why this configuration was selected
+            💡 Tip: Click &quot;Compare All&quot; to see why this configuration was selected
           </div>
           <div className="flex gap-3">
             <button
@@ -239,7 +239,7 @@ const TabButton = ({ active, onClick, icon, label, description }: {
 const SummaryView = ({ analysis, result, formatPrice }: { 
   analysis: ShippingAnalysis; 
   result: OptimizationResult;
-  formatPrice: (price: number) => { usd: number; rmb: number; display: string };
+  formatPrice: (price: number, smallerRmb?: boolean, baseSize?: string) => { usd: number; rmb: number; display: string; displayHtml: string };
 }) => {
   // Ensure analysis and totalCost are valid
   const totalCost = analysis?.totalCost || 0
@@ -295,7 +295,7 @@ const SummaryView = ({ analysis, result, formatPrice }: {
 const DetailedView = ({ analysis, result, formatPrice }: { 
   analysis: ShippingAnalysis; 
   result: OptimizationResult;
-  formatPrice: (price: number) => { usd: number; rmb: number; display: string };
+  formatPrice: (price: number, smallerRmb?: boolean, baseSize?: string) => { usd: number; rmb: number; display: string; displayHtml: string };
 }) => (
   <div className="space-y-6">
     {/* Package Details */}
@@ -326,7 +326,7 @@ const DetailedView = ({ analysis, result, formatPrice }: {
 // Comparison View Component
 const ComparisonView = ({ analyses, formatPrice }: { 
   analyses: ShippingAnalysis[];
-  formatPrice: (price: number) => { usd: number; rmb: number; display: string };
+  formatPrice: (price: number, smallerRmb?: boolean, baseSize?: string) => { usd: number; rmb: number; display: string; displayHtml: string };
 }) => {
   // Sort analyses to put selected/approved one first
   const sortedAnalyses = [...analyses].sort((a, b) => {
@@ -395,7 +395,7 @@ const PackageVisualization = ({ combination }: { combination: OptimizedConfigura
 
 const ShippingOptionCard = ({ option, formatPrice, smallerRmb = false }: { 
   option: any;
-  formatPrice: (price: number, smallerRmb?: boolean) => { usd: number; rmb: number; display: string; displayHtml?: string };
+  formatPrice: (price: number, smallerRmb?: boolean, baseSize?: string) => { usd: number; rmb: number; display: string; displayHtml: string };
   smallerRmb?: boolean;
 }) => (
   <div className="bg-green-900/20 border border-green-500/30 rounded-lg p-4">
@@ -430,7 +430,7 @@ const ShippingOptionCard = ({ option, formatPrice, smallerRmb = false }: {
 const SmartInsights = ({ analysis, result, formatPrice, smallerRmb = false }: { 
   analysis: ShippingAnalysis; 
   result: OptimizationResult;
-  formatPrice: (price: number, smallerRmb?: boolean, baseSize?: string) => { usd: number; rmb: number; display: string; displayHtml?: string };
+  formatPrice: (price: number, smallerRmb?: boolean, baseSize?: string) => { usd: number; rmb: number; display: string; displayHtml: string };
   smallerRmb?: boolean;
 }) => {
   const insights = []
@@ -497,7 +497,7 @@ const SmartInsights = ({ analysis, result, formatPrice, smallerRmb = false }: {
 const PackageDetailCard = ({ package: pkg, index, formatPrice }: { 
   package: any; 
   index: number;
-  formatPrice?: (price: number) => { usd: number; rmb: number; display: string };
+  formatPrice?: (price: number, smallerRmb?: boolean, baseSize?: string) => { usd: number; rmb: number; display: string; displayHtml: string };
 }) => (
   <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-600">
     <div className="flex justify-between items-center mb-3">
@@ -517,7 +517,7 @@ const PackageDetailCard = ({ package: pkg, index, formatPrice }: {
 
 const DetailedShippingCard = ({ option, formatPrice, smallerRmb = false }: { 
   option: any;
-  formatPrice: (price: number, smallerRmb?: boolean, baseSize?: string) => { usd: number; rmb: number; display: string; displayHtml?: string };
+  formatPrice: (price: number, smallerRmb?: boolean, baseSize?: string) => { usd: number; rmb: number; display: string; displayHtml: string };
   smallerRmb?: boolean;
 }) => (
   <div className={`p-3 rounded-lg border ${
@@ -551,7 +551,7 @@ const DetailedShippingCard = ({ option, formatPrice, smallerRmb = false }: {
 
 const CostBreakdownSection = ({ analysis, formatPrice, smallerRmb = false }: { 
   analysis: ShippingAnalysis;
-  formatPrice: (price: number, smallerRmb?: boolean, baseSize?: string) => { usd: number; rmb: number; display: string; displayHtml?: string };
+  formatPrice: (price: number, smallerRmb?: boolean, baseSize?: string) => { usd: number; rmb: number; display: string; displayHtml: string };
   smallerRmb?: boolean;
 }) => (
   <div>
@@ -598,7 +598,7 @@ const CostBreakdownSection = ({ analysis, formatPrice, smallerRmb = false }: {
 const ComparisonCard = ({ analysis, rank, formatPrice }: { 
   analysis: ShippingAnalysis; 
   rank: number;
-  formatPrice: (price: number) => { usd: number; rmb: number; display: string };
+  formatPrice: (price: number, smallerRmb?: boolean, baseSize?: string) => { usd: number; rmb: number; display: string; displayHtml: string };
 }) => {
   const [showPackageOptions, setShowPackageOptions] = useState<{ [key: number]: boolean }>({})
   const [packageTableHeights, setPackageTableHeights] = useState<{ [key: number]: number }>({})

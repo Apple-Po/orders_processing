@@ -79,7 +79,6 @@ export const useSettingsStore = create<SettingsState>()(
 
         // Load settings from JSON file
         loadSettings: async () => {
-          console.log('Settings Store - Loading settings, current hs_code_formats:', get().hs_code_formats);
           set({ isLoading: true, error: null });
           
           try {
@@ -100,11 +99,9 @@ export const useSettingsStore = create<SettingsState>()(
               }
             } else {
               // File doesn't exist, use default settings
-              console.log('Settings file not found, using defaults');
               set({ ...defaultSettings });
             }
           } catch (error) {
-            console.error('Error loading settings:', error);
             set({ error: error instanceof Error ? error.message : 'Unknown error' });
           } finally {
             set({ isLoading: false });
@@ -158,10 +155,7 @@ export const useSettingsStore = create<SettingsState>()(
               lastSaved: new Date()
             });
             
-            console.log('Settings saved successfully');
-            
           } catch (error) {
-            console.error('Error saving settings:', error);
             set({ error: error instanceof Error ? error.message : 'Unknown error' });
           } finally {
             set({ isLoading: false });

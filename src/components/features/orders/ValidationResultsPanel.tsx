@@ -10,7 +10,7 @@ export interface ValidationIssue {
   orderId: string
   pOrderNumber?: string
   type: 'error' | 'warning' | 'info'
-  category: 'contact' | 'address' | 'product' | 'shipping' | 'general'
+  category: 'contact' | 'address' | 'product' | 'shipping' | 'general' | 'seller' | 'porder_format'
   field: string
   message: string
   suggestion?: string
@@ -57,7 +57,8 @@ const CATEGORY_ICONS = {
   product: '📦', 
   shipping: '🚚',
   general: '⚠️',
-  seller: '👤'
+  seller: '👤',
+  porder_format: '🏷️'
 }
 
 export default function ValidationResultsPanel({
@@ -208,20 +209,24 @@ export default function ValidationResultsPanel({
         )}
 
         {/* Search and Filter Controls */}
-        <TableControls
-          searchValue={searchTerm}
-          onSearchChange={setSearchTerm}
-          searchPlaceholder="Search orders, P.Order#, or issues..."
-          filterValue={filterType}
-          onFilterChange={(value) => setFilterType(value as 'all' | 'error' | 'warning')}
-          filterOptions={[
-            { value: 'all', label: 'All Types' },
-            { value: 'error', label: 'Errors Only' },
-            { value: 'warning', label: 'Warnings Only' }
-          ]}
-          resultCount={filteredIssues.length}
-          totalCount={validationSummary.totalIssues}
-          additionalFilters={
+        <div className="flex flex-col sm:flex-row gap-4 mb-4">
+          <div className="flex-1">
+            <TableControls
+              searchValue={searchTerm}
+              onSearchChange={setSearchTerm}
+              searchPlaceholder="Search orders, P.Order#, or issues..."
+              filterValue={filterType}
+              onFilterChange={(value) => setFilterType(value as 'all' | 'error' | 'warning')}
+              filterOptions={[
+                { value: 'all', label: 'All Types' },
+                { value: 'error', label: 'Errors Only' },
+                { value: 'warning', label: 'Warnings Only' }
+              ]}
+              resultCount={filteredIssues.length}
+              totalCount={validationSummary.totalIssues}
+            />
+          </div>
+          <div className="flex-shrink-0">
             <select
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value as any)}
@@ -232,9 +237,12 @@ export default function ValidationResultsPanel({
               <option value="address">Address</option>
               <option value="product">Product</option>
               <option value="shipping">Shipping</option>
+              <option value="general">General</option>
+              <option value="seller">Seller</option>
+              <option value="porder_format">P.Order Format</option>
             </select>
-          }
-        />
+          </div>
+        </div>
 
         {/* Issues List */}
         <div>
