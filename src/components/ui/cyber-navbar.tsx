@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useSession, signOut } from 'next-auth/react';
 import { cn } from '@/lib/utils';
 import { 
   Home, 
@@ -13,7 +14,10 @@ import {
   FileText,
   Menu,
   X,
-  Zap
+  Zap,
+  LogOut,
+  Shield,
+  User
 } from 'lucide-react';
 
 interface NavItem {
@@ -74,17 +78,34 @@ export const CyberNavbar = React.forwardRef<HTMLDivElement, CyberNavbarProps>(
     ...props 
   }, ref) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const [showUserMenu, setShowUserMenu] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const pathname = usePathname();
+    const { data: session, status } = useSession();
+
+    const handleSignOut = async () => {
+      await signOut({ callbackUrl: '/auth/signin' });
+    };
 
     useEffect(() => {
       const handleScroll = () => {
         setScrolled(window.scrollY > 10);
       };
 
+      const handleClickOutside = (event: MouseEvent) => {
+        if (showUserMenu && !(event.target as Element).closest('.user-menu')) {
+          setShowUserMenu(false);
+        }
+      };
+
       window.addEventListener('scroll', handleScroll);
-      return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
+      document.addEventListener('click', handleClickOutside);
+      
+      return () => {
+        window.removeEventListener('scroll', handleScroll);
+        document.removeEventListener('click', handleClickOutside);
+      };
+    }, [showUserMenu]);
 
     return (
       <nav
@@ -172,7 +193,7 @@ export const CyberNavbar = React.forwardRef<HTMLDivElement, CyberNavbarProps>(
               })}
             </div>
 
-            {/* Activity Indicator & Mobile Menu Button */}
+            {/* Activity Indicator, User Menu & Mobile Menu Button */}
             <div className="flex items-center space-x-4">
               {/* Activity Indicator */}
               {showActivity && (
@@ -181,6 +202,40 @@ export const CyberNavbar = React.forwardRef<HTMLDivElement, CyberNavbarProps>(
                   <span className="text-cyber-sm text-text-secondary">
                     {activityCount} active
                   </span>
+                </div>
+              )}
+
+              {/* User Menu */}
+              {session && (
+                <div className="relative user-menu">
+                  <button
+                    onClick={() => setShowUserMenu(!showUserMenu)}
+                    className="hidden md:flex items-center space-x-2 px-3 py-2 rounded-cyber-md bg-cyber-surface/20 hover:bg-cyber-blue/10 text-text-primary hover:text-cyber-blue transition-all duration-300"
+                  >
+                    <User className="w-4 h-4" />
+                    <span className="text-cyber-sm font-medium">{session.user?.name}</span>
+                    {session.user && (session.user as any).role === 'admin' && (
+                      <Shield className="w-3 h-3 text-cyber-magenta" />
+                    )}
+                  </button>
+
+                  {/* User Dropdown */}
+                  {showUserMenu && (
+                    <div className="absolute right-0 top-full mt-2 w-48 bg-cyber-dark/95 backdrop-blur-cyber border border-cyber-blue/20 rounded-cyber-md shadow-cyber-glow-md z-50">
+                      <div className="p-2">
+                        <div className="px-3 py-2 text-cyber-xs text-text-muted border-b border-cyber-surface/30">
+                          {session.user?.email}
+                        </div>
+                        <button
+                          onClick={handleSignOut}
+                          className="w-full flex items-center space-x-2 px-3 py-2 text-cyber-sm text-text-primary hover:bg-cyber-surface/20 hover:text-red-400 rounded-cyber-sm transition-all duration-300"
+                        >
+                          <LogOut className="w-4 h-4" />
+                          <span>Sign Out</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 

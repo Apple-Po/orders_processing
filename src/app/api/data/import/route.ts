@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getImportConfig, type ImportDataType } from './configs';
 import { parseCSV } from '@/lib/utils/csv-utils';
+import { withAuth, validateFileUpload, sanitizeFilePath, logSecurityEvent } from '@/lib/auth/api-middleware';
 import fs from 'fs/promises';
 import path from 'path';
 
@@ -22,7 +23,7 @@ interface ImportResponse {
   previewData?: any[];
 }
 
-export async function POST(request: NextRequest): Promise<NextResponse<ImportResponse>> {
+export const POST = withAuth(async (request) => {
   try {
     const formData = await request.formData();
     const file = formData.get('file') as File;
@@ -30,9 +31,25 @@ export async function POST(request: NextRequest): Promise<NextResponse<ImportRes
     const preview = formData.get('preview') === 'true';
 
     if (!file) {
+      logSecurityEvent('FILE_UPLOAD_NO_FILE', { dataType }, request);
       return NextResponse.json({
         success: false,
         message: 'No file provided'
+      }, { status: 400 });
+    }
+
+    // Validate file upload
+    const fileValidation = validateFileUpload(file);
+    if (!fileValidation.valid) {
+      logSecurityEvent('FILE_UPLOAD_INVALID', { 
+        fileName: file.name, 
+        fileSize: file.size, 
+        fileType: file.type, 
+        error: fileValidation.error 
+      }, request);
+      return NextResponse.json({
+        success: false,
+        message: fileValidation.error
       }, { status: 400 });
     }
 
@@ -165,8 +182,23 @@ export async function POST(request: NextRequest): Promise<NextResponse<ImportRes
       });
     }
 
-    // Create backup of existing data
-    const filePath = path.join(process.cwd(), config.filePath);
+    // Create backup of existing data with sanitized path
+    const sanitizedConfigPath = sanitizeFilePath(config.filePath);
+    const filePath = path.join(process.cwd(), sanitizedConfigPath);
+    
+    // Ensure the file path is within the expected directory
+    const allowedBasePath = path.join(process.cwd(), 'storage', 'data');
+    const resolvedPath = path.resolve(filePath);
+    if (!resolvedPath.startsWith(allowedBasePath)) {
+      logSecurityEvent('PATH_TRAVERSAL_ATTEMPT', { 
+        configPath: config.filePath, 
+        resolvedPath 
+      }, request);
+      return NextResponse.json({
+        success: false,
+        message: 'Invalid file path'
+      }, { status: 400 });
+    }
     let existingData: any = null;
     
     try {
@@ -189,6 +221,13 @@ export async function POST(request: NextRequest): Promise<NextResponse<ImportRes
       if (config.dataType.endsWith('-express') || ['yun', 'dhl', 'china-post', '4px'].includes(config.dataType)) {
         await regenerateAllCarriersFile();
       }
+
+      // Log successful import
+      logSecurityEvent('DATA_IMPORT_SUCCESS', {
+        dataType,
+        recordCount: validData.length,
+        userId: request.user?.id
+      }, request);
 
       return NextResponse.json({
         success: true,
@@ -218,12 +257,13 @@ export async function POST(request: NextRequest): Promise<NextResponse<ImportRes
 
   } catch (error) {
     console.error('Import API error:', error);
+    logSecurityEvent('IMPORT_API_ERROR', { error: String(error) }, request);
     return NextResponse.json({
       success: false,
       message: 'Internal server error during import'
     }, { status: 500 });
   }
-}
+}, { requireAdmin: true });
 
 // Helper function to regenerate the combined carriers file
 async function regenerateAllCarriersFile() {
@@ -264,7 +304,7 @@ async function regenerateAllCarriersFile() {
 }
 
 // GET endpoint to retrieve import configurations
-export async function GET() {
+export const GET = withAuth(async (request) => {
   try {
     const { getImportConfigsByCategory } = await import('./configs');
     const configs = getImportConfigsByCategory();
@@ -280,4 +320,4 @@ export async function GET() {
       message: 'Failed to retrieve import configurations'
     }, { status: 500 });
   }
-}
+}, { requireAdmin: true });

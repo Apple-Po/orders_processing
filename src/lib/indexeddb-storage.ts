@@ -1,5 +1,6 @@
 import { OrderRow } from '@/components/features/orders/CsvUploader'
 import { POrderGenerationResult } from './porder-generator'
+import { SecureStorage, DataSanitizer } from './security/client-encryption'
 
 interface StoredProcessingSession {
   id: string
@@ -107,13 +108,17 @@ class IndexedDBStorage {
     const sessionId = `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
     const timestamp = new Date()
 
+    // Sanitize sensitive data before storage
+    const sanitizedOrders = DataSanitizer.removeSensitiveFields(originalOrders, ['email', 'phone'])
+    const sanitizedResult = DataSanitizer.removeSensitiveFields(processingResult, ['email', 'phone'])
+
     const session: StoredProcessingSession = {
       id: sessionId,
       timestamp,
       processingDate,
       processingDateLabel,
-      originalOrders,
-      processingResult,
+      originalOrders: sanitizedOrders,
+      processingResult: sanitizedResult,
       uploadFileName,
       notes
     }
@@ -445,16 +450,21 @@ class IndexedDBStorage {
       throw new Error('Database not initialized')
     }
 
-    return new Promise((resolve, reject) => {
-      const transaction = this.db!.transaction(['processingSessions'], 'readwrite')
-      const store = transaction.objectStore('processingSessions')
-      const request = store.clear()
+    // Also clear encrypted localStorage data
+    await SecureStorage.clear()
 
-      request.onerror = () => {
+    return new Promise((resolve, reject) => {
+      const transaction = this.db!.transaction(['processingSessions', 'exportHistory'], 'readwrite')
+      
+      // Clear all object stores
+      transaction.objectStore('processingSessions').clear()
+      transaction.objectStore('exportHistory').clear()
+
+      transaction.onerror = () => {
         reject(new Error('Failed to clear all data'))
       }
 
-      request.onsuccess = () => {
+      transaction.oncomplete = () => {
         resolve()
       }
     })
@@ -481,8 +491,11 @@ class IndexedDBStorage {
     // Clear existing history first
     await store.clear()
     
+    // Sanitize export history before storage
+    const sanitizedHistory = DataSanitizer.removeSensitiveFields(history, ['email', 'phone', 'address'])
+    
     // Add all history items
-    for (const item of history) {
+    for (const item of sanitizedHistory) {
       await store.add(item)
     }
   }

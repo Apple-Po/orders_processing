@@ -60,7 +60,8 @@
       "Bash(del convert-4px-prices.js)",
       "Bash(del:*)",
       "WebSearch",
-      "Read(c:\\Users\\Admin\\Downloads/**)"
+      "Read(c:\\Users\\Admin\\Downloads/**)",
+      "Bash(npm install:*)"
     ],
     "deny": [
       "Bash(git:*)",

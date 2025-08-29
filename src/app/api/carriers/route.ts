@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { withAuth, sanitizeFilePath } from '@/lib/auth/api-middleware'
 import * as fs from 'fs'
 import * as path from 'path'
 
@@ -22,7 +23,7 @@ interface CarrierData {
   data: CarrierPricing[]
 }
 
-export async function GET(request: NextRequest) {
+export const GET = withAuth(async (request) => {
   try {
     const carriersPath = path.join(process.cwd(), 'storage', 'data', 'carriers')
     
@@ -65,11 +66,11 @@ export async function GET(request: NextRequest) {
       { status: 500 }
     )
   }
-}
+});
 
-export async function POST(request: NextRequest) {
+export const POST = withAuth(async (request) => {
   return NextResponse.json(
     { error: 'Method not allowed' }, 
     { status: 405 }
   )
-} 
+}, { requireAdmin: true }); 
