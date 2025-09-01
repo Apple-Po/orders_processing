@@ -803,24 +803,8 @@ export class DianxiaomiExporter {
     let declaredWeightG = 500 // Default fallback weight
     
     try {
-      // First, normalize the product type using the product type mappings
-      let normalizedProductType = item.productType
-      
-      // Apply product type mappings (e.g., "Classicvibecap" → "Classiccaps")
-      const productTypeMappings = await this.loadProductTypeMappings()
-      
-      // Convert array format to lookup map
-      const mappingLookup: { [key: string]: string } = {}
-      productTypeMappings.forEach(mapping => {
-        mapping.aliases.forEach(alias => {
-          mappingLookup[alias] = mapping.canonical_name
-        })
-      })
-      
-      if (mappingLookup[item.productType]) {
-        normalizedProductType = mappingLookup[item.productType]
-        console.log(`🔄 Mapped product type: "${item.productType}" → "${normalizedProductType}"`)
-      }
+      // First, normalize the product type using the proper normalization method
+      const normalizedProductType = await this.normalizeProductType(item.productType)
       
       // Normalize the size (database uses "One size" not "One Size")
       let normalizedSize = item.size
