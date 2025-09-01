@@ -1,15 +1,29 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getToken } from 'next-auth/jwt'
-import { RateLimiterMemory } from 'rate-limiter-flexible'
+// Simple in-memory rate limiter to avoid dependency issues
+const requestCounts = new Map<string, { count: number; resetTime: number }>()
 
-// Rate limiter configuration
-const rateLimiter = new RateLimiterMemory({
-  keyGenerator: (req: NextRequest) => {
-    return req.ip || req.headers.get('x-forwarded-for') || 'unknown'
-  },
-  points: parseInt(process.env.RATE_LIMIT_REQUESTS_PER_MINUTE || '100'),
-  duration: 60, // 1 minute
-})
+const simpleRateLimiter = {
+  consume: async (key: string) => {
+    const now = Date.now()
+    const windowMs = 60 * 1000 // 1 minute
+    const maxRequests = parseInt(process.env.RATE_LIMIT_REQUESTS_PER_MINUTE || '100')
+    
+    const current = requestCounts.get(key)
+    
+    if (!current || now > current.resetTime) {
+      requestCounts.set(key, { count: 1, resetTime: now + windowMs })
+      return
+    }
+    
+    if (current.count >= maxRequests) {
+      const retryAfter = current.resetTime - now
+      throw { msBeforeNext: retryAfter }
+    }
+    
+    current.count++
+  }
+}
 
 export interface AuthenticatedRequest extends NextRequest {
   user?: {
@@ -32,8 +46,8 @@ export async function withAuth(
       // Rate limiting (unless skipped)
       if (!options.skipRateLimit) {
         try {
-          await rateLimiter.consume(req.ip || 'unknown')
-        } catch (rateLimiterRes) {
+          await simpleRateLimiter.consume(req.ip || 'unknown')
+        } catch (rateLimiterRes: any) {
           return NextResponse.json(
             { 
               success: false, 

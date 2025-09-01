@@ -2,7 +2,7 @@ import { OrderRow } from '@/components/features/orders/CsvUploader'
 import { PackageWeightCalculator, createPackageWeightCalculator } from './package-weight-calculator'
 import { PackageConfigurationGenerator, PackageConfiguration } from './package-configuration-generator'
 import { SpecialRulesEngine, ProcessedOrderData, defaultSpecialRulesEngine } from './special-rules-engine'
-import { CombinatorialPackageConfiguration } from './combinatorial-package-generator'
+import { CombinatorialPackageConfiguration, CombinatorialPackageGenerator } from './combinatorial-package-generator'
 import { CarrierAvailabilityEngine } from './carrier-availability-engine'
 import { dynamicShippingEngine, ShippingResult, PackageShippingOptions } from './dynamic-shipping-engine'
 import { ShipmentNumberGenerator } from './shipment-number-generator'
@@ -121,7 +121,6 @@ export class CostOptimizationEngine {
       })
 
       // Initialize combinatorial package generator for comprehensive analysis
-      const { CombinatorialPackageGenerator } = await import('./combinatorial-package-generator')
       this.combinatorialGenerator = new CombinatorialPackageGenerator(this.weightCalculator)
 
       // Initialize dynamic shipping engine

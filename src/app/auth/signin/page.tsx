@@ -84,7 +84,7 @@ export default function SignIn() {
                     className="block w-full pl-10 pr-3 py-3 border border-cyber-surface bg-cyber-surface/20 rounded-cyber-md 
                              text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-cyber-blue 
                              focus:border-transparent"
-                    placeholder="admin@yeswefulfill.com"
+                    placeholder="orders@yeswefulfill.com"
                     required
                   />
                 </div>
@@ -133,11 +133,6 @@ export default function SignIn() {
               {isLoading ? 'Authenticating...' : 'Sign In'}
             </CyberButton>
 
-            <div className="text-center">
-              <p className="text-cyber-xs text-text-muted">
-                Default credentials: admin@yeswefulfill.com / SecurePassword123!
-              </p>
-            </div>
           </form>
         </CyberCard>
       </div>
