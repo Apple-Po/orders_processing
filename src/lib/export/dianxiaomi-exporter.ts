@@ -144,6 +144,13 @@ export class DianxiaomiExporter {
     
     console.log(`🔍 DianxiaomiExporter: Starting export with ${processedOrders.length} processed orders`)
     console.log(`🔍 DianxiaomiExporter: Using exchange rate: ${exchangeRate} (RMB to USD)`)
+    console.log(`🚨 EXPORT ENTRY POINT: Processing ${processedOrders.length} orders for export`)
+    
+    // DIAGNOSTIC: Log all processed orders
+    console.log(`🔍 DIAGNOSTIC: All processed orders:`)
+    processedOrders.forEach((order, index) => {
+      console.log(`  ${index + 1}. P.Order#: "${order.pOrderNumber}" | Original Order#: "${(order.originalData as any)?.['Order #'] || 'N/A'}" | Has optimization: ${!!order.optimizationResult} | Has packages: ${order.optimizationResult?.optimalConfiguration?.packages?.length || 0}`)
+    })
     
     // Helper function to convert RMB to USD
     const convertRmbToUsd = (rmbAmount: number): number => {
@@ -166,7 +173,26 @@ export class DianxiaomiExporter {
       packageIndex?: number
     }> = []
 
+    // Per-shipment deduplication to prevent duplicates within each shipment
+    const shipmentDeduplicationMap = new Map<string, Set<string>>()
+    
+    // Track used original items to ensure each gets matched only once
+    const usedOriginalItemIndices = new Set<string>()
+
+    // DIAGNOSTIC: Track order processing stats
+    let ordersWithPackages = 0
+    let ordersWithoutPackages = 0
+    let ordersSkipped = 0
+    let itemsAdded = 0
+
     for (const order of processedOrders) {
+      // DIAGNOSTIC: Check for missing P.Order# early
+      if (!order.pOrderNumber) {
+        console.error(`❌ DIAGNOSTIC: Order SKIPPED - Missing P.Order# for original order: "${(order.originalData as any)?.['Order #'] || 'Unknown'}"`)
+        ordersSkipped++
+        continue
+      }
+
       // Extract order items
       const orderItems = await this.extractOrderItems(order)
       console.log(`🔍 Total extracted items for ${order.pOrderNumber}: ${orderItems.length}`)
@@ -182,109 +208,172 @@ export class DianxiaomiExporter {
       
       // Check if this order has split packages with individual shipment numbers
       const optimizationResult = order.optimizationResult
-      const hasMultiplePackages = optimizationResult?.optimalConfiguration?.packages?.length > 1
+      const packages = optimizationResult?.optimalConfiguration?.packages || []
       
-      if (hasMultiplePackages && optimizationResult?.optimalConfiguration?.packages) {
-        // Use the actual package assignments from optimization result
-        const packages = optimizationResult.optimalConfiguration.packages
-
-        console.log(`🔍 Split package detected for ${order.pOrderNumber}:`, {
-          packagesCount: packages.length,
-          itemsCount: orderItems.length
-        })
-
-        // Create a global tracking set across all packages to prevent duplication
-        const globalUsedOrderItems = new Set<string>()
-        
-        // Map each package's items to their corresponding shipment numbers
+      // SIMPLIFIED: Use optimization results directly
+      console.log(`🔍 ${order.pOrderNumber}: Processing ${packages.length} packages with ${orderItems.length} items`)
+      console.log(`🔍 Package details:`, packages.map((pkg: any, i: number) => ({
+        index: i,
+        shipment: pkg.selectedShipping?.shipmentNumber,
+        carrier: pkg.selectedShipping?.carrier,
+        itemsCount: pkg.items?.length || 0
+      })))
+      
+      console.log(`🔍 ${order.pOrderNumber}: Checking packages.length=${packages.length}`)
+      
+      if (packages.length > 0) {
+        ordersWithPackages++
+        // Use packages directly from optimization - each package has its own items and shipment number
         packages.forEach((pkg: any, packageIndex: number) => {
           const shipmentNumber = pkg.selectedShipping?.shipmentNumber
+          const packageItems = pkg.items || []
+          
+          console.log(`🔍 Package ${packageIndex + 1}: shipment=${shipmentNumber}, items=${packageItems.length}`)
+          
           if (!shipmentNumber) {
-            console.warn(`⚠️ No shipment number found in package ${packageIndex + 1} selectedShipping!`)
-            return
+            console.warn(`❌ ${order.pOrderNumber}: Package ${packageIndex + 1} missing shipment number - using fallback`)
+            // Use fallback shipment number instead of skipping
+            pkg.selectedShipping = pkg.selectedShipping || {}
+            pkg.selectedShipping.shipmentNumber = order.optimizedShipping?.shipmentNumber || `${order.pOrderNumber}-PKG${packageIndex + 1}`
           }
-
-          console.log(`🔍 Package ${packageIndex + 1} has ${pkg.items?.length || 0} items with shipment ${shipmentNumber}`)
-
-          // Process each item that belongs to this specific package
-          if (pkg.items && Array.isArray(pkg.items)) {
-            pkg.items.forEach((packageItem: any, itemIndex: number) => {
-              // Get the order data from the package item
+          if (packageItems.length === 0) {
+            console.warn(`❌ ${order.pOrderNumber}: Package ${packageIndex + 1} SKIPPED - no items`)
+          }
+          
+          const finalShipmentNumber = pkg.selectedShipping?.shipmentNumber
+          if (finalShipmentNumber && packageItems.length > 0) {
+            // Use items DIRECTLY from the package (as assigned by optimization)
+            packageItems.forEach((packageItem: any, itemIndex: number) => {
+              // Extract basic item data from the package item
               const orderData = packageItem.order || packageItem
-              const originalOrderNumber = orderData['Order #'] || orderData.orderNumber || ''
+              const sku = orderData.SKU || orderData.sku || ''
+              const quantity = parseInt(orderData.Quantity) || 1
               const productType = orderData['Product Type'] || ''
+              const color = orderData.Color || ''
               const size = orderData['Eu SIZE'] || ''
               
-              console.log(`🔍 Package ${packageIndex + 1}, Item ${itemIndex + 1}: Processing ${originalOrderNumber} (${productType}, ${size})`)
+              // Skip Stickers as they are handled as package inserts
+              if (productType === 'Stickers') {
+                console.log(`🔍 SKIPPING Stickers item in package: ${sku} - will be added as package insert`)
+                return
+              }
               
-              // Find the most specific matching order item that hasn't been used yet
-              const matchingOrderItem = orderItems.find(orderItem => {
-                // Skip if already used globally
-                if (globalUsedOrderItems.has(orderItem.sku)) {
-                  return false
+              // Log item processing for debugging
+              console.log(`🔍 Processing package item: ${sku} (${productType}, ${size}) in shipment ${finalShipmentNumber}`)
+              
+              // FIND THE NEXT UNUSED MATCHING ORIGINAL ITEM to get the correct unique P.Order#
+              let matchingOriginalItem = null
+              const orderKey = order.pOrderNumber
+              
+              for (let i = 0; i < orderItems.length; i++) {
+                const origItem = orderItems[i]
+                const itemKey = `${orderKey}-${i}` // Unique key per order per item index
+                
+                if (
+                  origItem.sku === sku &&
+                  origItem.productType === productType &&
+                  origItem.color === color &&
+                  origItem.size === size &&
+                  origItem.quantity === quantity &&
+                  !usedOriginalItemIndices.has(itemKey)
+                ) {
+                  matchingOriginalItem = origItem
+                  usedOriginalItemIndices.add(itemKey)
+                  console.log(`🔍 Matched package item to original item ${i} (P.Order# ${origItem.sku})`)
+                  break
                 }
-                
-                console.log(`🔍 Checking ${orderItem.sku} against package item ${originalOrderNumber} (${productType}, ${size})`)
-                
-                // Match by exact product type and size combination
-                const productMatches = orderItem.productType.toLowerCase() === productType.toLowerCase()
-                const sizeMatches = orderItem.size === size.toString()
-                
-                // Only match if both product type AND size match exactly
-                if (productMatches && sizeMatches) {
-                  console.log(`🔍 ✅ Exact match: ${orderItem.sku} (${orderItem.productType}, ${orderItem.size})`)
-                  return true
-                }
-                
-                return false
-              })
-
-              if (matchingOrderItem) {
-                console.log(`🔍 ✅ FINAL: Package ${packageIndex + 1}, Item ${itemIndex + 1}: ${matchingOrderItem.sku} → Shipment ${shipmentNumber}`)
-                
-                // Mark this order item as used globally to prevent any duplication
-                globalUsedOrderItems.add(matchingOrderItem.sku)
-
-                allItems.push({
-                  order,
-                  item: matchingOrderItem,
-                  shipmentNumber,
-                  countryCode,
-                  packageIndex
-                })
-              } else {
-                console.warn(`⚠️ Could not match package item to order item:`, {
-                  packageItemOrder: originalOrderNumber,
+              }
+              
+              if (!matchingOriginalItem) {
+                console.warn(`⚠️ ${order.pOrderNumber}: Could not find unused matching original item for ${sku} (${productType}, ${size}) - using package item data`)
+                // Instead of skipping, create a synthetic original item from package data
+                matchingOriginalItem = {
+                  sku,
                   productType,
                   size,
-                  remainingOrderItems: orderItems.filter(item => !globalUsedOrderItems.has(item.sku)).map(i => ({ sku: i.sku, productType: i.productType, size: i.size }))
-                })
+                  color,
+                  quantity,
+                  unitPrice: 0 // Will be calculated later
+                }
               }
+              
+              // Create unique key for per-shipment deduplication
+              const itemKey = `${sku}-${productType}-${color}-${size}-${quantity}`
+              
+              // Initialize deduplication set for this shipment if not exists
+              if (!shipmentDeduplicationMap.has(shipmentNumber)) {
+                shipmentDeduplicationMap.set(shipmentNumber, new Set<string>())
+              }
+              
+              const shipmentItemsSet = shipmentDeduplicationMap.get(shipmentNumber)!
+              
+              if (shipmentItemsSet.has(itemKey)) {
+                console.log(`🔍 ⚠️ SKIPPING SHIPMENT DUPLICATE: ${sku} (${productType}, ${size}) already in shipment ${shipmentNumber}`)
+                return // Skip this item
+              }
+              
+              shipmentItemsSet.add(itemKey)
+              console.log(`🔍 ✅ PACKAGE-TO-ORIGINAL: ${sku} (${productType}, ${size}) → Shipment ${shipmentNumber} with P.Order# ${matchingOriginalItem.sku}`)
+              
+              allItems.push({
+                order,
+                item: matchingOriginalItem, // Use original item (has correct P.Order#)
+                shipmentNumber,             // Use package shipment number (correct)
+                countryCode,
+                packageIndex
+              })
+              itemsAdded++
             })
           } else {
-            console.warn(`⚠️ Package ${packageIndex + 1} has no items array or is not an array`)
+            console.warn(`⚠️ Package ${packageIndex + 1} missing shipment number or items`)
           }
         })
       } else {
-        // Single package - use the single shipment number
+        ordersWithoutPackages++
+        // Fallback: Single package using orderItems
+        console.log(`🔍 ${order.pOrderNumber}: NO PACKAGES FOUND - using fallback with ${orderItems.length} items`)
         const shipmentNumber = order.optimizedShipping?.shipmentNumber || order.pOrderNumber
+        console.log(`🔍 Fallback single package for ${order.pOrderNumber}: ${shipmentNumber}`)
         
-        console.log(`🔍 Single package for ${order.pOrderNumber}: ${shipmentNumber}`)
-        
+        // Ensure we process ALL items from orders without packages
         for (const item of orderItems) {
+          // Skip Stickers as they are handled as package inserts
+          if (item.productType === 'Stickers') {
+            console.log(`🔍 SKIPPING Stickers item: ${item.sku} - will be added as package insert`)
+            continue
+          }
+          
+          console.log(`🔍 ✅ FALLBACK-SINGLE: ${item.sku} (${item.productType}, ${item.size}) → Shipment ${shipmentNumber}`)
+          
           allItems.push({
             order,
             item,
             shipmentNumber,
             countryCode
           })
+          itemsAdded++
         }
       }
     }
 
-    // Apply shipment-level value distribution
-    const itemsWithAdjustedValues = await this.applyShipmentValueDistribution(allItems)
+    // DIAGNOSTIC: Print processing summary
+    console.log(`🔍 DIAGNOSTIC SUMMARY:`)
+    console.log(`  Total processed orders: ${processedOrders.length}`)
+    console.log(`  Orders with packages: ${ordersWithPackages}`)
+    console.log(`  Orders without packages: ${ordersWithoutPackages}`)
+    console.log(`  Orders skipped (no P.Order#): ${ordersSkipped}`)
+    console.log(`  Total items added to export: ${itemsAdded}`)
+    console.log(`  Items going to value distribution: ${allItems.length}`)
+    console.log(`  🚨 POTENTIAL MISSING ITEMS: Expected ~153, got ${allItems.length}`)
 
+    // Apply shipment-level value distribution
+    console.log(`🔍 Starting value distribution for ${allItems.length} items...`)
+    const itemsWithAdjustedValues = await this.applyShipmentValueDistribution(allItems)
+    console.log(`🔍 After value distribution: ${itemsWithAdjustedValues.length} items`)
+
+    // DIAGNOSTIC: Track final export
+    let finalExportItems = 0
+    
     // Second pass: generate export fields with adjusted values
     for (const { order, item, adjustedUnitPrice, shipmentNumber } of itemsWithAdjustedValues) {
       console.log(`🔍 FINAL EXPORT: SKU ${item.sku} → Shipment ${shipmentNumber}`)
@@ -301,7 +390,14 @@ export class DianxiaomiExporter {
       
       console.log(`🔍 EXPORT FIELD: shipment_number = ${exportField.shipment_number}`)
       exportData.push(exportField)
+      finalExportItems++
     }
+
+    // DIAGNOSTIC: Final summary
+    console.log(`🔍 FINAL DIAGNOSTIC SUMMARY:`)
+    console.log(`  Items after value distribution: ${itemsWithAdjustedValues.length}`)
+    console.log(`  Final export items: ${finalExportItems}`)
+    console.log(`  Export data length: ${exportData.length}`)
 
     return exportData
   }
@@ -791,8 +887,12 @@ export class DianxiaomiExporter {
     const countryCode = data?.['Shipping Country'] || ''
     const iossNumber = this.getIOSSNumber(seller, countryCode)
 
+    // Determine final shipment number with clear priority
+    const finalShipmentNumber = shipmentNumber || order.optimizedShipping?.shipmentNumber || ''
+    console.log(`🔍 Final shipment assignment: ${item.sku} → ${finalShipmentNumber} (from: ${shipmentNumber ? 'parameter' : order.optimizedShipping?.shipmentNumber ? 'order.optimizedShipping' : 'fallback'})`)
+    
     return {
-      shipment_number: shipmentNumber || order.optimizedShipping?.shipmentNumber || '',
+      shipment_number: finalShipmentNumber,
       order_number: order.pOrderNumber || '',
       shop_account: shopAccount,
       p_order_number: order.pOrderNumber || '',
@@ -1263,6 +1363,35 @@ export class DianxiaomiExporter {
       type: 'array',
       compression: true 
     })
+  }
+
+  /**
+   * Map carrier names to shipment codes (matches ShipmentNumberGenerator logic)
+   */
+  private getCarrierCodeForShipment(carrierName: string): string {
+    const carrierMapping: {[key: string]: string} = {
+      'China Post': 'e',       // Maps to 'CP e-packet' -> 'e'
+      'SF Express': 'sd',      // Maps to 'SF EXDCD' -> 'sd'
+      'YUN': 'y',             // Maps to 'Yun' -> 'y'
+      'DHL': 'd',             // Maps to 'DHL' -> 'd'
+      '4PX': 'px'             // Maps to '4PX' -> 'px'
+    }
+    
+    // Try exact match first
+    const exactCode = carrierMapping[carrierName]
+    if (exactCode) {
+      return exactCode
+    }
+    
+    // Try partial match
+    for (const [key, code] of Object.entries(carrierMapping)) {
+      if (carrierName.includes(key) || key.includes(carrierName)) {
+        return code
+      }
+    }
+    
+    // Default fallback
+    return 'e'
   }
 
   /**

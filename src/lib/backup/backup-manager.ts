@@ -33,7 +33,7 @@ export class BackupManager {
       const userSettings = this.getUserSettings()
       
       // Generate statistics
-      const statistics = this.analyticsManager.generateProcessingStatistics(processedOrders)
+      const statistics = await this.analyticsManager.generateProcessingStatistics(processedOrders)
 
       const backup: BackupData = {
         version: '1.0.0',

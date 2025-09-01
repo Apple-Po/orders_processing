@@ -1,120 +1,311 @@
 [
   {
-    "canonical_name": "Boots",
+    "canonical_name": "5panelhats",
     "aliases": [
-      "Boots",
-      "Boot",
-      "Women's Boots",
-      "Men's Boots"
-    ]
-  },
-  {
-    "canonical_name": "Slipons",
-    "aliases": [
-      "Slipons",
-      "Slipon",
-      "Slip-ons",
-      "Slip-on",
-      "Women's Slipons",
-      "Men's Slipons",
-      "Women's Slip On Black",
-      "Men's Slip On Black"
-    ]
-  },
-  {
-    "canonical_name": "Wintersneakers",
-    "aliases": [
-      "Wintersneakers",
-      "Winter Sneakers",
-      "Men's Winter Sneakers",
-      "Women's Winter Sneakers"
-    ]
-  },
-  {
-    "canonical_name": "Sneakers",
-    "aliases": [
-      "Sneakers",
-      "Sneaker",
-      "Women's Sneakers",
-      "Men's Sneakers"
+      "5PanelCap",
+      "5panelhat",
+      "5panelhats",
+      "5panelvibehats"
     ]
   },
   {
     "canonical_name": "Activesneakers",
     "aliases": [
       "Activesneakers",
-      "Active Sneakers",
-      "Women's Active Sneakers",
-      "Men's Active Sneakers"
+      "Activevibesneakers",
+      "FitnessSneakers"
     ]
   },
   {
-    "canonical_name": "Chunkysneakers",
+    "canonical_name": "Aquabarefootshoes",
     "aliases": [
-      "Chunkysneakers",
-      "Chunky Sneakers",
-      "Women's Chunky Sneakers",
-      "Men's Chunky Sneakers"
+      "Aquabarefootshoes",
+      "Aquashoes"
+    ]
+  },
+  {
+    "canonical_name": "Beddings",
+    "aliases": [
+      "Beddings"
+    ]
+  },
+  {
+    "canonical_name": "Blankets",
+    "aliases": [
+      "Blankets",
+      "FCBlanket",
+      "MWblanket"
+    ]
+  },
+  {
+    "canonical_name": "Boots",
+    "aliases": [
+      "Boots",
+      "HFboots"
+    ]
+  },
+  {
+    "canonical_name": "Carseatcovers",
+    "aliases": [
+      "Carseatcovers",
+      "Seatcovers"
     ]
   },
   {
     "canonical_name": "Casualshoes",
     "aliases": [
-      "Casualshoesshoes",
-      "Casual Shoes",
-      "HFCasual",
-      "HFCasuals"
+      "Casual",
+      "Casualshoes",
+      "HFcasual"
     ]
   },
   {
-    "canonical_name": "Wintercasualshoes",
+    "canonical_name": "Chunkysneakers",
     "aliases": [
-      "Wintercasualshoes",
-      "Winter Casual Shoes",
-      "Women's Winter Casual",
-      "Men's Winter Casual"
+      "Chunkysneakers"
     ]
   },
   {
-    "canonical_name": "Hoodedblankets",
+    "canonical_name": "Classicboots",
     "aliases": [
-      "Hoodedblankets",
-      "Hooded Blankets",
-      "Hooded blankets (Adult)",
-      "Adult Hooded Blankets"
-    ]
-  },
-  {
-    "canonical_name": "Shoelaces",
-    "aliases": [
-      "Shoelaces",
-      "Shoe Laces",
-      "Shoe Laces (1 pair)",
-      "Laces"
-    ]
-  },
-  {
-    "canonical_name": "Stickers",
-    "aliases": [
-      "Stickers",
-      "Sticker",
-      "Free Gift Stickers"
-    ]
-  },
-  {
-    "canonical_name": "WShirt",
-    "aliases": [
-      "WShirt",
-      "W Shirt",
-      "Women's Shirt",
-      "Ladies Shirt"
+      "Classicboots",
+      "Classicvibeboots",
+      "Classicvibebootspp"
     ]
   },
   {
     "canonical_name": "Classiccaps",
     "aliases": [
+      "Classiccap",
       "Classiccaps",
-      "Classicvibecap"
+      "Classicvibecap",
+      "Classicvibecaps"
+    ]
+  },
+  {
+    "canonical_name": "Classicshoes",
+    "aliases": [
+      "Classicshoes",
+      "Streetvibeshoes"
+    ]
+  },
+  {
+    "canonical_name": "Comfyboots",
+    "aliases": [
+      "Comfyboots",
+      "Hfwinterboots",
+      "winterboots",
+      "Wintervibeboots"
+    ]
+  },
+  {
+    "canonical_name": "Comfywinterboots",
+    "aliases": [
+      "Comfywinterboots"
+    ]
+  },
+  {
+    "canonical_name": "Flipflops",
+    "aliases": [
+      "Flipflops"
+    ]
+  },
+  {
+    "canonical_name": "Gilliganhats",
+    "aliases": [
+      "Gilliganhat",
+      "Gilliganhats",
+      "Gilliganvibehat",
+      "Gilliganvibehats"
+    ]
+  },
+  {
+    "canonical_name": "Goldsneakers",
+    "aliases": [
+      "Goldsneakers"
+    ]
+  },
+  {
+    "canonical_name": "Hightops",
+    "aliases": [
+      "HFhightop",
+      "hightop",
+      "Hightops"
+    ]
+  },
+  {
+    "canonical_name": "Hoodedblankets",
+    "aliases": [
+      "Fchoodedblanket",
+      "Fchoodedblanketyouth",
+      "Hoodedblankets"
+    ]
+  },
+  {
+    "canonical_name": "Hoodiedresses",
+    "aliases": [
+      "HoodieDress",
+      "Hoodiedresses",
+      "Hoodievibedress"
+    ]
+  },
+  {
+    "canonical_name": "Hoodies",
+    "aliases": [
+      "Hoodies",
+      "MWsweatshirt"
+    ]
+  },
+  {
+    "canonical_name": "Kidslowtops",
+    "aliases": [
+      "Kidslowtops"
+    ]
+  },
+  {
+    "canonical_name": "Kidssneakers",
+    "aliases": [
+      "Kidssneakers"
+    ]
+  },
+  {
+    "canonical_name": "Leggings",
+    "aliases": [
+      "Activepants",
+      "Activevibeleggings",
+      "Leggings"
+    ]
+  },
+  {
+    "canonical_name": "Lowtops",
+    "aliases": [
+      "HFlowtop",
+      "lowtop",
+      "Lowtops"
+    ]
+  },
+  {
+    "canonical_name": "Meshcaps",
+    "aliases": [
+      "Meshcap",
+      "Meshcaps",
+      "Meshvibecaps"
+    ]
+  },
+  {
+    "canonical_name": "MShirt",
+    "aliases": [
+      "MShirts",
+      "Mshirts"
+    ]
+  },
+  {
+    "canonical_name": "Neatboots",
+    "aliases": [
+      "Neatboots",
+      "Neatvibeboots"
+    ]
+  },
+  {
+    "canonical_name": "Outdoorboots",
+    "aliases": [
+      "Outdoorboots",
+      "Outdoorvibeboots"
+    ]
+  },
+  {
+    "canonical_name": "Polarboots",
+    "aliases": [
+      "Polarboots",
+      "Polarvibeboots"
+    ]
+  },
+  {
+    "canonical_name": "Slipons",
+    "aliases": [
+      "HFslipon",
+      "slipon",
+      "Slipons"
+    ]
+  },
+  {
+    "canonical_name": "Snapbackcaps",
+    "aliases": [
+      "Snapbackcap",
+      "Snapbackcaps",
+      "Snapbackvibecap"
+    ]
+  },
+  {
+    "canonical_name": "Sneakers",
+    "aliases": [
+      "Hfsneakers",
+      "Sneakers"
+    ]
+  },
+  {
+    "canonical_name": "Stringbags",
+    "aliases": [
+      "FCstring",
+      "MWstringbag",
+      "Stringbags"
+    ]
+  },
+  {
+    "canonical_name": "Tanktops",
+    "aliases": [
+      "Tanktops"
+    ]
+  },
+  {
+    "canonical_name": "Totebags",
+    "aliases": [
+      "MWtotebag",
+      "Totebags"
+    ]
+  },
+  {
+    "canonical_name": "Trendysneakers",
+    "aliases": [
+      "Trendysneakers"
+    ]
+  },
+  {
+    "canonical_name": "Truckerhats",
+    "aliases": [
+      "TruckerCap",
+      "Truckerhats",
+      "Truckervibehats"
+    ]
+  },
+  {
+    "canonical_name": "Walltapestries",
+    "aliases": [
+      "FCtapestry",
+      "MWtapestry",
+      "Walltapestries",
+      "Walltapestry"
+    ]
+  },
+  {
+    "canonical_name": "Wintercasualshoes",
+    "aliases": [
+      "WinterCasual",
+      "WinterCasualShoes"
+    ]
+  },
+  {
+    "canonical_name": "Wintersneakers",
+    "aliases": [
+      "Wintersneakers",
+      "Wintervibesneakers"
+    ]
+  },
+  {
+    "canonical_name": "WShirt",
+    "aliases": [
+      "Wshirts",
+      "WShirts"
     ]
   }
 ]

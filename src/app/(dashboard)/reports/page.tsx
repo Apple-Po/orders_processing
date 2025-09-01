@@ -90,7 +90,7 @@ export default function ReportsPage() {
       
       // Generate statistics
       if (orders.length > 0) {
-        const stats = analyticsManager.generateProcessingStatistics(orders)
+        const stats = await analyticsManager.generateProcessingStatistics(orders)
         setStatistics(stats)
       }
       

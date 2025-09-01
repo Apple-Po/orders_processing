@@ -30,7 +30,7 @@ export function ExportPanel({ processedOrders, onClose }: ExportPanelProps) {
   const [exportHistory, setExportHistory] = useState<ExportHistory[]>([])
   const [statistics, setStatistics] = useState<ProcessingStatistics | null>(null)
   const [selectedExportType, setSelectedExportType] = useState<'dianxiaomi' | 'csv' | 'failed'>('dianxiaomi')
-  const [exportOptions, setExportOptions] = useState({
+  const [exportOptions] = useState({
     shopAccount: '',
     defaultWarehouse: '默认仓库',
     includeShipping: false
@@ -45,10 +45,14 @@ export function ExportPanel({ processedOrders, onClose }: ExportPanelProps) {
     }
   }, [exportManager])
 
-  const generateStatistics = useCallback(() => {
+  const generateStatistics = useCallback(async () => {
     if (processedOrders.length > 0) {
-      const stats = analyticsManager.generateProcessingStatistics(processedOrders)
-      setStatistics(stats)
+      try {
+        const stats = await analyticsManager.generateProcessingStatistics(processedOrders)
+        setStatistics(stats)
+      } catch (error) {
+        console.error('Failed to generate statistics:', error)
+      }
     }
   }, [processedOrders, analyticsManager])
 
@@ -124,6 +128,7 @@ export function ExportPanel({ processedOrders, onClose }: ExportPanelProps) {
           console.log(`📋 Dianxiaomi Export: ${sortedOrders.length} orders (${processedOrders.length - sortedOrders.length} DHL orders excluded)`)
           
           // Generate both files
+          console.log(`🚨 EXPORT PANEL: About to call exportManager.exportToDianxiaomi with ${sortedOrders.length} sorted orders`)
           const dualExportResult = await exportManager.exportToDianxiaomi(sortedOrders, {
             ...exportOptions,
             exchangeRate
@@ -228,40 +233,7 @@ export function ExportPanel({ processedOrders, onClose }: ExportPanelProps) {
             </div>
           </div>
 
-          {/* Export Options */}
-          {selectedExportType === 'dianxiaomi' && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-300 mb-1">Shop Account</label>
-                <input
-                  type="text"
-                  value={exportOptions.shopAccount}
-                  onChange={(e) => setExportOptions(prev => ({ ...prev, shopAccount: e.target.value }))}
-                  className="w-full px-3 py-2 bg-cyber-dark border border-gray-600 rounded-lg text-white"
-                  placeholder="Enter shop account"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-300 mb-1">Default Warehouse</label>
-                <input
-                  type="text"
-                  value={exportOptions.defaultWarehouse}
-                  onChange={(e) => setExportOptions(prev => ({ ...prev, defaultWarehouse: e.target.value }))}
-                  className="w-full px-3 py-2 bg-cyber-dark border border-gray-600 rounded-lg text-white"
-                />
-              </div>
-              <div className="flex items-center space-x-2">
-                <input
-                  type="checkbox"
-                  id="includeShipping"
-                  checked={exportOptions.includeShipping}
-                  onChange={(e) => setExportOptions(prev => ({ ...prev, includeShipping: e.target.checked }))}
-                  className="w-4 h-4 text-cyber-blue bg-cyber-dark border-gray-600 rounded focus:ring-cyber-blue"
-                />
-                <label htmlFor="includeShipping" className="text-sm text-gray-300">Include shipping costs</label>
-              </div>
-            </div>
-          )}
+
 
           {/* Export Button */}
           <div className="flex space-x-4">
@@ -308,36 +280,38 @@ export function ExportPanel({ processedOrders, onClose }: ExportPanelProps) {
       {/* Processing Statistics */}
       {statistics && (
         <CyberCard title="Processing Statistics" glow>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="text-center">
+          {/* First Row - 4 boxes */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+            <div className="text-center p-4 bg-cyber-dark/30 rounded-[12px] border border-cyber-blue/20">
               <div className="text-2xl font-bold text-cyber-blue">{statistics.totalOrders}</div>
               <div className="text-sm text-gray-400">Total Orders</div>
             </div>
-            <div className="text-center">
+            <div className="text-center p-4 bg-cyber-dark/30 rounded-[12px] border border-green-500/20">
               <div className="text-2xl font-bold text-green-400">{statistics.successfulOrders}</div>
               <div className="text-sm text-gray-400">Successful</div>
             </div>
-            <div className="text-center">
+            <div className="text-center p-4 bg-cyber-dark/30 rounded-[12px] border border-red-500/20">
               <div className="text-2xl font-bold text-red-400">{statistics.failedOrders}</div>
               <div className="text-sm text-gray-400">Failed</div>
             </div>
-            <div className="text-center">
-              <div className="text-2xl font-bold text-magenta-400">{successRate}%</div>
+            <div className="text-center p-4 bg-cyber-dark/30 rounded-[12px] border border-cyber-magenta/20">
+              <div className="text-2xl font-bold text-cyber-magenta">{successRate}%</div>
               <div className="text-sm text-gray-400">Success Rate</div>
             </div>
           </div>
           
-          <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="text-center">
-              <div className="text-xl font-bold text-cyber-blue">{statistics.totalPackages}</div>
+          {/* Second Row - 3 boxes */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="text-center p-4 bg-cyber-dark/30 rounded-[12px] border border-cyber-blue/20">
+              <div className="text-2xl font-bold text-cyber-blue">{statistics.totalPackages}</div>
               <div className="text-sm text-gray-400">Total Packages</div>
             </div>
-            <div className="text-center">
-              <div className="text-xl font-bold text-green-400">${statistics.totalShippingCost.toFixed(2)}</div>
+            <div className="text-center p-4 bg-cyber-dark/30 rounded-[12px] border border-green-500/20">
+              <div className="text-2xl font-bold text-green-400">${statistics.totalShippingCost.toFixed(2)}</div>
               <div className="text-sm text-gray-400">Total Shipping Cost</div>
             </div>
-            <div className="text-center">
-              <div className="text-xl font-bold text-magenta-400">${statistics.totalSavings.toFixed(2)}</div>
+            <div className="text-center p-4 bg-cyber-dark/30 rounded-[12px] border border-cyber-magenta/20">
+              <div className="text-2xl font-bold text-cyber-magenta">${statistics.totalSavings.toFixed(2)}</div>
               <div className="text-sm text-gray-400">Estimated Savings</div>
             </div>
           </div>
@@ -362,6 +336,8 @@ export function ExportPanel({ processedOrders, onClose }: ExportPanelProps) {
               ))}
             </div>
           </div>
+
+
 
           {/* Dianxiaomi Export Order Preview */}
           <div className="mt-6">
@@ -423,6 +399,146 @@ export function ExportPanel({ processedOrders, onClose }: ExportPanelProps) {
               })()}
             </div>
           </div>
+
+          {/* Shipping Cost Breakdown */}
+          {statistics.shippingCostBreakdown && statistics.shippingCostBreakdown.length > 0 && (
+            <div className="mt-6">
+              <h4 className="text-sm font-medium text-gray-300 mb-4 flex items-center">
+                <span className="mr-2">📊</span>
+                Shipping Cost Breakdown (USD)
+                <div className="ml-2 h-px bg-gradient-to-r from-cyber-blue/50 to-transparent flex-1"></div>
+              </h4>
+              <div className="overflow-x-auto">
+                <div className="relative">
+                  <table className="w-full border-collapse bg-cyber-dark/30 backdrop-blur-sm rounded-lg overflow-hidden shadow-2xl border border-cyber-blue/20">
+                    <thead>
+                      <tr className="bg-gradient-to-r from-cyber-blue/20 via-cyber-blue/10 to-cyber-blue/20 border-b border-cyber-blue/30">
+                        <th className="px-4 py-3 text-left text-xs font-bold text-white uppercase tracking-wider border-r border-cyber-blue/20 relative">
+                          <div className="flex items-center">
+                            <span className="mr-1">🚢</span>
+                            Carrier
+                          </div>
+                          <div className="absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-cyber-blue/50 to-transparent"></div>
+                        </th>
+                        <th className="px-4 py-3 text-center text-xs font-bold text-green-300 uppercase tracking-wider border-r border-cyber-blue/20 relative group">
+                          <div className="transition-all duration-200 group-hover:text-green-200">
+                            YWV HFCH
+                          </div>
+                          <div className="absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-green-400/50 to-transparent"></div>
+                        </th>
+                        <th className="px-4 py-3 text-center text-xs font-bold text-green-300 uppercase tracking-wider border-r border-cyber-blue/20 relative group">
+                          <div className="transition-all duration-200 group-hover:text-green-200">
+                            YWV PECH
+                          </div>
+                          <div className="absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-green-400/50 to-transparent"></div>
+                        </th>
+                        <th className="px-4 py-3 text-center text-xs font-bold text-green-300 uppercase tracking-wider border-r border-cyber-blue/20 relative group">
+                          <div className="transition-all duration-200 group-hover:text-green-200">
+                            YWV Others
+                          </div>
+                          <div className="absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-green-400/50 to-transparent"></div>
+                        </th>
+                        <th className="px-4 py-3 text-center text-xs font-bold text-orange-300 uppercase tracking-wider border-r border-cyber-blue/20 relative group">
+                          <div className="transition-all duration-200 group-hover:text-orange-200">
+                            Sellers HFCH
+                          </div>
+                          <div className="absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-orange-400/50 to-transparent"></div>
+                        </th>
+                        <th className="px-4 py-3 text-center text-xs font-bold text-orange-300 uppercase tracking-wider border-r border-cyber-blue/20 relative group">
+                          <div className="transition-all duration-200 group-hover:text-orange-200">
+                            Sellers PECH
+                          </div>
+                          <div className="absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-orange-400/50 to-transparent"></div>
+                        </th>
+                        <th className="px-4 py-3 text-center text-xs font-bold text-orange-300 uppercase tracking-wider relative group">
+                          <div className="transition-all duration-200 group-hover:text-orange-200">
+                            Sellers Others
+                          </div>
+                          <div className="absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-orange-400/50 to-transparent"></div>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {statistics.shippingCostBreakdown.map((breakdown, index) => (
+                        <tr 
+                          key={breakdown.carrier} 
+                          className={`
+                            transition-all duration-300 hover:bg-cyber-blue/10 hover:shadow-lg hover:shadow-cyber-blue/20
+                            ${index % 2 === 0 ? "bg-cyber-dark/40" : "bg-cyber-dark/20"}
+                            border-b border-cyber-blue/10 hover:border-cyber-blue/30
+                            group cursor-pointer
+                          `}
+                        >
+                          <td className="px-4 py-3 text-sm font-bold text-cyber-blue border-r border-cyber-blue/20 group-hover:text-cyber-blue group-hover:shadow-sm">
+                            <div className="flex items-center">
+                              <span className="w-2 h-2 bg-cyber-blue rounded-full mr-2 opacity-50 group-hover:opacity-100 transition-opacity duration-200"></span>
+                              {breakdown.carrier}
+                            </div>
+                          </td>
+                          <td className="px-4 py-3 text-sm text-center font-mono border-r border-cyber-blue/20 transition-all duration-200">
+                            {breakdown.ywvHfch > 0 ? (
+                              <span className="text-green-300 group-hover:text-green-200 font-semibold">
+                                ${breakdown.ywvHfch.toFixed(2)}
+                              </span>
+                            ) : (
+                              <span className="text-gray-600">—</span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3 text-sm text-center font-mono border-r border-cyber-blue/20 transition-all duration-200">
+                            {breakdown.ywvPech > 0 ? (
+                              <span className="text-green-300 group-hover:text-green-200 font-semibold">
+                                ${breakdown.ywvPech.toFixed(2)}
+                              </span>
+                            ) : (
+                              <span className="text-gray-600">—</span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3 text-sm text-center font-mono border-r border-cyber-blue/20 transition-all duration-200">
+                            {breakdown.ywvOthers > 0 ? (
+                              <span className="text-green-300 group-hover:text-green-200 font-semibold">
+                                ${breakdown.ywvOthers.toFixed(2)}
+                              </span>
+                            ) : (
+                              <span className="text-gray-600">—</span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3 text-sm text-center font-mono border-r border-cyber-blue/20 transition-all duration-200">
+                            {breakdown.sellersHfch > 0 ? (
+                              <span className="text-orange-300 group-hover:text-orange-200 font-semibold">
+                                ${breakdown.sellersHfch.toFixed(2)}
+                              </span>
+                            ) : (
+                              <span className="text-gray-600">—</span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3 text-sm text-center font-mono border-r border-cyber-blue/20 transition-all duration-200">
+                            {breakdown.sellersPech > 0 ? (
+                              <span className="text-orange-300 group-hover:text-orange-200 font-semibold">
+                                ${breakdown.sellersPech.toFixed(2)}
+                              </span>
+                            ) : (
+                              <span className="text-gray-600">—</span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3 text-sm text-center font-mono transition-all duration-200">
+                            {breakdown.sellersOthers > 0 ? (
+                              <span className="text-orange-300 group-hover:text-orange-200 font-semibold">
+                                ${breakdown.sellersOthers.toFixed(2)}
+                              </span>
+                            ) : (
+                              <span className="text-gray-600">—</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  {/* Subtle glow effect */}
+                  <div className="absolute inset-0 rounded-lg border border-cyber-blue/30 pointer-events-none shadow-lg shadow-cyber-blue/10"></div>
+                </div>
+              </div>
+            </div>
+          )}
         </CyberCard>
       )}
 

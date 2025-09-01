@@ -7,9 +7,9 @@
     "cmb": 0.01,
     "air_bubble_bag_size": "small",
     "string_bag_size": null,
-    "qty_per_package": 10,
+    "qty_per_package": 20,
     "chinese_name": "丁形帽-涤纶-帽子",
-    "hs_code": "6505.00.30"
+    "hs_code": "6505.00.30\r"
   },
   {
     "id": "Activesneakers36",
@@ -19,9 +19,9 @@
     "cmb": 0.0053,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Activesneakers36.5",
@@ -31,9 +31,9 @@
     "cmb": 0.0053,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Activesneakers37",
@@ -43,9 +43,9 @@
     "cmb": 0.0053,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Activesneakers38",
@@ -55,9 +55,9 @@
     "cmb": 0.0053,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Activesneakers39",
@@ -67,9 +67,9 @@
     "cmb": 0.0053,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Activesneakers40",
@@ -79,9 +79,9 @@
     "cmb": 0.0053,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Activesneakers41",
@@ -93,7 +93,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Activesneakers41.5",
@@ -105,7 +105,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Activesneakers42",
@@ -117,7 +117,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Activesneakers42.5",
@@ -129,7 +129,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Activesneakers43",
@@ -141,7 +141,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Activesneakers44",
@@ -153,7 +153,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Activesneakers44.5",
@@ -165,7 +165,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Activesneakers45",
@@ -177,7 +177,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Activesneakers46",
@@ -189,7 +189,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Activesneakers46.5",
@@ -201,7 +201,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Activesneakers47",
@@ -213,7 +213,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Activesneakers47.5",
@@ -225,7 +225,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Activesneakers48",
@@ -237,7 +237,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Activesneakers49",
@@ -249,7 +249,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Activesneakers50",
@@ -261,91 +261,91 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Aquabarefootshoes34-35",
     "product_type": "Aquabarefootshoes",
-    "size": "34-35",
+    "size": 34,
     "weight": 0.14,
     "cmb": 0.0012,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 10,
     "chinese_name": "滑水鞋-织布-休闲鞋",
-    "hs_code": "6404.20.40"
+    "hs_code": "6404.20.40\r"
   },
   {
     "id": "Aquabarefootshoes36-37",
     "product_type": "Aquabarefootshoes",
-    "size": "36-37",
+    "size": 36,
     "weight": 0.16,
     "cmb": 0.0012,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 10,
     "chinese_name": "滑水鞋-织布-休闲鞋",
-    "hs_code": "6404.20.40"
+    "hs_code": "6404.20.40\r"
   },
   {
     "id": "Aquabarefootshoes38-39",
     "product_type": "Aquabarefootshoes",
-    "size": "38-39",
+    "size": 38,
     "weight": 0.17,
     "cmb": 0.0012,
     "air_bubble_bag_size": "medium",
     "string_bag_size": "medium",
-    "qty_per_package": 4,
+    "qty_per_package": 10,
     "chinese_name": "滑水鞋-织布-休闲鞋",
-    "hs_code": "6404.20.40"
+    "hs_code": "6404.20.40\r"
   },
   {
     "id": "Aquabarefootshoes40-41",
     "product_type": "Aquabarefootshoes",
-    "size": "40-41",
+    "size": 40,
     "weight": 0.19,
     "cmb": 0.0012,
     "air_bubble_bag_size": "medium",
     "string_bag_size": "medium",
-    "qty_per_package": 4,
+    "qty_per_package": 10,
     "chinese_name": "滑水鞋-织布-休闲鞋",
-    "hs_code": "6404.20.40"
+    "hs_code": "6404.20.40\r"
   },
   {
     "id": "Aquabarefootshoes42-43",
     "product_type": "Aquabarefootshoes",
-    "size": "42-43",
+    "size": 42,
     "weight": 0.19,
     "cmb": 0.0012,
     "air_bubble_bag_size": "medium",
     "string_bag_size": "medium",
-    "qty_per_package": 4,
+    "qty_per_package": 10,
     "chinese_name": "滑水鞋-织布-休闲鞋",
-    "hs_code": "6404.20.40"
+    "hs_code": "6404.20.40\r"
   },
   {
     "id": "Aquabarefootshoes44-45",
     "product_type": "Aquabarefootshoes",
-    "size": "44-45",
+    "size": 44,
     "weight": 0.22,
     "cmb": 0.0012,
     "air_bubble_bag_size": "medium",
     "string_bag_size": "medium",
-    "qty_per_package": 4,
+    "qty_per_package": 10,
     "chinese_name": "滑水鞋-织布-休闲鞋",
-    "hs_code": "6404.20.40"
+    "hs_code": "6404.20.40\r"
   },
   {
     "id": "Aquabarefootshoes46-47",
     "product_type": "Aquabarefootshoes",
-    "size": "46-47",
+    "size": 46,
     "weight": 0.23,
     "cmb": 0.0012,
     "air_bubble_bag_size": "medium",
     "string_bag_size": "medium",
-    "qty_per_package": 4,
+    "qty_per_package": 10,
     "chinese_name": "滑水鞋-织布-休闲鞋",
-    "hs_code": "6404.20.40"
+    "hs_code": "6404.20.40\r"
   },
   {
     "id": "BeddingsTwin",
@@ -355,9 +355,9 @@
     "cmb": 0.0053,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
-    "qty_per_package": 4,
+    "qty_per_package": 5,
     "chinese_name": "床单-涤纶-居家配件",
-    "hs_code": "6302.22.20"
+    "hs_code": "6302.22.20\r"
   },
   {
     "id": "BeddingsQueen",
@@ -367,9 +367,9 @@
     "cmb": 0.0067,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
-    "qty_per_package": 4,
+    "qty_per_package": 5,
     "chinese_name": "床单-涤纶-居家配件",
-    "hs_code": "6302.22.20"
+    "hs_code": "6302.22.20\r"
   },
   {
     "id": "BeddingsKing",
@@ -379,9 +379,9 @@
     "cmb": 0.0067,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
-    "qty_per_package": 4,
+    "qty_per_package": 5,
     "chinese_name": "床单-涤纶-居家配件",
-    "hs_code": "6302.22.20"
+    "hs_code": "6302.22.20\r"
   },
   {
     "id": "BlanketsAdult",
@@ -391,9 +391,9 @@
     "cmb": 0.012,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
-    "qty_per_package": 4,
+    "qty_per_package": 5,
     "chinese_name": "毛毯-涤纶-居家配件",
-    "hs_code": "6301.40.00"
+    "hs_code": "6301.40.00\r"
   },
   {
     "id": "BlanketsYouth",
@@ -403,9 +403,9 @@
     "cmb": 0.0089,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
-    "qty_per_package": 4,
+    "qty_per_package": 5,
     "chinese_name": "毛毯-涤纶-居家配件",
-    "hs_code": "6301.40.00"
+    "hs_code": "6301.40.00\r"
   },
   {
     "id": "BlanketsKids",
@@ -415,9 +415,9 @@
     "cmb": 0.0073,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
-    "qty_per_package": 4,
+    "qty_per_package": 5,
     "chinese_name": "毛毯-涤纶-居家配件",
-    "hs_code": "6301.40.00"
+    "hs_code": "6301.40.00\r"
   },
   {
     "id": "Boots35",
@@ -429,7 +429,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "靴子-PU皮-鞋子",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Boots35.5",
@@ -441,7 +441,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "靴子-PU皮-鞋子",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Boots36",
@@ -453,7 +453,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "靴子-PU皮-鞋子",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Boots36.5",
@@ -465,7 +465,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "靴子-PU皮-鞋子",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Boots37",
@@ -477,7 +477,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "靴子-PU皮-鞋子",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Boots38",
@@ -489,7 +489,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "靴子-PU皮-鞋子",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Boots39",
@@ -501,7 +501,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "靴子-PU皮-鞋子",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Boots39.5",
@@ -513,7 +513,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "靴子-PU皮-鞋子",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Boots40",
@@ -525,7 +525,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "靴子-PU皮-鞋子",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Boots40.5",
@@ -537,7 +537,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "靴子-PU皮-鞋子",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Boots41",
@@ -549,7 +549,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "靴子-PU皮-鞋子",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Boots42",
@@ -561,7 +561,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "靴子-PU皮-鞋子",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Boots42.5",
@@ -573,7 +573,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "靴子-PU皮-鞋子",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Boots43",
@@ -585,7 +585,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "靴子-PU皮-鞋子",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Boots44",
@@ -597,7 +597,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "靴子-PU皮-鞋子",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Boots44.5",
@@ -609,7 +609,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "靴子-PU皮-鞋子",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Boots45",
@@ -621,7 +621,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "靴子-PU皮-鞋子",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Boots45.5",
@@ -633,7 +633,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "靴子-PU皮-鞋子",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Boots46",
@@ -645,7 +645,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "靴子-PU皮-鞋子",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Boots47",
@@ -657,7 +657,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "靴子-PU皮-鞋子",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Boots48",
@@ -669,7 +669,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "靴子-PU皮-鞋子",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Boots49",
@@ -681,7 +681,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "靴子-PU皮-鞋子",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Boots50",
@@ -693,7 +693,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "靴子-PU皮-鞋子",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "CarseatcoversOne size",
@@ -705,7 +705,7 @@
     "string_bag_size": null,
     "qty_per_package": 6,
     "chinese_name": "汽车坐垫-涤纶-座椅配件",
-    "hs_code": "6304.93.00"
+    "hs_code": "6304.93.00\r"
   },
   {
     "id": "Casualshoes35.5",
@@ -715,9 +715,9 @@
     "cmb": 0.0042,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 8,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Casualshoes36",
@@ -727,9 +727,9 @@
     "cmb": 0.0042,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 8,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Casualshoes36.5",
@@ -739,9 +739,9 @@
     "cmb": 0.0042,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 8,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Casualshoes37",
@@ -751,9 +751,9 @@
     "cmb": 0.0042,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 8,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Casualshoes38",
@@ -763,9 +763,9 @@
     "cmb": 0.0042,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 8,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Casualshoes39",
@@ -775,9 +775,9 @@
     "cmb": 0.0042,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 8,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Casualshoes39.5",
@@ -787,9 +787,9 @@
     "cmb": 0.0042,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 8,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Casualshoes40",
@@ -799,9 +799,9 @@
     "cmb": 0.0042,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 8,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Casualshoes40.5",
@@ -811,9 +811,9 @@
     "cmb": 0.0046,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Casualshoes41",
@@ -823,9 +823,9 @@
     "cmb": 0.0046,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Casualshoes42",
@@ -835,9 +835,9 @@
     "cmb": 0.0046,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Casualshoes42.5",
@@ -847,9 +847,9 @@
     "cmb": 0.0046,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Casualshoes43",
@@ -859,9 +859,9 @@
     "cmb": 0.0046,
     "air_bubble_bag_size": "medium",
     "string_bag_size": "medium",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Casualshoes44",
@@ -871,9 +871,9 @@
     "cmb": 0.0046,
     "air_bubble_bag_size": "medium",
     "string_bag_size": "medium",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Casualshoes44.5",
@@ -883,9 +883,9 @@
     "cmb": 0.0054,
     "air_bubble_bag_size": "medium",
     "string_bag_size": "medium",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Casualshoes45",
@@ -895,9 +895,9 @@
     "cmb": 0.0054,
     "air_bubble_bag_size": "medium",
     "string_bag_size": "medium",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Casualshoes45.5",
@@ -907,9 +907,9 @@
     "cmb": 0.0054,
     "air_bubble_bag_size": "medium",
     "string_bag_size": "medium",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Casualshoes46",
@@ -919,9 +919,9 @@
     "cmb": 0.0054,
     "air_bubble_bag_size": "medium",
     "string_bag_size": "medium",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Casualshoes47",
@@ -931,9 +931,9 @@
     "cmb": 0.0054,
     "air_bubble_bag_size": "medium",
     "string_bag_size": "medium",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Chunkysneakers36",
@@ -945,7 +945,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Chunkysneakers36.5",
@@ -957,7 +957,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Chunkysneakers37",
@@ -969,7 +969,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Chunkysneakers38",
@@ -981,7 +981,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Chunkysneakers39",
@@ -993,7 +993,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Chunkysneakers40",
@@ -1005,7 +1005,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Chunkysneakers41",
@@ -1017,7 +1017,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Chunkysneakers41.5",
@@ -1029,7 +1029,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Chunkysneakers42",
@@ -1041,7 +1041,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Chunkysneakers42.5",
@@ -1053,7 +1053,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Chunkysneakers43",
@@ -1065,7 +1065,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Chunkysneakers44",
@@ -1077,7 +1077,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Chunkysneakers44.5",
@@ -1089,7 +1089,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Chunkysneakers45",
@@ -1101,7 +1101,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Chunkysneakers46",
@@ -1113,7 +1113,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Chunkysneakers47.5",
@@ -1125,7 +1125,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Chunkysneakers48",
@@ -1137,7 +1137,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Chunkysneakers49",
@@ -1149,7 +1149,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Chunkysneakers50",
@@ -1161,7 +1161,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicboots35",
@@ -1173,7 +1173,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "女式靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicboots35.5",
@@ -1185,7 +1185,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "女式靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicboots36",
@@ -1197,7 +1197,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "女式靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicboots36.5",
@@ -1209,7 +1209,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "女式靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicboots37",
@@ -1221,7 +1221,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "女式靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicboots38",
@@ -1233,7 +1233,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "女式靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicboots39",
@@ -1245,7 +1245,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "女式靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicboots39.5",
@@ -1257,7 +1257,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "女式靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicboots40",
@@ -1269,7 +1269,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "女式靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicboots40.5",
@@ -1281,7 +1281,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "女式靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicboots41",
@@ -1293,7 +1293,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "女式靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicboots42",
@@ -1305,7 +1305,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "女式靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicboots42.5",
@@ -1317,7 +1317,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "女式靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicboots43",
@@ -1329,7 +1329,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "女式靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicboots44",
@@ -1341,7 +1341,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "女式靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicboots44.5",
@@ -1353,7 +1353,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "女式靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicboots45",
@@ -1365,7 +1365,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "女式靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicboots45.5",
@@ -1377,7 +1377,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "女式靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicboots46",
@@ -1389,7 +1389,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "女式靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicboots47",
@@ -1401,7 +1401,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "女式靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicboots48",
@@ -1413,7 +1413,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "女式靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicboots49",
@@ -1425,7 +1425,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "女式靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicboots50",
@@ -1437,7 +1437,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "女式靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "ClassiccapsOne size",
@@ -1447,9 +1447,9 @@
     "cmb": 0.01,
     "air_bubble_bag_size": "small",
     "string_bag_size": null,
-    "qty_per_package": 10,
+    "qty_per_package": 20,
     "chinese_name": "平沿棒球帽-涤纶-帽子",
-    "hs_code": "6505.00.30"
+    "hs_code": "6505.00.30\r"
   },
   {
     "id": "Classicshoes36",
@@ -1459,9 +1459,9 @@
     "cmb": 0.0053,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "板鞋-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicshoes37",
@@ -1471,9 +1471,9 @@
     "cmb": 0.0053,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "板鞋-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicshoes38",
@@ -1483,9 +1483,9 @@
     "cmb": 0.0053,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "板鞋-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicshoes39",
@@ -1495,9 +1495,9 @@
     "cmb": 0.0053,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "板鞋-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicshoes39.5",
@@ -1507,9 +1507,9 @@
     "cmb": 0.0053,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "板鞋-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicshoes40",
@@ -1519,9 +1519,9 @@
     "cmb": 0.0053,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "板鞋-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicshoes41",
@@ -1531,9 +1531,9 @@
     "cmb": 0.0069,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "板鞋-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicshoes42",
@@ -1543,9 +1543,9 @@
     "cmb": 0.0069,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "板鞋-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicshoes42.5",
@@ -1555,9 +1555,9 @@
     "cmb": 0.0069,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "板鞋-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicshoes43",
@@ -1567,9 +1567,9 @@
     "cmb": 0.0069,
     "air_bubble_bag_size": "medium",
     "string_bag_size": "medium",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "板鞋-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicshoes44",
@@ -1579,9 +1579,9 @@
     "cmb": 0.0084,
     "air_bubble_bag_size": "medium",
     "string_bag_size": "medium",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "板鞋-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicshoes44.5",
@@ -1591,9 +1591,9 @@
     "cmb": 0.0084,
     "air_bubble_bag_size": "medium",
     "string_bag_size": "medium",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "板鞋-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicshoes45",
@@ -1603,9 +1603,9 @@
     "cmb": 0.0084,
     "air_bubble_bag_size": "medium",
     "string_bag_size": "medium",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "板鞋-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicshoes46",
@@ -1615,9 +1615,9 @@
     "cmb": 0.0084,
     "air_bubble_bag_size": "medium",
     "string_bag_size": "medium",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "板鞋-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Classicshoes47",
@@ -1627,9 +1627,9 @@
     "cmb": 0.0084,
     "air_bubble_bag_size": "medium",
     "string_bag_size": "medium",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "板鞋-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfyboots35",
@@ -1641,7 +1641,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "冬靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfyboots35.5",
@@ -1653,7 +1653,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "冬靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfyboots36",
@@ -1665,7 +1665,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "冬靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfyboots36.5",
@@ -1677,7 +1677,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "冬靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfyboots37",
@@ -1689,7 +1689,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "冬靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfyboots38",
@@ -1701,7 +1701,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "冬靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfyboots39",
@@ -1713,7 +1713,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "冬靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfyboots39.5",
@@ -1725,7 +1725,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "冬靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfyboots40",
@@ -1737,7 +1737,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "冬靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfyboots40.5",
@@ -1749,7 +1749,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "冬靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfyboots41",
@@ -1761,7 +1761,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "冬靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfyboots42",
@@ -1773,7 +1773,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "冬靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfyboots42.5",
@@ -1785,7 +1785,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "冬靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfyboots43",
@@ -1797,7 +1797,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "冬靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfyboots44",
@@ -1809,7 +1809,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "冬靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfyboots44.5",
@@ -1821,7 +1821,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "冬靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfyboots45",
@@ -1833,7 +1833,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "冬靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfyboots45.5",
@@ -1845,7 +1845,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "冬靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfyboots46",
@@ -1857,7 +1857,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "冬靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfyboots47",
@@ -1869,7 +1869,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "冬靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfyboots48",
@@ -1881,7 +1881,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "冬靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfyboots49",
@@ -1893,7 +1893,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "冬靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfyboots50",
@@ -1905,7 +1905,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "冬靴-PU皮革-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfywinterboots35",
@@ -1917,7 +1917,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "高帮棉靴-尼龙-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfywinterboots35.5",
@@ -1929,7 +1929,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "高帮棉靴-尼龙-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfywinterboots36",
@@ -1941,7 +1941,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "高帮棉靴-尼龙-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfywinterboots36.5",
@@ -1953,7 +1953,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "高帮棉靴-尼龙-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfywinterboots37",
@@ -1965,7 +1965,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "高帮棉靴-尼龙-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfywinterboots38",
@@ -1977,7 +1977,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "高帮棉靴-尼龙-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfywinterboots39",
@@ -1989,7 +1989,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "高帮棉靴-尼龙-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfywinterboots39.5",
@@ -2001,7 +2001,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "高帮棉靴-尼龙-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfywinterboots40",
@@ -2013,7 +2013,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "高帮棉靴-尼龙-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfywinterboots40.5",
@@ -2025,7 +2025,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "高帮棉靴-尼龙-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfywinterboots41",
@@ -2037,7 +2037,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "高帮棉靴-尼龙-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfywinterboots42",
@@ -2049,7 +2049,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "高帮棉靴-尼龙-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfywinterboots42.5",
@@ -2061,7 +2061,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "高帮棉靴-尼龙-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfywinterboots43",
@@ -2073,7 +2073,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "高帮棉靴-尼龙-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfywinterboots44",
@@ -2085,7 +2085,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "高帮棉靴-尼龙-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfywinterboots44.5",
@@ -2097,7 +2097,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "高帮棉靴-尼龙-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfywinterboots45",
@@ -2109,7 +2109,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "高帮棉靴-尼龙-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Comfywinterboots46",
@@ -2121,91 +2121,91 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "高帮棉靴-尼龙-女鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Flipflops34-35",
     "product_type": "Flipflops",
-    "size": "34-35",
+    "size": 34,
     "weight": 0.15,
     "cmb": 0.0012,
     "air_bubble_bag_size": "medium",
     "string_bag_size": "medium",
-    "qty_per_package": 4,
+    "qty_per_package": 10,
     "chinese_name": "拖鞋-氨纶-男士夹角拖",
-    "hs_code": "6402.20.10"
+    "hs_code": "6402.20.10\r"
   },
   {
     "id": "Flipflops36-37",
     "product_type": "Flipflops",
-    "size": "36-37",
+    "size": 36,
     "weight": 0.16,
     "cmb": 0.0012,
     "air_bubble_bag_size": "medium",
     "string_bag_size": "medium",
-    "qty_per_package": 4,
+    "qty_per_package": 10,
     "chinese_name": "拖鞋-氨纶-男士夹角拖",
-    "hs_code": "6402.20.10"
+    "hs_code": "6402.20.10\r"
   },
   {
     "id": "Flipflops38-39",
     "product_type": "Flipflops",
-    "size": "38-39",
+    "size": 38,
     "weight": 0.17,
     "cmb": 0.0012,
     "air_bubble_bag_size": "medium",
     "string_bag_size": "medium",
-    "qty_per_package": 4,
+    "qty_per_package": 10,
     "chinese_name": "拖鞋-氨纶-男士夹角拖",
-    "hs_code": "6402.20.10"
+    "hs_code": "6402.20.10\r"
   },
   {
     "id": "Flipflops40-41",
     "product_type": "Flipflops",
-    "size": "40-41",
+    "size": 40,
     "weight": 0.21,
     "cmb": 0.0012,
     "air_bubble_bag_size": "medium",
     "string_bag_size": "medium",
-    "qty_per_package": 4,
+    "qty_per_package": 10,
     "chinese_name": "拖鞋-氨纶-男士夹角拖",
-    "hs_code": "6402.20.10"
+    "hs_code": "6402.20.10\r"
   },
   {
     "id": "Flipflops42-43",
     "product_type": "Flipflops",
-    "size": "42-43",
+    "size": 42,
     "weight": 0.23,
     "cmb": 0.0012,
     "air_bubble_bag_size": "medium",
     "string_bag_size": "medium",
-    "qty_per_package": 4,
+    "qty_per_package": 10,
     "chinese_name": "拖鞋-氨纶-男士夹角拖",
-    "hs_code": "6402.20.10"
+    "hs_code": "6402.20.10\r"
   },
   {
     "id": "Flipflops44-45",
     "product_type": "Flipflops",
-    "size": "44-45",
+    "size": 44,
     "weight": 0.24,
     "cmb": 0.0012,
     "air_bubble_bag_size": "medium",
     "string_bag_size": "medium",
-    "qty_per_package": 4,
+    "qty_per_package": 10,
     "chinese_name": "拖鞋-氨纶-男士夹角拖",
-    "hs_code": "6402.20.10"
+    "hs_code": "6402.20.10\r"
   },
   {
     "id": "Flipflops46-47",
     "product_type": "Flipflops",
-    "size": "46-47",
+    "size": 46,
     "weight": 0.25,
     "cmb": 0.0012,
     "air_bubble_bag_size": "medium",
     "string_bag_size": "medium",
-    "qty_per_package": 4,
+    "qty_per_package": 10,
     "chinese_name": "拖鞋-氨纶-男士夹角拖",
-    "hs_code": "6402.20.10"
+    "hs_code": "6402.20.10\r"
   },
   {
     "id": "GilliganhatsOne size",
@@ -2215,81 +2215,81 @@
     "cmb": 0.01,
     "air_bubble_bag_size": "small",
     "string_bag_size": null,
-    "qty_per_package": 10,
+    "qty_per_package": 20,
     "chinese_name": "渔夫帽-涤纶-帽子",
-    "hs_code": "6505.00.30"
+    "hs_code": "6505.00.30\r"
   },
   {
     "id": "HoodiesS",
     "product_type": "Hoodies",
     "size": "S",
     "weight": 0.44,
-    "cmb": null,
+    "cmb": 0,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
-    "qty_per_package": 5,
+    "qty_per_package": 6,
     "chinese_name": "套头衫-纯棉-男士上衣",
-    "hs_code": "6110.30.10"
+    "hs_code": "6110.30.10\r"
   },
   {
     "id": "HoodiesM",
     "product_type": "Hoodies",
     "size": "M",
     "weight": 0.49,
-    "cmb": null,
+    "cmb": 0,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
-    "qty_per_package": 5,
+    "qty_per_package": 6,
     "chinese_name": "套头衫-纯棉-男士上衣",
-    "hs_code": "6110.30.10"
+    "hs_code": "6110.30.10\r"
   },
   {
     "id": "HoodiesL",
     "product_type": "Hoodies",
     "size": "L",
     "weight": 0.52,
-    "cmb": null,
+    "cmb": 0,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
-    "qty_per_package": 5,
+    "qty_per_package": 6,
     "chinese_name": "套头衫-纯棉-男士上衣",
-    "hs_code": "6110.30.10"
+    "hs_code": "6110.30.10\r"
   },
   {
     "id": "HoodiesXL",
     "product_type": "Hoodies",
     "size": "XL",
     "weight": 0.54,
-    "cmb": null,
+    "cmb": 0,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
-    "qty_per_package": 5,
+    "qty_per_package": 6,
     "chinese_name": "套头衫-纯棉-男士上衣",
-    "hs_code": "6110.30.10"
+    "hs_code": "6110.30.10\r"
   },
   {
     "id": "Hoodies2XL",
     "product_type": "Hoodies",
-    "size": "2XL",
+    "size": 2,
     "weight": 0.56,
-    "cmb": null,
+    "cmb": 0,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
-    "qty_per_package": 5,
+    "qty_per_package": 6,
     "chinese_name": "套头衫-纯棉-男士上衣",
-    "hs_code": "6110.30.10"
+    "hs_code": "6110.30.10\r"
   },
   {
     "id": "Hoodies3XL",
     "product_type": "Hoodies",
-    "size": "3XL",
+    "size": 3,
     "weight": 0.59,
-    "cmb": null,
+    "cmb": 0,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
-    "qty_per_package": 5,
+    "qty_per_package": 6,
     "chinese_name": "套头衫-纯棉-男士上衣",
-    "hs_code": "6110.30.10"
+    "hs_code": "6110.30.10\r"
   },
   {
     "id": "Hightops35.5",
@@ -2299,9 +2299,9 @@
     "cmb": 0.0053,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "高帮-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Hightops36",
@@ -2311,9 +2311,9 @@
     "cmb": 0.0053,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "高帮-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Hightops36.5",
@@ -2323,9 +2323,9 @@
     "cmb": 0.0053,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "高帮-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Hightops37",
@@ -2335,9 +2335,9 @@
     "cmb": 0.0053,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "高帮-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Hightops38",
@@ -2347,9 +2347,9 @@
     "cmb": 0.0053,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "高帮-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Hightops39",
@@ -2359,9 +2359,9 @@
     "cmb": 0.0053,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "高帮-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Hightops39.5",
@@ -2371,9 +2371,9 @@
     "cmb": 0.0053,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "高帮-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Hightops40",
@@ -2383,9 +2383,9 @@
     "cmb": 0.0053,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "高帮-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Hightops40.5",
@@ -2397,7 +2397,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "高帮-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Hightops41",
@@ -2409,7 +2409,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "高帮-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Hightops42",
@@ -2421,7 +2421,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "高帮-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Hightops42.5",
@@ -2433,7 +2433,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "高帮-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Hightops43",
@@ -2445,7 +2445,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "高帮-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Hightops44",
@@ -2457,7 +2457,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "高帮-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Hightops44.5",
@@ -2469,7 +2469,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "高帮-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Hightops45",
@@ -2481,7 +2481,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "高帮-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Hightops46",
@@ -2493,7 +2493,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "高帮-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Hightops47",
@@ -2505,7 +2505,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "高帮-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Hightops48",
@@ -2517,7 +2517,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "高帮-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Hightops49",
@@ -2529,7 +2529,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "高帮-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Hightops50",
@@ -2541,7 +2541,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "高帮-帆布-休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "HoodedblanketsAdult",
@@ -2551,9 +2551,9 @@
     "cmb": 0.0075,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
-    "qty_per_package": 5,
+    "qty_per_package": 4,
     "chinese_name": "连帽毯-涤纶-居家配件",
-    "hs_code": "6301.40.00"
+    "hs_code": "6301.40.00\r"
   },
   {
     "id": "HoodedblanketsJunior",
@@ -2565,7 +2565,7 @@
     "string_bag_size": null,
     "qty_per_package": 5,
     "chinese_name": "连帽毯-涤纶-居家配件",
-    "hs_code": "6301.40.00"
+    "hs_code": "6301.40.00\r"
   },
   {
     "id": "HoodedblanketsKids",
@@ -2575,9 +2575,9 @@
     "cmb": 0.00081,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
-    "qty_per_package": 5,
+    "qty_per_package": 6,
     "chinese_name": "连帽毯-涤纶-居家配件",
-    "hs_code": "6301.40.00"
+    "hs_code": "6301.40.00\r"
   },
   {
     "id": "HoodiedressesXS",
@@ -2587,9 +2587,9 @@
     "cmb": 0.005,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
-    "qty_per_package": 5,
+    "qty_per_package": 6,
     "chinese_name": "套头衫-涤纶-女士上衣",
-    "hs_code": "6110.90.90"
+    "hs_code": "6110.90.90\r"
   },
   {
     "id": "HoodiedressesS",
@@ -2599,9 +2599,9 @@
     "cmb": 0.005,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
-    "qty_per_package": 5,
+    "qty_per_package": 6,
     "chinese_name": "套头衫-涤纶-女士上衣",
-    "hs_code": "6110.90.90"
+    "hs_code": "6110.90.90\r"
   },
   {
     "id": "HoodiedressesM",
@@ -2611,9 +2611,9 @@
     "cmb": 0.005,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
-    "qty_per_package": 5,
+    "qty_per_package": 6,
     "chinese_name": "套头衫-涤纶-女士上衣",
-    "hs_code": "6110.90.90"
+    "hs_code": "6110.90.90\r"
   },
   {
     "id": "HoodiedressesL",
@@ -2623,9 +2623,9 @@
     "cmb": 0.005,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
-    "qty_per_package": 5,
+    "qty_per_package": 6,
     "chinese_name": "套头衫-涤纶-女士上衣",
-    "hs_code": "6110.90.90"
+    "hs_code": "6110.90.90\r"
   },
   {
     "id": "HoodiedressesXL",
@@ -2635,21 +2635,21 @@
     "cmb": 0.005,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
-    "qty_per_package": 5,
+    "qty_per_package": 6,
     "chinese_name": "套头衫-涤纶-女士上衣",
-    "hs_code": "6110.90.90"
+    "hs_code": "6110.90.90\r"
   },
   {
     "id": "Hoodiedresses2XL",
     "product_type": "Hoodiedresses",
-    "size": "2XL",
+    "size": 2,
     "weight": 0.507,
     "cmb": 0.005,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
-    "qty_per_package": 5,
+    "qty_per_package": 6,
     "chinese_name": "套头衫-涤纶-女士上衣",
-    "hs_code": "6110.90.90"
+    "hs_code": "6110.90.90\r"
   },
   {
     "id": "Kidslowtops25",
@@ -2659,9 +2659,9 @@
     "cmb": 0.0026,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "儿童低帮-帆布-儿童鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Kidslowtops26",
@@ -2671,9 +2671,9 @@
     "cmb": 0.0026,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "儿童低帮-帆布-儿童鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Kidslowtops27",
@@ -2683,9 +2683,9 @@
     "cmb": 0.0026,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "儿童低帮-帆布-儿童鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Kidslowtops29",
@@ -2695,9 +2695,9 @@
     "cmb": 0.0026,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "儿童低帮-帆布-儿童鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Kidslowtops30",
@@ -2707,9 +2707,9 @@
     "cmb": 0.0037,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "儿童低帮-帆布-儿童鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Kidslowtops31",
@@ -2719,9 +2719,9 @@
     "cmb": 0.0037,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "儿童低帮-帆布-儿童鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Kidslowtops32",
@@ -2731,9 +2731,9 @@
     "cmb": 0.0037,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "儿童低帮-帆布-儿童鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Kidslowtops33",
@@ -2743,9 +2743,9 @@
     "cmb": 0.0037,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "儿童低帮-帆布-儿童鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Kidslowtops34",
@@ -2755,9 +2755,9 @@
     "cmb": 0.0049,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "儿童低帮-帆布-儿童鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Kidslowtops36",
@@ -2767,9 +2767,9 @@
     "cmb": 0.0049,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "儿童低帮-帆布-儿童鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Kidslowtops37",
@@ -2779,9 +2779,9 @@
     "cmb": 0.0049,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "儿童低帮-帆布-儿童鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Kidslowtops38",
@@ -2791,9 +2791,9 @@
     "cmb": 0.0049,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "儿童低帮-帆布-儿童鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Kidssneakers24",
@@ -2803,9 +2803,9 @@
     "cmb": 0.0026,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "儿童运动鞋-网布-儿童鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Kidssneakers25",
@@ -2815,9 +2815,9 @@
     "cmb": 0.0026,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "儿童运动鞋-网布-儿童鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Kidssneakers26",
@@ -2827,9 +2827,9 @@
     "cmb": 0.0026,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "儿童运动鞋-网布-儿童鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Kidssneakers27",
@@ -2839,9 +2839,9 @@
     "cmb": 0.0026,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "儿童运动鞋-网布-儿童鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Kidssneakers28",
@@ -2851,9 +2851,9 @@
     "cmb": 0.0037,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "儿童运动鞋-网布-儿童鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Kidssneakers29",
@@ -2863,9 +2863,9 @@
     "cmb": 0.0037,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "儿童运动鞋-网布-儿童鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Kidssneakers30",
@@ -2875,9 +2875,9 @@
     "cmb": 0.0037,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "儿童运动鞋-网布-儿童鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Kidssneakers31",
@@ -2887,9 +2887,9 @@
     "cmb": 0.0037,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "儿童运动鞋-网布-儿童鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Kidssneakers32",
@@ -2899,9 +2899,9 @@
     "cmb": 0.0049,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "儿童运动鞋-网布-儿童鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Kidssneakers33",
@@ -2911,9 +2911,9 @@
     "cmb": 0.0049,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "儿童运动鞋-网布-儿童鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Kidssneakers34",
@@ -2923,9 +2923,9 @@
     "cmb": 0.0049,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "儿童运动鞋-网布-儿童鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Kidssneakers35",
@@ -2935,9 +2935,9 @@
     "cmb": 0.0049,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "儿童运动鞋-网布-儿童鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Kidssneakers36",
@@ -2947,9 +2947,9 @@
     "cmb": 0.0049,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "儿童运动鞋-网布-儿童鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "LeggingsXS",
@@ -2961,7 +2961,7 @@
     "string_bag_size": null,
     "qty_per_package": 6,
     "chinese_name": "瑜伽裤-涤纶-女士裤子",
-    "hs_code": "6211.43.10"
+    "hs_code": "6211.43.10\r"
   },
   {
     "id": "LeggingsS",
@@ -2973,7 +2973,7 @@
     "string_bag_size": null,
     "qty_per_package": 6,
     "chinese_name": "瑜伽裤-涤纶-女士裤子",
-    "hs_code": "6211.43.10"
+    "hs_code": "6211.43.10\r"
   },
   {
     "id": "LeggingsM",
@@ -2985,7 +2985,7 @@
     "string_bag_size": null,
     "qty_per_package": 6,
     "chinese_name": "瑜伽裤-涤纶-女士裤子",
-    "hs_code": "6211.43.10"
+    "hs_code": "6211.43.10\r"
   },
   {
     "id": "LeggingsL",
@@ -2997,7 +2997,7 @@
     "string_bag_size": null,
     "qty_per_package": 6,
     "chinese_name": "瑜伽裤-涤纶-女士裤子",
-    "hs_code": "6211.43.10"
+    "hs_code": "6211.43.10\r"
   },
   {
     "id": "LeggingsXL",
@@ -3009,19 +3009,19 @@
     "string_bag_size": null,
     "qty_per_package": 6,
     "chinese_name": "瑜伽裤-涤纶-女士裤子",
-    "hs_code": "6211.43.10"
+    "hs_code": "6211.43.10\r"
   },
   {
     "id": "Leggings2XL",
     "product_type": "Leggings",
-    "size": "2XL",
+    "size": 2,
     "weight": 0.23,
     "cmb": 0.0007,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
     "qty_per_package": 6,
     "chinese_name": "瑜伽裤-涤纶-女士裤子",
-    "hs_code": "6211.43.10"
+    "hs_code": "6211.43.10\r"
   },
   {
     "id": "Lowtops35.5",
@@ -3031,9 +3031,9 @@
     "cmb": 0.0042,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "低帮-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Lowtops36",
@@ -3043,9 +3043,9 @@
     "cmb": 0.0042,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "低帮-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Lowtops36.5",
@@ -3055,9 +3055,9 @@
     "cmb": 0.0042,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "低帮-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Lowtops37",
@@ -3067,9 +3067,9 @@
     "cmb": 0.0042,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "低帮-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Lowtops38",
@@ -3079,9 +3079,9 @@
     "cmb": 0.0042,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "低帮-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Lowtops39",
@@ -3091,9 +3091,9 @@
     "cmb": 0.0042,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "低帮-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Lowtops39.5",
@@ -3103,9 +3103,9 @@
     "cmb": 0.0042,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "低帮-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Lowtops40",
@@ -3115,9 +3115,9 @@
     "cmb": 0.0042,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "低帮-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Lowtops40.5",
@@ -3129,7 +3129,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "低帮-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Lowtops41",
@@ -3141,7 +3141,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "低帮-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Lowtops42",
@@ -3153,7 +3153,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "低帮-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Lowtops42.5",
@@ -3165,7 +3165,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "低帮-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Lowtops43",
@@ -3177,7 +3177,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "低帮-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Lowtops44",
@@ -3189,7 +3189,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "低帮-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Lowtops44.5",
@@ -3201,7 +3201,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "低帮-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Lowtops45",
@@ -3213,7 +3213,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "低帮-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Lowtops46",
@@ -3225,7 +3225,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "低帮-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Lowtops47",
@@ -3237,7 +3237,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "低帮-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Lowtops48",
@@ -3249,7 +3249,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "低帮-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Lowtops49",
@@ -3261,7 +3261,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "低帮-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Lowtops50",
@@ -3273,79 +3273,79 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "低帮-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "MShirtS",
     "product_type": "MShirt",
     "size": "S",
     "weight": 0.18,
-    "cmb": null,
+    "cmb": 0,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
     "qty_per_package": 6,
     "chinese_name": "短袖-纯棉-男士上衣",
-    "hs_code": "6109.10.00"
+    "hs_code": "6109.10.00\r"
   },
   {
     "id": "MShirtM",
     "product_type": "MShirt",
     "size": "M",
     "weight": 0.2,
-    "cmb": null,
+    "cmb": 0,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
     "qty_per_package": 6,
     "chinese_name": "短袖-纯棉-男士上衣",
-    "hs_code": "6109.10.00"
+    "hs_code": "6109.10.00\r"
   },
   {
     "id": "MShirtL",
     "product_type": "MShirt",
     "size": "L",
     "weight": 0.21,
-    "cmb": null,
+    "cmb": 0,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
     "qty_per_package": 6,
     "chinese_name": "短袖-纯棉-男士上衣",
-    "hs_code": "6109.10.00"
+    "hs_code": "6109.10.00\r"
   },
   {
     "id": "MShirtXL",
     "product_type": "MShirt",
     "size": "XL",
     "weight": 0.25,
-    "cmb": null,
+    "cmb": 0,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
     "qty_per_package": 6,
     "chinese_name": "短袖-纯棉-男士上衣",
-    "hs_code": "6109.10.00"
+    "hs_code": "6109.10.00\r"
   },
   {
     "id": "MShirt2XL",
     "product_type": "MShirt",
-    "size": "2XL",
+    "size": 2,
     "weight": 0.27,
-    "cmb": null,
+    "cmb": 0,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
     "qty_per_package": 6,
     "chinese_name": "短袖-纯棉-男士上衣",
-    "hs_code": "6109.10.00"
+    "hs_code": "6109.10.00\r"
   },
   {
     "id": "MShirt3XL",
     "product_type": "MShirt",
-    "size": "3XL",
+    "size": 3,
     "weight": 0.29,
-    "cmb": null,
+    "cmb": 0,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
     "qty_per_package": 6,
     "chinese_name": "短袖-纯棉-男士上衣",
-    "hs_code": "6109.10.00"
+    "hs_code": "6109.10.00\r"
   },
   {
     "id": "MeshcapsOne size",
@@ -3357,7 +3357,7 @@
     "string_bag_size": null,
     "qty_per_package": 10,
     "chinese_name": "平沿棒球帽-涤纶-帽子",
-    "hs_code": "6505.00.30"
+    "hs_code": "6505.00.30\r"
   },
   {
     "id": "Neatboots35",
@@ -3369,7 +3369,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "坡跟靴-PU皮-女士靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Neatboots35.5",
@@ -3381,7 +3381,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "坡跟靴-PU皮-女士靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Neatboots36",
@@ -3393,7 +3393,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "坡跟靴-PU皮-女士靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Neatboots36.5",
@@ -3405,7 +3405,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "坡跟靴-PU皮-女士靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Neatboots37",
@@ -3417,7 +3417,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "坡跟靴-PU皮-女士靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Neatboots38",
@@ -3429,7 +3429,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "坡跟靴-PU皮-女士靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Neatboots39",
@@ -3441,7 +3441,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "坡跟靴-PU皮-女士靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Neatboots39.5",
@@ -3453,7 +3453,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "坡跟靴-PU皮-女士靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Neatboots40",
@@ -3465,7 +3465,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "坡跟靴-PU皮-女士靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Neatboots40.5",
@@ -3477,7 +3477,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "坡跟靴-PU皮-女士靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Neatboots41",
@@ -3489,7 +3489,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "坡跟靴-PU皮-女士靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Neatboots42",
@@ -3501,7 +3501,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "坡跟靴-PU皮-女士靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Neatboots42.5",
@@ -3513,7 +3513,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "坡跟靴-PU皮-女士靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Neatboots43",
@@ -3525,7 +3525,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "坡跟靴-PU皮-女士靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Neatboots44",
@@ -3537,7 +3537,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "坡跟靴-PU皮-女士靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Neatboots44.5",
@@ -3549,7 +3549,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "坡跟靴-PU皮-女士靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Neatboots45",
@@ -3561,7 +3561,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "坡跟靴-PU皮-女士靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Neatboots46",
@@ -3573,7 +3573,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "坡跟靴-PU皮-女士靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Outdoorboots36",
@@ -3585,7 +3585,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "登山鞋-PU皮革-男士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Outdoorboots36.5",
@@ -3597,7 +3597,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "登山鞋-PU皮革-男士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Outdoorboots37",
@@ -3609,7 +3609,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "登山鞋-PU皮革-男士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Outdoorboots38",
@@ -3621,7 +3621,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "登山鞋-PU皮革-男士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Outdoorboots39",
@@ -3633,7 +3633,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "登山鞋-PU皮革-男士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Outdoorboots39.5",
@@ -3645,7 +3645,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "登山鞋-PU皮革-男士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Outdoorboots40",
@@ -3657,7 +3657,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "登山鞋-PU皮革-男士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Outdoorboots40.5",
@@ -3669,7 +3669,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "登山鞋-PU皮革-男士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Outdoorboots41",
@@ -3681,7 +3681,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "登山鞋-PU皮革-男士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Outdoorboots42",
@@ -3693,7 +3693,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "登山鞋-PU皮革-男士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Outdoorboots42.5",
@@ -3705,7 +3705,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "登山鞋-PU皮革-男士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Outdoorboots43",
@@ -3717,7 +3717,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "登山鞋-PU皮革-男士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Outdoorboots44",
@@ -3729,7 +3729,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "登山鞋-PU皮革-男士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Outdoorboots44.5",
@@ -3741,7 +3741,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "登山鞋-PU皮革-男士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Outdoorboots45",
@@ -3753,7 +3753,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "登山鞋-PU皮革-男士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Outdoorboots45.5",
@@ -3765,7 +3765,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "登山鞋-PU皮革-男士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Outdoorboots46",
@@ -3777,7 +3777,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "登山鞋-PU皮革-男士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Outdoorboots47",
@@ -3789,7 +3789,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "登山鞋-PU皮革-男士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Outdoorboots48",
@@ -3801,7 +3801,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "登山鞋-PU皮革-男士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Polarboots35",
@@ -3813,7 +3813,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "翻折靴-仿皮-女靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Polarboots35.5",
@@ -3825,7 +3825,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "翻折靴-仿皮-女靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Polarboots36",
@@ -3837,7 +3837,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "翻折靴-仿皮-女靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Polarboots36.5",
@@ -3849,7 +3849,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "翻折靴-仿皮-女靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Polarboots37",
@@ -3861,7 +3861,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "翻折靴-仿皮-女靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Polarboots38",
@@ -3873,7 +3873,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "翻折靴-仿皮-女靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Polarboots39",
@@ -3885,7 +3885,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "翻折靴-仿皮-女靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Polarboots39.5",
@@ -3897,7 +3897,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "翻折靴-仿皮-女靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Polarboots40",
@@ -3909,7 +3909,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "翻折靴-仿皮-女靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Polarboots40.5",
@@ -3921,7 +3921,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "翻折靴-仿皮-女靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Polarboots41",
@@ -3933,7 +3933,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "翻折靴-仿皮-女靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Polarboots42",
@@ -3945,7 +3945,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "翻折靴-仿皮-女靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Polarboots42.5",
@@ -3957,7 +3957,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "翻折靴-仿皮-女靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Polarboots43",
@@ -3969,7 +3969,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "翻折靴-仿皮-女靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Polarboots44",
@@ -3981,7 +3981,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "翻折靴-仿皮-女靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Polarboots44.5",
@@ -3993,7 +3993,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "翻折靴-仿皮-女靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Polarboots45",
@@ -4005,7 +4005,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "翻折靴-仿皮-女靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Polarboots46",
@@ -4017,7 +4017,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "翻折靴-仿皮-女靴",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Slipons36",
@@ -4027,9 +4027,9 @@
     "cmb": 0.0042,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "溜走-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Slipons37",
@@ -4039,9 +4039,9 @@
     "cmb": 0.0042,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "溜走-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Slipons38",
@@ -4051,9 +4051,9 @@
     "cmb": 0.0042,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "溜走-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Slipons39",
@@ -4063,9 +4063,9 @@
     "cmb": 0.0042,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "溜走-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Slipons39.5",
@@ -4075,9 +4075,9 @@
     "cmb": 0.0042,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "溜走-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Slipons40",
@@ -4087,9 +4087,9 @@
     "cmb": 0.0042,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "溜走-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Slipons41",
@@ -4101,7 +4101,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "溜走-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Slipons42",
@@ -4113,7 +4113,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "溜走-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Slipons42.5",
@@ -4125,7 +4125,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "溜走-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Slipons43",
@@ -4137,7 +4137,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "溜走-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Slipons44",
@@ -4149,7 +4149,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "溜走-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Slipons44.5",
@@ -4161,7 +4161,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "溜走-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Slipons45",
@@ -4173,7 +4173,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "溜走-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Slipons46",
@@ -4185,7 +4185,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "溜走-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Slipons47",
@@ -4197,7 +4197,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "溜走-帆布-男士休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "SnapbackcapsOne size",
@@ -4207,9 +4207,9 @@
     "cmb": 0.01,
     "air_bubble_bag_size": "small",
     "string_bag_size": null,
-    "qty_per_package": 10,
+    "qty_per_package": 20,
     "chinese_name": "弯沿网格棒球帽-涤纶-帽子",
-    "hs_code": "6505.00.30"
+    "hs_code": "6505.00.30\r"
   },
   {
     "id": "Sneakers36",
@@ -4219,9 +4219,9 @@
     "cmb": 0.0053,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Sneakers36.5",
@@ -4231,9 +4231,9 @@
     "cmb": 0.0053,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Sneakers37",
@@ -4243,9 +4243,9 @@
     "cmb": 0.0053,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Sneakers38",
@@ -4255,9 +4255,9 @@
     "cmb": 0.0053,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Sneakers39",
@@ -4267,9 +4267,9 @@
     "cmb": 0.0053,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Sneakers40",
@@ -4279,9 +4279,9 @@
     "cmb": 0.0053,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Sneakers41",
@@ -4293,7 +4293,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Sneakers41.5",
@@ -4305,7 +4305,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Sneakers42",
@@ -4317,7 +4317,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Sneakers42.5",
@@ -4329,7 +4329,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Sneakers43",
@@ -4341,7 +4341,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Sneakers44",
@@ -4353,7 +4353,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Sneakers44.5",
@@ -4365,7 +4365,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Sneakers45",
@@ -4377,7 +4377,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Sneakers46",
@@ -4389,7 +4389,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Sneakers47.5",
@@ -4401,7 +4401,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Sneakers48",
@@ -4413,7 +4413,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Sneakers49",
@@ -4425,7 +4425,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Sneakers50",
@@ -4437,7 +4437,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "跑步鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "StringbagsOne size",
@@ -4447,9 +4447,9 @@
     "cmb": 0.00168,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
-    "qty_per_package": 10,
+    "qty_per_package": 20,
     "chinese_name": "背包袋-涤纶-配件",
-    "hs_code": "4202.92.10"
+    "hs_code": "4202.92.10\r"
   },
   {
     "id": "TotebagsOne size",
@@ -4459,9 +4459,9 @@
     "cmb": 0.004,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
-    "qty_per_package": 10,
+    "qty_per_package": 20,
     "chinese_name": "购物袋-涤纶-背包",
-    "hs_code": "4202.22.40"
+    "hs_code": "4202.22.40\r"
   },
   {
     "id": "Trendysneakers35",
@@ -4473,7 +4473,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "刀锋鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Trendysneakers36",
@@ -4485,7 +4485,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "刀锋鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Trendysneakers36.5",
@@ -4497,7 +4497,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "刀锋鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Trendysneakers37",
@@ -4509,7 +4509,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "刀锋鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Trendysneakers38",
@@ -4521,7 +4521,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "刀锋鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Trendysneakers39",
@@ -4533,7 +4533,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "刀锋鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Trendysneakers40",
@@ -4545,7 +4545,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "刀锋鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Trendysneakers41",
@@ -4557,7 +4557,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "刀锋鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Trendysneakers41.5",
@@ -4569,7 +4569,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "刀锋鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Trendysneakers42",
@@ -4581,7 +4581,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "刀锋鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Trendysneakers42.5",
@@ -4593,7 +4593,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "刀锋鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Trendysneakers43",
@@ -4605,7 +4605,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "刀锋鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Trendysneakers44",
@@ -4617,7 +4617,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "刀锋鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Trendysneakers44.5",
@@ -4629,7 +4629,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "刀锋鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Trendysneakers45",
@@ -4641,7 +4641,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "刀锋鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Trendysneakers46",
@@ -4653,7 +4653,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "刀锋鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Trendysneakers47.5",
@@ -4665,7 +4665,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "刀锋鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Trendysneakers48",
@@ -4677,7 +4677,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "刀锋鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Trendysneakers49",
@@ -4689,7 +4689,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "刀锋鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Trendysneakers50",
@@ -4701,7 +4701,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "刀锋鞋-网布-男鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "TruckerhatsOne size",
@@ -4713,7 +4713,7 @@
     "string_bag_size": null,
     "qty_per_package": 10,
     "chinese_name": "弯沿棒球帽-涤纶-帽子",
-    "hs_code": "6505.00.30"
+    "hs_code": "6505.00.30\r"
   },
   {
     "id": "WalltapestriesOne size",
@@ -4725,7 +4725,7 @@
     "string_bag_size": null,
     "qty_per_package": 10,
     "chinese_name": "挂毯-氨纶-家居配件",
-    "hs_code": "6304.93.00"
+    "hs_code": "6304.93.00\r"
   },
   {
     "id": "Wintercasualshoes35",
@@ -4735,9 +4735,9 @@
     "cmb": 0.0056,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintercasualshoes35.5",
@@ -4747,9 +4747,9 @@
     "cmb": 0.0056,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintercasualshoes36",
@@ -4759,9 +4759,9 @@
     "cmb": 0.0056,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintercasualshoes36.5",
@@ -4771,9 +4771,9 @@
     "cmb": 0.0056,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintercasualshoes37",
@@ -4783,9 +4783,9 @@
     "cmb": 0.0056,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintercasualshoes38",
@@ -4795,9 +4795,9 @@
     "cmb": 0.0056,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintercasualshoes39",
@@ -4807,9 +4807,9 @@
     "cmb": 0.0056,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintercasualshoes39.5",
@@ -4819,9 +4819,9 @@
     "cmb": 0.0056,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintercasualshoes40",
@@ -4831,9 +4831,9 @@
     "cmb": 0.0056,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintercasualshoes40.5",
@@ -4843,9 +4843,9 @@
     "cmb": 0.0056,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintercasualshoes41",
@@ -4855,9 +4855,9 @@
     "cmb": 0.0056,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintercasualshoes42",
@@ -4867,9 +4867,9 @@
     "cmb": 0.0056,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintercasualshoes42.5",
@@ -4879,9 +4879,9 @@
     "cmb": 0.0056,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintercasualshoes43",
@@ -4891,9 +4891,9 @@
     "cmb": 0.0056,
     "air_bubble_bag_size": "medium",
     "string_bag_size": "medium",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintercasualshoes44",
@@ -4903,9 +4903,9 @@
     "cmb": 0.0056,
     "air_bubble_bag_size": "medium",
     "string_bag_size": "medium",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintercasualshoes44.5",
@@ -4915,9 +4915,9 @@
     "cmb": 0.0056,
     "air_bubble_bag_size": "medium",
     "string_bag_size": "medium",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintercasualshoes45",
@@ -4927,9 +4927,9 @@
     "cmb": 0.0056,
     "air_bubble_bag_size": "medium",
     "string_bag_size": "medium",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintercasualshoes45.5",
@@ -4939,9 +4939,9 @@
     "cmb": 0.0056,
     "air_bubble_bag_size": "medium",
     "string_bag_size": "medium",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintercasualshoes46",
@@ -4951,9 +4951,9 @@
     "cmb": 0.0056,
     "air_bubble_bag_size": "medium",
     "string_bag_size": "medium",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "帆布橡胶休闲鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintersneakers35",
@@ -4963,9 +4963,9 @@
     "cmb": 0.0054,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "棉靴-仿毛-女士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintersneakers35.5",
@@ -4975,9 +4975,9 @@
     "cmb": 0.0054,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "棉靴-仿毛-女士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintersneakers36",
@@ -4987,9 +4987,9 @@
     "cmb": 0.0054,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "棉靴-仿毛-女士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintersneakers36.5",
@@ -4999,9 +4999,9 @@
     "cmb": 0.0054,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "棉靴-仿毛-女士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintersneakers37",
@@ -5011,9 +5011,9 @@
     "cmb": 0.0054,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "棉靴-仿毛-女士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintersneakers38",
@@ -5023,9 +5023,9 @@
     "cmb": 0.0069,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "棉靴-仿毛-女士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintersneakers39",
@@ -5035,9 +5035,9 @@
     "cmb": 0.0069,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "棉靴-仿毛-女士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintersneakers39.5",
@@ -5047,9 +5047,9 @@
     "cmb": 0.0069,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "棉靴-仿毛-女士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintersneakers40",
@@ -5059,9 +5059,9 @@
     "cmb": 0.0069,
     "air_bubble_bag_size": "small",
     "string_bag_size": "small",
-    "qty_per_package": 4,
+    "qty_per_package": 6,
     "chinese_name": "棉靴-仿毛-女士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintersneakers40.5",
@@ -5073,7 +5073,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "棉靴-仿毛-女士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintersneakers41",
@@ -5085,7 +5085,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "棉靴-仿毛-女士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintersneakers42",
@@ -5097,7 +5097,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "棉靴-仿毛-女士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintersneakers42.5",
@@ -5109,7 +5109,7 @@
     "string_bag_size": "small",
     "qty_per_package": 4,
     "chinese_name": "棉靴-仿毛-女士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintersneakers43",
@@ -5121,7 +5121,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "棉靴-仿毛-女士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintersneakers44",
@@ -5133,7 +5133,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "棉靴-仿毛-女士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintersneakers44.5",
@@ -5145,7 +5145,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "棉靴-仿毛-女士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintersneakers45",
@@ -5157,7 +5157,7 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "棉靴-仿毛-女士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "Wintersneakers46",
@@ -5169,126 +5169,438 @@
     "string_bag_size": "medium",
     "qty_per_package": 4,
     "chinese_name": "棉靴-仿毛-女士鞋",
-    "hs_code": "6404.19.90"
+    "hs_code": "6404.19.90\r"
   },
   {
     "id": "TanktopsS",
     "product_type": "Tanktops",
     "size": "S",
     "weight": 0.1,
-    "cmb": null,
+    "cmb": 0,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
     "qty_per_package": 6,
     "chinese_name": "短袖-纯棉-女士上衣",
-    "hs_code": "6109.10.00"
+    "hs_code": "6109.10.00\r"
   },
   {
     "id": "TanktopsM",
     "product_type": "Tanktops",
     "size": "M",
     "weight": 0.1,
-    "cmb": null,
+    "cmb": 0,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
     "qty_per_package": 6,
     "chinese_name": "短袖-纯棉-女士上衣",
-    "hs_code": "6109.10.00"
+    "hs_code": "6109.10.00\r"
   },
   {
     "id": "TanktopsL",
     "product_type": "Tanktops",
     "size": "L",
     "weight": 0.11,
-    "cmb": null,
+    "cmb": 0,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
     "qty_per_package": 6,
     "chinese_name": "短袖-纯棉-女士上衣",
-    "hs_code": "6109.10.00"
+    "hs_code": "6109.10.00\r"
   },
   {
     "id": "TanktopsXL",
     "product_type": "Tanktops",
     "size": "XL",
     "weight": 0.12,
-    "cmb": null,
+    "cmb": 0,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
     "qty_per_package": 6,
     "chinese_name": "短袖-纯棉-女士上衣",
-    "hs_code": "6109.10.00"
+    "hs_code": "6109.10.00\r"
   },
   {
     "id": "Tanktops2XL",
     "product_type": "Tanktops",
-    "size": "2XL",
+    "size": 2,
     "weight": 0.13,
-    "cmb": null,
+    "cmb": 0,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
     "qty_per_package": 6,
     "chinese_name": "短袖-纯棉-女士上衣",
-    "hs_code": "6109.10.00"
+    "hs_code": "6109.10.00\r"
   },
   {
     "id": "WShirtS",
     "product_type": "WShirt",
     "size": "S",
     "weight": 0.13,
-    "cmb": null,
+    "cmb": 0,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
     "qty_per_package": 6,
     "chinese_name": "短袖-纯棉-女士上衣",
-    "hs_code": "6109.10.00"
+    "hs_code": "6109.10.00\r"
   },
   {
     "id": "WShirtM",
     "product_type": "WShirt",
     "size": "M",
     "weight": 0.14,
-    "cmb": null,
+    "cmb": 0,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
     "qty_per_package": 6,
     "chinese_name": "短袖-纯棉-女士上衣",
-    "hs_code": "6109.10.00"
+    "hs_code": "6109.10.00\r"
   },
   {
     "id": "WShirtL",
     "product_type": "WShirt",
     "size": "L",
     "weight": 0.16,
-    "cmb": null,
+    "cmb": 0,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
     "qty_per_package": 6,
     "chinese_name": "短袖-纯棉-女士上衣",
-    "hs_code": "6109.10.00"
+    "hs_code": "6109.10.00\r"
   },
   {
     "id": "WShirtXL",
     "product_type": "WShirt",
     "size": "XL",
     "weight": 0.17,
-    "cmb": null,
+    "cmb": 0,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
     "qty_per_package": 6,
     "chinese_name": "短袖-纯棉-女士上衣",
-    "hs_code": "6109.10.00"
+    "hs_code": "6109.10.00\r"
   },
   {
     "id": "WShirt2XL",
     "product_type": "WShirt",
-    "size": "2XL",
+    "size": 2,
     "weight": 0.19,
-    "cmb": null,
+    "cmb": 0,
     "air_bubble_bag_size": null,
     "string_bag_size": null,
     "qty_per_package": 6,
     "chinese_name": "短袖-纯棉-女士上衣",
-    "hs_code": "6109.10.00"
+    "hs_code": "6109.10.00\r"
+  },
+  {
+    "id": "Shoelaces1.45",
+    "product_type": "Shoelaces",
+    "size": 1.45,
+    "weight": 0.06,
+    "cmb": 0.000342,
+    "air_bubble_bag_size": null,
+    "string_bag_size": null,
+    "qty_per_package": 20,
+    "chinese_name": "鞋带",
+    "hs_code": "null\r"
+  },
+  {
+    "id": "Shoelaces1.6",
+    "product_type": "Shoelaces",
+    "size": 1.6,
+    "weight": 0.06,
+    "cmb": 0.000342,
+    "air_bubble_bag_size": null,
+    "string_bag_size": null,
+    "qty_per_package": 20,
+    "chinese_name": "鞋带",
+    "hs_code": "null\r"
+  },
+  {
+    "id": "Shoelaces1.6",
+    "product_type": "Shoelaces",
+    "size": 1.6,
+    "weight": 0.06,
+    "cmb": 0.000342,
+    "air_bubble_bag_size": null,
+    "string_bag_size": null,
+    "qty_per_package": 20,
+    "chinese_name": "鞋带",
+    "hs_code": "null\r"
+  },
+  {
+    "id": "Shoelaces1.5",
+    "product_type": "Shoelaces",
+    "size": 1.5,
+    "weight": 0.06,
+    "cmb": 0.000342,
+    "air_bubble_bag_size": null,
+    "string_bag_size": null,
+    "qty_per_package": 20,
+    "chinese_name": "鞋带",
+    "hs_code": "null\r"
+  },
+  {
+    "id": "Shoelaces1.7",
+    "product_type": "Shoelaces",
+    "size": 1.7,
+    "weight": 0.06,
+    "cmb": 0.000342,
+    "air_bubble_bag_size": null,
+    "string_bag_size": null,
+    "qty_per_package": 20,
+    "chinese_name": "鞋带",
+    "hs_code": "null\r"
+  },
+  {
+    "id": "Goldsneakers36",
+    "product_type": "Goldsneakers",
+    "size": 36,
+    "weight": 0.7,
+    "cmb": 0.011,
+    "air_bubble_bag_size": "small",
+    "string_bag_size": "small",
+    "qty_per_package": 6,
+    "chinese_name": "金色运动鞋",
+    "hs_code": "6403.99.90\r"
+  },
+  {
+    "id": "Goldsneakers36.5",
+    "product_type": "Goldsneakers",
+    "size": 36.5,
+    "weight": 0.74,
+    "cmb": 0.011,
+    "air_bubble_bag_size": "small",
+    "string_bag_size": "small",
+    "qty_per_package": 6,
+    "chinese_name": "金色运动鞋",
+    "hs_code": "6403.99.90\r"
+  },
+  {
+    "id": "Goldsneakers37",
+    "product_type": "Goldsneakers",
+    "size": 37,
+    "weight": 0.75,
+    "cmb": 0.011,
+    "air_bubble_bag_size": "small",
+    "string_bag_size": "small",
+    "qty_per_package": 6,
+    "chinese_name": "金色运动鞋",
+    "hs_code": "6403.99.90\r"
+  },
+  {
+    "id": "Goldsneakers38",
+    "product_type": "Goldsneakers",
+    "size": 38,
+    "weight": 0.76,
+    "cmb": 0.011,
+    "air_bubble_bag_size": "small",
+    "string_bag_size": "small",
+    "qty_per_package": 6,
+    "chinese_name": "金色运动鞋",
+    "hs_code": "6403.99.90\r"
+  },
+  {
+    "id": "Goldsneakers39",
+    "product_type": "Goldsneakers",
+    "size": 39,
+    "weight": 0.77,
+    "cmb": 0.011,
+    "air_bubble_bag_size": "small",
+    "string_bag_size": "small",
+    "qty_per_package": 6,
+    "chinese_name": "金色运动鞋",
+    "hs_code": "6403.99.90\r"
+  },
+  {
+    "id": "Goldsneakers39.5",
+    "product_type": "Goldsneakers",
+    "size": 39.5,
+    "weight": 0.78,
+    "cmb": 0.011,
+    "air_bubble_bag_size": "small",
+    "string_bag_size": "small",
+    "qty_per_package": 6,
+    "chinese_name": "金色运动鞋",
+    "hs_code": "6403.99.90\r"
+  },
+  {
+    "id": "Goldsneakers40",
+    "product_type": "Goldsneakers",
+    "size": 40,
+    "weight": 0.79,
+    "cmb": 0.011,
+    "air_bubble_bag_size": "small",
+    "string_bag_size": "small",
+    "qty_per_package": 6,
+    "chinese_name": "金色运动鞋",
+    "hs_code": "6403.99.90\r"
+  },
+  {
+    "id": "Goldsneakers40.5",
+    "product_type": "Goldsneakers",
+    "size": 40.5,
+    "weight": 0.8,
+    "cmb": 0.011,
+    "air_bubble_bag_size": "small",
+    "string_bag_size": "small",
+    "qty_per_package": 6,
+    "chinese_name": "金色运动鞋",
+    "hs_code": "6403.99.90\r"
+  },
+  {
+    "id": "Goldsneakers41",
+    "product_type": "Goldsneakers",
+    "size": 41,
+    "weight": 0.82,
+    "cmb": 0.011,
+    "air_bubble_bag_size": "small",
+    "string_bag_size": "small",
+    "qty_per_package": 6,
+    "chinese_name": "金色运动鞋",
+    "hs_code": "6403.99.90\r"
+  },
+  {
+    "id": "Goldsneakers42",
+    "product_type": "Goldsneakers",
+    "size": 42,
+    "weight": 0.85,
+    "cmb": 0.011,
+    "air_bubble_bag_size": "small",
+    "string_bag_size": "small",
+    "qty_per_package": 6,
+    "chinese_name": "金色运动鞋",
+    "hs_code": "6403.99.90\r"
+  },
+  {
+    "id": "Goldsneakers43",
+    "product_type": "Goldsneakers",
+    "size": 43,
+    "weight": 0.9,
+    "cmb": 0.011,
+    "air_bubble_bag_size": "medium",
+    "string_bag_size": "medium",
+    "qty_per_package": 6,
+    "chinese_name": "金色运动鞋",
+    "hs_code": "6403.99.90\r"
+  },
+  {
+    "id": "Goldsneakers43.5",
+    "product_type": "Goldsneakers",
+    "size": 43.5,
+    "weight": 0.93,
+    "cmb": 0.011,
+    "air_bubble_bag_size": "medium",
+    "string_bag_size": "medium",
+    "qty_per_package": 6,
+    "chinese_name": "金色运动鞋",
+    "hs_code": "6403.99.90\r"
+  },
+  {
+    "id": "Goldsneakers44",
+    "product_type": "Goldsneakers",
+    "size": 44,
+    "weight": 0.96,
+    "cmb": 0.011,
+    "air_bubble_bag_size": "medium",
+    "string_bag_size": "medium",
+    "qty_per_package": 6,
+    "chinese_name": "金色运动鞋",
+    "hs_code": "6403.99.90\r"
+  },
+  {
+    "id": "Goldsneakers44.5",
+    "product_type": "Goldsneakers",
+    "size": 44.5,
+    "weight": 0.1,
+    "cmb": 0.011,
+    "air_bubble_bag_size": "medium",
+    "string_bag_size": "medium",
+    "qty_per_package": 6,
+    "chinese_name": "金色运动鞋",
+    "hs_code": "6403.99.90\r"
+  },
+  {
+    "id": "Goldsneakers45",
+    "product_type": "Goldsneakers",
+    "size": 45,
+    "weight": 1.1,
+    "cmb": 0.011,
+    "air_bubble_bag_size": "medium",
+    "string_bag_size": "medium",
+    "qty_per_package": 6,
+    "chinese_name": "金色运动鞋",
+    "hs_code": "6403.99.90\r"
+  },
+  {
+    "id": "Goldsneakers45.5",
+    "product_type": "Goldsneakers",
+    "size": 45.5,
+    "weight": 1.12,
+    "cmb": 0.011,
+    "air_bubble_bag_size": "medium",
+    "string_bag_size": "medium",
+    "qty_per_package": 6,
+    "chinese_name": "金色运动鞋",
+    "hs_code": "6403.99.90\r"
+  },
+  {
+    "id": "Goldsneakers46",
+    "product_type": "Goldsneakers",
+    "size": 46,
+    "weight": 1.14,
+    "cmb": 0.011,
+    "air_bubble_bag_size": "medium",
+    "string_bag_size": "medium",
+    "qty_per_package": 6,
+    "chinese_name": "金色运动鞋",
+    "hs_code": "6403.99.90\r"
+  },
+  {
+    "id": "Goldsneakers46.5",
+    "product_type": "Goldsneakers",
+    "size": 46.5,
+    "weight": 1.16,
+    "cmb": 0.011,
+    "air_bubble_bag_size": "medium",
+    "string_bag_size": "medium",
+    "qty_per_package": 6,
+    "chinese_name": "金色运动鞋",
+    "hs_code": "6403.99.90\r"
+  },
+  {
+    "id": "Goldsneakers47",
+    "product_type": "Goldsneakers",
+    "size": 47,
+    "weight": 1.18,
+    "cmb": 0.011,
+    "air_bubble_bag_size": "medium",
+    "string_bag_size": "medium",
+    "qty_per_package": 6,
+    "chinese_name": "金色运动鞋",
+    "hs_code": "6403.99.90\r"
+  },
+  {
+    "id": "Goldsneakers47.5",
+    "product_type": "Goldsneakers",
+    "size": 47.5,
+    "weight": 1.2,
+    "cmb": 0.011,
+    "air_bubble_bag_size": "medium",
+    "string_bag_size": "medium",
+    "qty_per_package": 6,
+    "chinese_name": "金色运动鞋",
+    "hs_code": "6403.99.90\r"
+  },
+  {
+    "id": "Goldsneakers48",
+    "product_type": "Goldsneakers",
+    "size": 48,
+    "weight": 1.21,
+    "cmb": 0.011,
+    "air_bubble_bag_size": "medium",
+    "string_bag_size": "medium",
+    "qty_per_package": 6,
+    "chinese_name": "金色运动鞋",
+    "hs_code": "6403.99.90"
   }
 ]

@@ -1,5 +1,6 @@
-import { ProcessedOrder, ProcessingStatistics, ReportData, ExportHistory } from '@/types'
+import { ProcessedOrder, ProcessingStatistics, ReportData, ExportHistory, ShippingCostBreakdown } from '@/types'
 import { indexedDBStorage } from '@/lib/indexeddb-storage'
+import { ShippingCostSummaryExporter } from '@/lib/export/shipping-cost-summary-exporter'
 
 interface CostAnalysis {
   totalOriginalCost: number
@@ -46,8 +47,12 @@ interface CarrierAnalysis {
 export class AnalyticsManager {
   private static instance: AnalyticsManager
   private storage = indexedDBStorage
+  private exchangeRate: number = 0.139271 // Default RMB to USD exchange rate
+  private shippingCostSummaryExporter: ShippingCostSummaryExporter
 
-  private constructor() {}
+  private constructor() {
+    this.shippingCostSummaryExporter = ShippingCostSummaryExporter.getInstance()
+  }
 
   public static getInstance(): AnalyticsManager {
     if (!AnalyticsManager.instance) {
@@ -57,22 +62,92 @@ export class AnalyticsManager {
   }
 
   /**
-   * Generate comprehensive processing statistics
+   * Fetch current exchange rate from configurable rules
    */
-  public generateProcessingStatistics(processedOrders: ProcessedOrder[]): ProcessingStatistics {
+  private async fetchExchangeRate(): Promise<number> {
+    try {
+      const response = await fetch('/api/configurable-rules')
+      if (!response.ok) {
+        console.warn('Failed to fetch exchange rate, using default')
+        return this.exchangeRate
+      }
+
+      const rules = await response.json()
+      const exchangeRateRule = rules.find((rule: any) => 
+        rule.id === 'rmb_to_usd_exchange_rate' && rule.active
+      )
+
+      if (exchangeRateRule && exchangeRateRule.value) {
+        this.exchangeRate = exchangeRateRule.value
+        return this.exchangeRate
+      }
+    } catch (error) {
+      console.warn('Error fetching exchange rate:', error)
+    }
+    
+    return this.exchangeRate
+  }
+
+  /**
+   * Convert RMB amount to USD
+   */
+  private convertRmbToUsd(rmbAmount: number): number {
+    return rmbAmount * this.exchangeRate
+  }
+
+  /**
+   * Generate comprehensive processing statistics with USD conversion
+   */
+  public async generateProcessingStatistics(processedOrders: ProcessedOrder[]): Promise<ProcessingStatistics> {
+    // Fetch the latest exchange rate
+    await this.fetchExchangeRate()
     const totalOrders = processedOrders.length
     const successfulOrders = processedOrders.filter(o => o.processingStatus === 'success').length
     const failedOrders = processedOrders.filter(o => o.processingStatus === 'failed').length
     
-    const totalPackages = processedOrders.reduce((sum, order) => {
-      return sum + (order.optimizedShipping?.packageCount || 1)
-    }, 0)
+    // Count unique shipment numbers (each represents a physical package)
+    const shipmentNumbers = new Set<string>()
+    processedOrders.forEach(order => {
+      if (order.optimizedShipping?.carrierBreakdown) {
+        // For multi-package orders, count each package's shipment number
+        order.optimizedShipping.carrierBreakdown.forEach(breakdown => {
+          // Get shipment number from optimization result
+          const packages = order.optimizationResult?.optimalConfiguration?.packages || []
+          packages.forEach(pkg => {
+            if (pkg.selectedShipping?.shipmentNumber) {
+              shipmentNumbers.add(pkg.selectedShipping.shipmentNumber)
+            }
+          })
+        })
+      } else if (order.optimizedShipping?.shipmentNumber) {
+        // For single package orders, use the main shipment number
+        shipmentNumbers.add(order.optimizedShipping.shipmentNumber)
+      } else {
+        // Fallback: if no shipment number, assume it's one package
+        // Use a unique identifier based on order
+        shipmentNumbers.add(`${order.pOrderNumber}-fallback`)
+      }
+    })
     
-    const totalShippingCost = processedOrders.reduce((sum, order) => {
+    const totalPackages = shipmentNumbers.size
+    
+    // Log the shipment numbers for verification
+    if (shipmentNumbers.size > 0) {
+      console.log(`📦 Unique Shipment Numbers (${shipmentNumbers.size} packages):`, Array.from(shipmentNumbers).slice(0, 10))
+    }
+    
+    // Calculate total shipping cost in RMB and convert to USD
+    const totalShippingCostRmb = processedOrders.reduce((sum, order) => {
       return sum + (order.optimizedShipping?.totalCost || 0)
     }, 0)
+    const totalShippingCost = this.convertRmbToUsd(totalShippingCostRmb)
     
-    const totalSavings = this.calculateTotalSavings(processedOrders)
+    // Log conversion for verification
+    if (totalShippingCostRmb > 0) {
+      console.log(`💱 Currency Conversion: ¥${totalShippingCostRmb.toFixed(2)} RMB → $${totalShippingCost.toFixed(2)} USD (Rate: ${this.exchangeRate})`)
+    }
+    
+    const totalSavings = await this.calculateTotalSavings(processedOrders)
     
     const averageProcessingTime = processedOrders.reduce((sum, order) => {
       return sum + order.processingTime
@@ -80,6 +155,7 @@ export class AnalyticsManager {
     
     const carrierDistribution = this.calculateCarrierDistribution(processedOrders)
     const errorSummary = this.generateErrorSummary(processedOrders)
+    const shippingCostBreakdown = this.generateShippingCostBreakdown(processedOrders)
 
     return {
       totalOrders,
@@ -90,14 +166,17 @@ export class AnalyticsManager {
       totalSavings,
       averageProcessingTime,
       carrierDistribution,
-      errorSummary
+      errorSummary,
+      shippingCostBreakdown
     }
   }
 
   /**
-   * Generate detailed cost analysis
+   * Generate detailed cost analysis with USD conversion
    */
-  public generateCostAnalysis(processedOrders: ProcessedOrder[]): CostAnalysis {
+  public async generateCostAnalysis(processedOrders: ProcessedOrder[]): Promise<CostAnalysis> {
+    // Ensure we have the latest exchange rate
+    await this.fetchExchangeRate()
     let totalOriginalCost = 0
     let totalOptimizedCost = 0
     let optimalConfigurationCount = 0
@@ -107,7 +186,8 @@ export class AnalyticsManager {
     const carrierCostBreakdown: Record<string, number> = {}
 
     for (const order of processedOrders) {
-      const optimizedCost = order.optimizedShipping?.totalCost || 0
+      const optimizedCostRmb = order.optimizedShipping?.totalCost || 0
+      const optimizedCost = this.convertRmbToUsd(optimizedCostRmb)
       const packageCount = order.optimizedShipping?.packageCount || 1
       const carrier = order.optimizedShipping?.selectedCarrier || 'Unknown'
       
@@ -230,9 +310,11 @@ export class AnalyticsManager {
   }
 
   /**
-   * Generate carrier analysis
+   * Generate carrier analysis with USD conversion
    */
-  public generateCarrierAnalysis(processedOrders: ProcessedOrder[]): CarrierAnalysis {
+  public async generateCarrierAnalysis(processedOrders: ProcessedOrder[]): Promise<CarrierAnalysis> {
+    // Ensure we have the latest exchange rate
+    await this.fetchExchangeRate()
     const distribution: Record<string, number> = {}
     const totalCost: Record<string, number> = {}
     const successCount: Record<string, number> = {}
@@ -242,7 +324,8 @@ export class AnalyticsManager {
 
     for (const order of processedOrders) {
       const carrier = order.optimizedShipping?.selectedCarrier || 'Unknown'
-      const cost = order.optimizedShipping?.totalCost || 0
+      const costRmb = order.optimizedShipping?.totalCost || 0
+      const cost = this.convertRmbToUsd(costRmb)
       const weight = order.optimizedShipping?.totalWeight || 0
       const country = (order.originalData as any)?.Country || 'Unknown'
       const isSuccessful = order.processingStatus === 'success'
@@ -298,8 +381,8 @@ export class AnalyticsManager {
     processedOrders: ProcessedOrder[],
     exportHistory: ExportHistory[]
   ): Promise<ReportData> {
-    const statistics = this.generateProcessingStatistics(processedOrders)
-    const costAnalysis = this.generateCostAnalysis(processedOrders)
+    const statistics = await this.generateProcessingStatistics(processedOrders)
+    const costAnalysis = await this.generateCostAnalysis(processedOrders)
     const failedOrders = processedOrders.filter(o => o.processingStatus === 'failed')
 
     return {
@@ -311,15 +394,56 @@ export class AnalyticsManager {
   }
 
   /**
-   * Calculate total savings across all orders
+   * Calculate total savings across all orders (converted to USD)
    */
-  private calculateTotalSavings(processedOrders: ProcessedOrder[]): number {
-    return processedOrders.reduce((sum, order) => {
+  private async calculateTotalSavings(processedOrders: ProcessedOrder[]): Promise<number> {
+    const totalSavingsRmb = processedOrders.reduce((sum, order) => {
       // Rough estimate: assume 15% savings on average for optimized orders
       const optimizedCost = order.optimizedShipping?.totalCost || 0
       const estimatedSavings = optimizedCost * 0.15
       return sum + estimatedSavings
     }, 0)
+    
+    const totalSavingsUsd = this.convertRmbToUsd(totalSavingsRmb)
+    
+    // Log conversion for verification
+    if (totalSavingsRmb > 0) {
+      console.log(`💱 Savings Conversion: ¥${totalSavingsRmb.toFixed(2)} RMB → $${totalSavingsUsd.toFixed(2)} USD (Rate: ${this.exchangeRate})`)
+    }
+    
+    return totalSavingsUsd
+  }
+
+  /**
+   * Generate shipping cost breakdown by carrier and category (converted to USD)
+   */
+  private generateShippingCostBreakdown(processedOrders: ProcessedOrder[]): ShippingCostBreakdown[] {
+    // Generate the breakdown using the existing ShippingCostSummaryExporter
+    const summaryData = this.shippingCostSummaryExporter.generateShippingCostSummary(processedOrders, this.exchangeRate)
+    
+    // Filter out carriers/categories with zero values
+    const filteredBreakdown: ShippingCostBreakdown[] = summaryData
+      .map(data => ({
+        carrier: data.carrier,
+        ywvHfch: data.ywvHfch,
+        ywvPech: data.ywvPech,
+        ywvOthers: data.ywvOthers,
+        sellersHfch: data.sellersHfch,
+        sellersPech: data.sellersPech,
+        sellersOthers: data.sellersOthers
+      }))
+      .filter(data => {
+        // Only include carriers that have at least one non-zero value
+        return data.ywvHfch > 0 || data.ywvPech > 0 || data.ywvOthers > 0 || 
+               data.sellersHfch > 0 || data.sellersPech > 0 || data.sellersOthers > 0
+      })
+
+    // Log the breakdown for verification
+    if (filteredBreakdown.length > 0) {
+      console.log('📊 Shipping Cost Breakdown (USD):', filteredBreakdown)
+    }
+    
+    return filteredBreakdown
   }
 
   /**

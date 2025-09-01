@@ -56,6 +56,8 @@ export class ExportManager {
     shippingCostSummary: { filename: string; content: ArrayBuffer }
   }> {
     try {
+      console.log(`🚀 EXPORT MANAGER: Starting exportToDianxiaomi with ${processedOrders.length} processed orders`)
+      
       // Stage 1: Validation
       this.updateProgress('Validating export data...', 0, 6)
       const validation = await this.validateExportData(processedOrders, options)
@@ -63,6 +65,8 @@ export class ExportManager {
       if (!validation.isValid) {
         throw new Error(`Export validation failed: ${validation.errors.join(', ')}`)
       }
+
+      console.log(`✅ EXPORT MANAGER: Validation passed, proceeding to dianxiaomiExporter.exportToDianxiaomi()`)
 
       // Stage 2: Generate Dianxiaomi export data
       this.updateProgress('Converting to Dianxiaomi format...', 1, 6)

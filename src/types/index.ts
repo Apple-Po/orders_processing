@@ -75,6 +75,17 @@ export interface ProcessingStatistics {
   averageProcessingTime: number
   carrierDistribution: Record<string, number>
   errorSummary: Record<string, number>
+  shippingCostBreakdown: ShippingCostBreakdown[]
+}
+
+export interface ShippingCostBreakdown {
+  carrier: string
+  ywvHfch: number
+  ywvPech: number
+  ywvOthers: number
+  sellersHfch: number
+  sellersPech: number
+  sellersOthers: number
 }
 
 // Enhanced shipping analysis types for UI compatibility

@@ -28,7 +28,7 @@ const COLOR_CODES: Record<string, string> = {
 }
 
 // Eligible suppliers for P.Order# generation
-const ELIGIBLE_SUPPLIERS = ['HFCH', 'PECH']
+const ELIGIBLE_SUPPLIERS = ['HFCH', 'PECH', 'HTCH', 'UCH', 'OFS', 'RAW', 'OWS', 'LA', 'SK', 'S']
 
 interface ProcessedOrder {
   originalOrder: OrderRow

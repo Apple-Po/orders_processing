@@ -61,7 +61,15 @@
       "Bash(del:*)",
       "WebSearch",
       "Read(c:\\Users\\Admin\\Downloads/**)",
-      "Bash(npm install:*)"
+      "Bash(npm install:*)",
+      "Read(c:\\Users\\Admin\\Downloads/**)",
+      "Read(c:\\Users\\Admin\\Downloads/**)",
+      "Read(C:\\Users\\Admin\\Downloads/**)",
+      "Read(C:\\Users\\Admin\\Downloads/**)",
+      "Read(C:\\Users\\Admin\\Downloads/**)",
+      "Read(C:\\Users\\Admin\\Downloads/**)",
+      "Read(C:\\Users\\Admin\\Downloads/**)",
+      "Bash(awk:*)"
     ],
     "deny": [
       "Bash(git:*)",
