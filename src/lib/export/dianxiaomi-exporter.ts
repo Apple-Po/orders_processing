@@ -297,8 +297,10 @@ export class DianxiaomiExporter {
                 }
               }
               
-              // Create unique key for per-shipment deduplication
-              const itemKey = `${sku}-${productType}-${color}-${size}-${quantity}`
+              // Create unique key for per-shipment deduplication that includes original order number
+              // This ensures split items (183-10385, 183-10385-S1, etc.) are treated as separate items
+              const originalOrderNum = orderData['Order #'] || orderData.orderNumber || ''
+              const itemKey = `${sku}-${productType}-${color}-${size}-${quantity}-${originalOrderNum}`
               
               // Initialize deduplication set for this shipment if not exists
               if (!shipmentDeduplicationMap.has(shipmentNumber)) {
@@ -308,7 +310,7 @@ export class DianxiaomiExporter {
               const shipmentItemsSet = shipmentDeduplicationMap.get(shipmentNumber)!
               
               if (shipmentItemsSet.has(itemKey)) {
-                console.log(`🔍 ⚠️ SKIPPING SHIPMENT DUPLICATE: ${sku} (${productType}, ${size}) already in shipment ${shipmentNumber}`)
+                console.log(`🔍 ⚠️ SKIPPING SHIPMENT DUPLICATE: ${sku} (${productType}, ${size}) from order ${originalOrderNum} already in shipment ${shipmentNumber}`)
                 return // Skip this item
               }
               
