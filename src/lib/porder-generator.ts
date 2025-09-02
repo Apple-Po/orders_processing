@@ -220,13 +220,23 @@ export class POrderGenerator {
   /**
    * Get seller alias from seller name with dynamic generation for new sellers
    */
-  private getSellerAlias(seller: string): string {
+  private async getSellerAlias(seller: string): Promise<string> {
     const sellerKey = seller?.trim()
     if (!sellerKey) return 'UNKNOWN'
     
     // Check if seller exists in existing mappings
     if (SELLER_ALIASES.hasOwnProperty(sellerKey)) {
-      return SELLER_ALIASES[sellerKey] // This can be empty string for YWV
+      const existingCode = SELLER_ALIASES[sellerKey]
+      // Handle special case where YWV has empty code - generate one if needed
+      if (!existingCode || existingCode.trim() === '') {
+        if (sellerKey === 'YWV') {
+          console.log(`🔧 YWV has empty code, generating new code...`)
+          const generatedCode = this.generateUniqueSellerCode(sellerKey)
+          await this.saveNewSellerMapping(sellerKey, generatedCode)
+          return generatedCode
+        }
+      }
+      return existingCode
     }
     
     // Generate unique code for new seller
@@ -235,20 +245,67 @@ export class POrderGenerator {
     // Store the generated code for consistency within this processing session
     SELLER_ALIASES[sellerKey] = generatedCode
     
+    // Save to persistent storage
+    await this.saveNewSellerMapping(sellerKey, generatedCode)
+    
     console.log(`🔄 Generated new seller code: ${sellerKey} → ${generatedCode}`)
     return generatedCode
   }
 
   /**
+   * Save new seller mapping to persistent storage
+   */
+  private async saveNewSellerMapping(sellerName: string, sellerCode: string): Promise<void> {
+    try {
+      // Track for session summary
+      this.newSellerMappings.push({ seller: sellerName, code: sellerCode })
+      
+      // Save to mappings service (IndexedDB)
+      await mappingsService.addSellerAlias({
+        seller_name: sellerName,
+        seller_alias: sellerCode,
+        has_package_insert: false
+      })
+      
+      console.log(`💾 Saved new seller mapping: ${sellerName} → ${sellerCode}`)
+      
+    } catch (error) {
+      console.error(`❌ Failed to save seller mapping ${sellerName} → ${sellerCode}:`, error)
+      // Continue processing even if save fails - the mapping is still available in memory for this session
+    }
+  }
+
+  /**
    * Get all existing codes including session-generated ones to prevent duplicates
+   * Special handling for PPR/IFZ which are the same seller and both use "S"
    */
   private getAllExistingCodes(): Set<string> {
     const existingCodes = new Set<string>()
     
     // Add codes from loaded seller aliases (excluding empty codes)
-    Object.values(SELLER_ALIASES).forEach(code => {
+    // Special case: Don't count "S" as duplicate for PPR/IFZ since they're the same seller
+    const codeUsage = new Map<string, string[]>()
+    
+    Object.entries(SELLER_ALIASES).forEach(([seller, code]) => {
       if (code && code.trim() !== '') {
-        existingCodes.add(code.toUpperCase())
+        const upperCode = code.toUpperCase()
+        if (!codeUsage.has(upperCode)) {
+          codeUsage.set(upperCode, [])
+        }
+        codeUsage.get(upperCode)!.push(seller)
+      }
+    })
+    
+    // Add codes to existing set, but handle PPR/IFZ special case
+    codeUsage.forEach((sellers, code) => {
+      // Special case: PPR and IFZ are the same seller, so "S" is not truly duplicate
+      if (code === 'S' && sellers.includes('PPR') && sellers.includes('IFZ') && sellers.length === 2) {
+        existingCodes.add(code) // Still reserve the code, but don't treat as conflict
+      } else if (sellers.length === 1 || (code === 'S' && (sellers.includes('PPR') || sellers.includes('IFZ')))) {
+        existingCodes.add(code) // Normal case or single PPR/IFZ
+      } else {
+        // True duplicates - add to existing codes to prevent further conflicts
+        existingCodes.add(code)
       }
     })
     
@@ -543,10 +600,10 @@ export class POrderGenerator {
   /**
    * Group orders by original order number and seller
    */
-  private groupOrders(orders: OrderRow[]): OrderGroup[] {
+  private async groupOrders(orders: OrderRow[]): Promise<OrderGroup[]> {
     const groups: Map<string, OrderGroup> = new Map()
 
-    orders.forEach(order => {
+    for (const order of orders) {
       const originalOrderNumber = this.extractOriginalOrderNumber(order['Order #'])
       const groupKey = `${order.Seller}-${originalOrderNumber}`
       
@@ -554,7 +611,7 @@ export class POrderGenerator {
         groups.set(groupKey, {
           originalOrderNumber,
           seller: order.Seller,
-          sellerAlias: this.getSellerAlias(order.Seller),
+          sellerAlias: await this.getSellerAlias(order.Seller),
           items: [],
           nonStickerItems: [],
           hfchItems: [],  // Initialize HFCH items array
@@ -640,8 +697,8 @@ export class POrderGenerator {
   /**
    * Categorize orders into PECH, HFCH-related, and others
    */
-  private categorizeOrders(orders: OrderRow[]): OrderCategories {
-    const orderGroups = this.groupOrders(orders)
+   private async categorizeOrders(orders: OrderRow[]): Promise<OrderCategories> {
+    const orderGroups = await this.groupOrders(orders)
     const categories: OrderCategories = {
       pechOrders: [],
       hfchRelatedOrders: [],
@@ -695,12 +752,12 @@ export class POrderGenerator {
   /**
    * Process a single order item and generate its P.Order#
    */
-  private processOrderItem(
+  private async processOrderItem(
     order: OrderRow,
     group: OrderGroup,
     currentOrderCount: number,
     hfchItemIndex: number  // Track HFCH item index separately
-  ): ProcessedOrder {
+  ): Promise<ProcessedOrder> {
     // For PECH orders, use total non-sticker items
     if (order.Supplier === 'PECH') {
       const itemCount = group.nonStickerItems.indexOf(order) + 1
@@ -760,7 +817,7 @@ export class POrderGenerator {
       originalOrder: order,
       pOrderNumber: order['Order #'],
       eligibleForPOrder: true,
-      sellerAlias: this.getSellerAlias(order.Seller),
+      sellerAlias: await this.getSellerAlias(order.Seller),
       colorCode: this.getColorCode(order.Color),
       dateCode: this.dateCode
     }
@@ -965,7 +1022,7 @@ export class POrderGenerator {
       // Instead, we let individual orders fail validation during processing
       // This allows the validation system to show specific issues per order
       // Step 1: Categorize orders
-      const categories = this.categorizeOrders(orders)
+      const categories = await this.categorizeOrders(orders)
       
       // Step 2: Sort each category
       const sortedPechOrders = this.sortOrdersInCategory(categories.pechOrders)
@@ -982,13 +1039,13 @@ export class POrderGenerator {
       // Step 4: Assign global order counts and generate P.Order#s
       let globalOrderCount = 1
 
-      sortedGroups.forEach(group => {
+      for (const group of sortedGroups) {
         const currentOrderCount = globalOrderCount++
         let hfchItemIndex = 0  // Track HFCH items separately
         
         // Process each non-sticker item in the group
-        group.nonStickerItems.forEach(order => {
-          const processedOrder = this.processOrderItem(
+        for (const order of group.nonStickerItems) {
+          const processedOrder = await this.processOrderItem(
             order, 
             group, 
             currentOrderCount,
@@ -996,7 +1053,7 @@ export class POrderGenerator {
           )
           processedOrders.push(processedOrder)
           validOrders.push(processedOrder)
-        })
+        }
 
         // Process sticker items (no P.Order# but still track them)
         group.items

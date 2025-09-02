@@ -18,6 +18,9 @@ const FILE_MAPPINGS = {
   'documentation/database/carriers/YUN Carrier Prices.csv': 'storage/data/carriers/yun-prices.json',
   'documentation/database/carriers/4PX Carrier Prices.csv': 'storage/data/carriers/4px-prices.json',
   
+  // Mappings
+  'documentation/database/products_packages/Seller Code Mapping.tsv': 'storage/data/mappings/seller-aliases.json',
+  
   // Templates
   'documentation/import_export/Dianxiaomi Upload Template.tsv': 'storage/data/templates/dianxiaomi-template.json',
   'documentation/import_export/od_sample_orders_export.csv': 'storage/data/templates/od-sample-orders.json'
@@ -111,7 +114,60 @@ async function convertCsvToJson(sourcePath: string, targetPath: string): Promise
     let processedData = parseResult.data;
     
     // Special processing for different file types
-    if (sourcePath.includes('Product database')) {
+    if (sourcePath.includes('Seller Code Mapping')) {
+      // Transform TSV format to seller aliases JSON format
+      processedData = processedData
+        .filter((row: any) => row.Seller && row.Code) // Skip empty entries
+        .map((row: any) => ({
+          seller_name: row.Seller,
+          seller_alias: row.Code,
+          has_package_insert: false
+        }));
+      
+      // Fix duplicate codes
+      const codeMap = new Map<string, string[]>();
+      processedData.forEach((item: any) => {
+        const code = item.seller_alias.toUpperCase();
+        if (!codeMap.has(code)) {
+          codeMap.set(code, []);
+        }
+        codeMap.get(code)!.push(item.seller_name);
+      });
+      
+      // Handle duplicates by generating new codes (with special exceptions)
+      codeMap.forEach((sellers, code) => {
+        if (sellers.length > 1) {
+          // Special case: PPR and IFZ are the same seller, both should use "S"
+          if (code === 'S' && sellers.includes('PPR') && sellers.includes('IFZ') && sellers.length === 2) {
+            console.log(`✅ Special case: PPR and IFZ both use code "S" (same seller)`);
+            return; // Skip duplicate resolution for this case
+          }
+          
+          console.log(`⚠️ Duplicate code "${code}" found for sellers: ${sellers.join(', ')}`);
+          // Keep first seller with original code, generate new codes for others
+          for (let i = 1; i < sellers.length; i++) {
+            const seller = sellers[i];
+            const sellerData = processedData.find((item: any) => item.seller_name === seller);
+            if (sellerData) {
+              // Generate alternative code based on seller name
+              const sellerUpper = seller.toUpperCase();
+              let newCode = sellerUpper.length >= 2 ? sellerUpper.substring(0, 2) : sellerUpper + 'X';
+              
+              // Ensure uniqueness
+              const usedCodes = new Set(processedData.map((item: any) => item.seller_alias.toUpperCase()));
+              let counter = 1;
+              while (usedCodes.has(newCode.toUpperCase())) {
+                newCode = sellerUpper[0] + counter.toString();
+                counter++;
+              }
+              
+              sellerData.seller_alias = newCode;
+              console.log(`  → Changed ${seller} from "${code}" to "${newCode}"`);
+            }
+          }
+        }
+      });
+    } else if (sourcePath.includes('Product database')) {
       processedData = processedData.map((row: any) => ({
         ...row,
         id: `${row.product_type}${row.size}`, // Create unique ID
