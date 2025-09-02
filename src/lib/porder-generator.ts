@@ -633,13 +633,13 @@ export class POrderGenerator {
           group.hfchItems.push(order)
         }
       }
-    })
+    }
 
     // Calculate total items (excluding stickers)
-    groups.forEach(group => {
+    for (const group of groups.values()) {
       group.totalItems = group.nonStickerItems.length
       group.totalHfchItems = group.hfchItems.length
-    })
+    }
 
     return Array.from(groups.values())
   }
@@ -1056,23 +1056,22 @@ export class POrderGenerator {
         }
 
         // Process sticker items (no P.Order# but still track them)
-        group.items
-          .filter(item => item['Product Type'] === 'Stickers')
-          .forEach(order => {
-            const processedOrder: ProcessedOrder = {
-              originalOrder: order,
-              eligibleForPOrder: false,
-              skipReason: 'Sticker items are not counted in P.Order# generation'
-            }
-            processedOrders.push(processedOrder)
-            skippedOrders.push(processedOrder)
-          })
-      })
+        const stickerItems = group.items.filter(item => item['Product Type'] === 'Stickers')
+        for (const order of stickerItems) {
+          const processedOrder: ProcessedOrder = {
+            originalOrder: order,
+            eligibleForPOrder: false,
+            skipReason: 'Sticker items are not counted in P.Order# generation'
+          }
+          processedOrders.push(processedOrder)
+          skippedOrders.push(processedOrder)
+        }
+      }
 
       // Step 5: Process any remaining orders that were not eligible
       const processedOrderSet = new Set(processedOrders.map(p => p.originalOrder))
       
-      orders.forEach(order => {
+      for (const order of orders) {
         if (!processedOrderSet.has(order)) {
           const eligibility = this.isEligibleForPOrder(order)
           const processedOrder: ProcessedOrder = {
@@ -1083,7 +1082,7 @@ export class POrderGenerator {
           processedOrders.push(processedOrder)
           skippedOrders.push(processedOrder)
         }
-      })
+      }
 
     } catch (error) {
       errors.push(`P.Order# generation failed: ${error instanceof Error ? error.message : 'Unknown error'}`)
