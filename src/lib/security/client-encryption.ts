@@ -20,7 +20,7 @@ export class ClientEncryption {
 
   static async exportKey(key: CryptoKey): Promise<string> {
     const exported = await crypto.subtle.exportKey('raw', key)
-    return btoa(String.fromCharCode(...new Uint8Array(exported)))
+    return btoa(String.fromCharCode(...Array.from(new Uint8Array(exported))))
   }
 
   static async importKey(keyData: string): Promise<CryptoKey> {
@@ -48,8 +48,8 @@ export class ClientEncryption {
     )
 
     return {
-      encrypted: btoa(String.fromCharCode(...new Uint8Array(encrypted))),
-      iv: btoa(String.fromCharCode(...iv))
+      encrypted: btoa(String.fromCharCode(...Array.from(new Uint8Array(encrypted)))),
+      iv: btoa(String.fromCharCode(...Array.from(iv)))
     }
   }
 
@@ -70,78 +70,184 @@ export class ClientEncryption {
   }
 }
 
+// Key derivation utilities
+export class KeyDerivation {
+  private static encoder = new TextEncoder()
+
+  // Derive key from user credentials using PBKDF2
+  static async deriveKeyFromCredentials(email: string, password: string, salt?: Uint8Array): Promise<{ key: CryptoKey; salt: Uint8Array }> {
+    // Generate or use provided salt
+    const keySalt = salt || crypto.getRandomValues(new Uint8Array(16))
+    
+    // Create base key from password
+    const keyMaterial = await crypto.subtle.importKey(
+      'raw',
+      this.encoder.encode(password + email), // Include email for uniqueness
+      'PBKDF2',
+      false,
+      ['deriveKey']
+    )
+
+    // Derive actual encryption key
+    const derivedKey = await crypto.subtle.deriveKey(
+      {
+        name: 'PBKDF2',
+        salt: keySalt,
+        iterations: 100000, // Strong iteration count
+        hash: 'SHA-256'
+      },
+      keyMaterial,
+      {
+        name: 'AES-GCM',
+        length: 256
+      },
+      false, // Not extractable for security
+      ['encrypt', 'decrypt']
+    )
+
+    return { key: derivedKey, salt: keySalt }
+  }
+
+  // Generate a secure random key (fallback when user credentials not available)
+  static async generateSecureKey(): Promise<{ key: CryptoKey; keyData: Uint8Array }> {
+    const keyData = crypto.getRandomValues(new Uint8Array(32)) // 256-bit key
+    const key = await crypto.subtle.importKey(
+      'raw',
+      keyData,
+      'AES-GCM',
+      false, // Not extractable
+      ['encrypt', 'decrypt']
+    )
+    return { key, keyData }
+  }
+}
+
 // Secure session storage wrapper
 export class SecureStorage {
   private static encryptionKey: CryptoKey | null = null
+  private static keyDerivationSalt: Uint8Array | null = null
+  private static isAuthenticated = false
 
-  private static async getOrCreateKey(): Promise<CryptoKey> {
-    if (this.encryptionKey) {
-      return this.encryptionKey
-    }
+  // Initialize with user credentials for key derivation
+  static async initializeWithCredentials(email: string, password: string): Promise<void> {
+    try {
+      // Try to load existing salt
+      const storedSalt = localStorage.getItem('__key_salt')
+      let salt: Uint8Array | undefined
 
-    // Try to load existing key from sessionStorage
-    const storedKey = sessionStorage.getItem('__app_enc_key')
-    if (storedKey) {
-      try {
-        this.encryptionKey = await ClientEncryption.importKey(storedKey)
-        return this.encryptionKey
-      } catch (error) {
-        console.warn('Failed to import stored key, generating new one')
+      if (storedSalt) {
+        try {
+          salt = Uint8Array.from(atob(storedSalt), c => c.charCodeAt(0))
+        } catch (error) {
+          console.warn('Failed to parse stored salt, generating new one')
+        }
       }
-    }
 
-    // Generate new key
-    this.encryptionKey = await ClientEncryption.generateKey()
-    const exportedKey = await ClientEncryption.exportKey(this.encryptionKey)
-    sessionStorage.setItem('__app_enc_key', exportedKey)
+      const { key, salt: derivationSalt } = await KeyDerivation.deriveKeyFromCredentials(email, password, salt)
+      this.encryptionKey = key
+      this.keyDerivationSalt = derivationSalt
+      this.isAuthenticated = true
+
+      // Store salt for future use (not sensitive)
+      if (!storedSalt) {
+        const saltBase64 = btoa(String.fromCharCode(...Array.from(derivationSalt)))
+        localStorage.setItem('__key_salt', saltBase64)
+      }
+    } catch (error) {
+      console.error('Failed to initialize encryption with credentials:', error)
+      throw new Error('Encryption initialization failed')
+    }
+  }
+
+  // Fallback initialization without credentials (less secure)
+  static async initializeFallback(): Promise<void> {
+    console.warn('Initializing encryption without user credentials - using fallback method')
     
-    return this.encryptionKey
+    try {
+      // Check for existing key in secure storage
+      const storedKeyData = localStorage.getItem('__app_key_secure')
+      if (storedKeyData) {
+        try {
+          const keyBytes = Uint8Array.from(atob(storedKeyData), c => c.charCodeAt(0))
+          this.encryptionKey = await crypto.subtle.importKey(
+            'raw',
+            keyBytes,
+            'AES-GCM',
+            false,
+            ['encrypt', 'decrypt']
+          )
+          this.isAuthenticated = true
+          return
+        } catch (error) {
+          console.warn('Failed to import stored fallback key, generating new one')
+        }
+      }
+
+      // Generate new secure key
+      const { key, keyData } = await KeyDerivation.generateSecureKey()
+      this.encryptionKey = key
+      this.isAuthenticated = true
+
+      // Store key securely (still vulnerable to XSS but better than session storage)
+      const keyBase64 = btoa(String.fromCharCode(...Array.from(keyData)))
+      localStorage.setItem('__app_key_secure', keyBase64)
+    } catch (error) {
+      console.error('Failed to initialize fallback encryption:', error)
+      throw new Error('Encryption initialization failed')
+    }
+  }
+
+  private static async ensureInitialized(): Promise<void> {
+    if (!this.encryptionKey || !this.isAuthenticated) {
+      throw new Error('SecureStorage not initialized. Call initializeWithCredentials() or initializeFallback() first.')
+    }
   }
 
   static async setItem(key: string, value: any): Promise<void> {
+    await this.ensureInitialized()
+    
     try {
-      const encKey = await this.getOrCreateKey()
+      if (!this.encryptionKey) {
+        throw new Error('Encryption key not available')
+      }
+
       const serialized = JSON.stringify(value)
-      const { encrypted, iv } = await ClientEncryption.encrypt(serialized, encKey)
+      const { encrypted, iv } = await ClientEncryption.encrypt(serialized, this.encryptionKey)
       
       localStorage.setItem(`__enc_${key}`, JSON.stringify({ encrypted, iv }))
     } catch (error) {
       console.error('Failed to encrypt and store data:', error)
-      // Fallback to regular storage with warning
-      console.warn('Falling back to unencrypted storage for key:', key)
-      localStorage.setItem(key, JSON.stringify(value))
+      throw new Error(`Failed to securely store data for key: ${key}`)
     }
   }
 
   static async getItem<T>(key: string): Promise<T | null> {
+    await this.ensureInitialized()
+
     try {
-      const encKey = await this.getOrCreateKey()
+      if (!this.encryptionKey) {
+        throw new Error('Encryption key not available')
+      }
+
       const storedData = localStorage.getItem(`__enc_${key}`)
       
       if (!storedData) {
-        // Try fallback to unencrypted storage
-        const fallbackData = localStorage.getItem(key)
-        return fallbackData ? JSON.parse(fallbackData) : null
+        return null
       }
 
       const { encrypted, iv } = JSON.parse(storedData)
-      const decrypted = await ClientEncryption.decrypt(encrypted, iv, encKey)
+      const decrypted = await ClientEncryption.decrypt(encrypted, iv, this.encryptionKey)
       return JSON.parse(decrypted)
     } catch (error) {
-      console.error('Failed to decrypt stored data:', error)
-      // Try fallback to unencrypted storage
-      try {
-        const fallbackData = localStorage.getItem(key)
-        return fallbackData ? JSON.parse(fallbackData) : null
-      } catch {
-        return null
-      }
+      console.error('Failed to decrypt stored data for key:', key, error)
+      throw new Error(`Failed to retrieve encrypted data for key: ${key}`)
     }
   }
 
   static async removeItem(key: string): Promise<void> {
     localStorage.removeItem(`__enc_${key}`)
-    localStorage.removeItem(key) // Also remove any unencrypted version
+    // Also remove any legacy unencrypted version
+    localStorage.removeItem(key)
   }
 
   static async clear(): Promise<void> {
@@ -156,9 +262,58 @@ export class SecureStorage {
     
     keysToRemove.forEach(key => localStorage.removeItem(key))
     
-    // Clear session encryption key
-    sessionStorage.removeItem('__app_enc_key')
+    // Clear encryption artifacts but preserve salt for re-initialization
+    localStorage.removeItem('__app_key_secure')
     this.encryptionKey = null
+    this.keyDerivationSalt = null
+    this.isAuthenticated = false
+  }
+
+  // Check if storage is properly initialized
+  static isInitialized(): boolean {
+    return this.encryptionKey !== null && this.isAuthenticated
+  }
+
+  // Get encryption status
+  static getEncryptionStatus(): { 
+    initialized: boolean; 
+    credentialBased: boolean; 
+    keyDerivationUsed: boolean 
+  } {
+    return {
+      initialized: this.isInitialized(),
+      credentialBased: this.keyDerivationSalt !== null,
+      keyDerivationUsed: this.keyDerivationSalt !== null
+    }
+  }
+
+  // Migrate legacy unencrypted data to encrypted storage
+  static async migrateLegacyData(legacyKeys: string[]): Promise<void> {
+    await this.ensureInitialized()
+    
+    const migrationResults = []
+    for (const key of legacyKeys) {
+      try {
+        const legacyData = localStorage.getItem(key)
+        if (legacyData) {
+          const parsedData = JSON.parse(legacyData)
+          await this.setItem(key, parsedData)
+          localStorage.removeItem(key) // Remove unencrypted version
+          migrationResults.push({ key, status: 'migrated' })
+        } else {
+          migrationResults.push({ key, status: 'not_found' })
+        }
+      } catch (error) {
+        console.error(`Failed to migrate legacy data for key: ${key}`, error)
+        migrationResults.push({ 
+          key, 
+          status: 'failed', 
+          error: error instanceof Error ? error.message : 'Unknown error' 
+        })
+      }
+    }
+    
+    console.log('Legacy data migration results:', migrationResults)
   }
 }
 

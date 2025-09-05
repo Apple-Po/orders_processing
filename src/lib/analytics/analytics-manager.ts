@@ -113,7 +113,7 @@ export class AnalyticsManager {
         order.optimizedShipping.carrierBreakdown.forEach(breakdown => {
           // Get shipment number from optimization result
           const packages = order.optimizationResult?.optimalConfiguration?.packages || []
-          packages.forEach(pkg => {
+          packages.forEach((pkg: any) => {
             if (pkg.selectedShipping?.shipmentNumber) {
               shipmentNumbers.add(pkg.selectedShipping.shipmentNumber)
             }

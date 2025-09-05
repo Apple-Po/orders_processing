@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getImportConfig, type ImportDataType } from './configs';
+import { getImportConfig, getImportConfigsByCategory, type ImportDataType } from './configs';
 import { parseCSV } from '@/lib/utils/csv-utils';
-import { withAuth, validateFileUpload, sanitizeFilePath, logSecurityEvent } from '@/lib/auth/api-middleware';
+import { validateFileUpload, sanitizeFilePath, logSecurityEvent } from '@/lib/auth/api-middleware';
+import { getToken } from 'next-auth/jwt';
 import fs from 'fs/promises';
 import path from 'path';
 
@@ -23,8 +24,24 @@ interface ImportResponse {
   previewData?: any[];
 }
 
-export const POST = withAuth(async (request) => {
+export async function POST(request: NextRequest) {
   try {
+    // Authentication check
+    const token = await getToken({ req: request, secret: process.env.NEXTAUTH_SECRET });
+    if (!token) {
+      return NextResponse.json(
+        { success: false, error: 'Unauthorized - Authentication required' },
+        { status: 401 }
+      );
+    }
+    
+    // Admin check
+    if (token.role !== 'admin') {
+      return NextResponse.json(
+        { success: false, error: 'Forbidden - Admin access required' },
+        { status: 403 }
+      );
+    }
     const formData = await request.formData();
     const file = formData.get('file') as File;
     const dataType = formData.get('dataType') as ImportDataType;
@@ -39,7 +56,7 @@ export const POST = withAuth(async (request) => {
     }
 
     // Validate file upload
-    const fileValidation = validateFileUpload(file);
+    const fileValidation = await validateFileUpload(file);
     if (!fileValidation.valid) {
       logSecurityEvent('FILE_UPLOAD_INVALID', { 
         fileName: file.name, 
@@ -226,7 +243,7 @@ export const POST = withAuth(async (request) => {
       logSecurityEvent('DATA_IMPORT_SUCCESS', {
         dataType,
         recordCount: validData.length,
-        userId: request.user?.id
+        userId: token.sub
       }, request);
 
       return NextResponse.json({
@@ -263,7 +280,7 @@ export const POST = withAuth(async (request) => {
       message: 'Internal server error during import'
     }, { status: 500 });
   }
-}, { requireAdmin: true });
+}
 
 // Helper function to regenerate the combined carriers file
 async function regenerateAllCarriersFile() {
@@ -304,9 +321,24 @@ async function regenerateAllCarriersFile() {
 }
 
 // GET endpoint to retrieve import configurations
-export const GET = withAuth(async (request) => {
+export async function GET(request: NextRequest) {
   try {
-    const { getImportConfigsByCategory } = await import('./configs');
+    // Authentication check
+    const token = await getToken({ req: request, secret: process.env.NEXTAUTH_SECRET });
+    if (!token) {
+      return NextResponse.json(
+        { success: false, error: 'Unauthorized - Authentication required' },
+        { status: 401 }
+      );
+    }
+    
+    // Admin check
+    if (token.role !== 'admin') {
+      return NextResponse.json(
+        { success: false, error: 'Forbidden - Admin access required' },
+        { status: 403 }
+      );
+    }
     const configs = getImportConfigsByCategory();
     
     return NextResponse.json({
@@ -320,4 +352,4 @@ export const GET = withAuth(async (request) => {
       message: 'Failed to retrieve import configurations'
     }, { status: 500 });
   }
-}, { requireAdmin: true });
+}

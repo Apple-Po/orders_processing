@@ -516,22 +516,16 @@ export class CostOptimizationEngine {
           
 
           
-          // More lenient shipping option selection - use any available option if cheapest fails
+          // Simple shipping option selection - use cheapest eligible option
           let selectedShipping: ShippingResult | null = shippingData?.cheapestOption || null
           let canShip = !!selectedShipping
           
-          // If no cheapest option but we have shipping options, use the first eligible one
+          // If no cheapest option but we have shipping options, use first eligible one
           if (!selectedShipping && shippingData?.allOptions && shippingData.allOptions.length > 0) {
             const eligibleOptions = shippingData.allOptions.filter(opt => opt.isEligible)
             if (eligibleOptions.length > 0) {
               selectedShipping = eligibleOptions[0]
               canShip = true
-
-            } else {
-              // No eligible options, but try first available option anyway
-              selectedShipping = shippingData.allOptions[0]
-              canShip = true
-
             }
           }
           
@@ -545,10 +539,10 @@ export class CostOptimizationEngine {
             errors: (() => {
               if (selectedShipping) return []
               
-              // Check if there are any shipping options at all (even if expensive)
+              // Check if there are any shipping options at all
               const hasAnyOptions = shippingData?.allOptions && shippingData.allOptions.length > 0
               if (hasAnyOptions) {
-                return [`Package has ${shippingData.allOptions.length} shipping options but none selected`]
+                return [`Package has ${shippingData.allOptions.length} shipping options but none are eligible`]
               }
               
               // Generate specific error message based on package weight

@@ -73,7 +73,7 @@ Your order processing application has been secured with comprehensive security m
 ## 🔑 Default Credentials
 
 ```
-Email: admin@yeswefulfill.com
+Email: orders@yeswefulfill.com
 Password: SecurePassword123!
 ```
 
@@ -83,7 +83,7 @@ Update `.env.local` with your production values:
 
 ```env
 NEXTAUTH_SECRET=your-super-secret-nextauth-secret-key-change-in-production
-ADMIN_EMAIL=admin@yeswefulfill.com
+ADMIN_EMAIL=orders@yeswefulfill.com
 ADMIN_PASSWORD=SecurePassword123!
 RATE_LIMIT_REQUESTS_PER_MINUTE=100
 MAX_FILE_SIZE_MB=50

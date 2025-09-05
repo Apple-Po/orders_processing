@@ -1,16 +1,24 @@
 import NextAuth from 'next-auth'
 import CredentialsProvider from 'next-auth/providers/credentials'
+import bcrypt from 'bcryptjs'
 
 // Simple user store (in production, use a database)
 const users = [
   {
     id: '1',
-    email: process.env.ADMIN_EMAIL || 'admin@yeswefulfill.com',
-    password: process.env.ADMIN_PASSWORD || 'SecurePassword123!',
+    email: process.env.ADMIN_EMAIL || 'orders@yeswefulfill.com',
+    // Password hash for 'SecurePassword123!' - in production, generate this properly
+    passwordHash: process.env.ADMIN_PASSWORD_HASH || '$2b$10$yV/BmIxSCaSJ7fsfVAO6sOiNPqEe6tK3dr.oC3.htGA.Rzek2.7CC',
     name: 'Admin',
     role: 'admin'
   }
 ]
+
+// Validate NEXTAUTH_SECRET at startup
+const nextAuthSecret = process.env.NEXTAUTH_SECRET;
+if (!nextAuthSecret || nextAuthSecret.length < 32) {
+  throw new Error('NEXTAUTH_SECRET must be set and at least 32 characters long for security');
+}
 
 const handler = NextAuth({
   providers: [
@@ -21,28 +29,21 @@ const handler = NextAuth({
         password: { label: 'Password', type: 'password' }
       },
       async authorize(credentials) {
-        console.log('Authorize called with:', credentials?.email)
-        
         if (!credentials?.email || !credentials?.password) {
-          console.log('Missing credentials')
           throw new Error('Please enter email and password')
         }
 
         const user = users.find(u => u.email === credentials.email)
         if (!user) {
-          console.log('User not found:', credentials.email)
           throw new Error('Invalid email or password')
         }
 
-        // For initial setup, compare plain text (in production, hash admin password)
-        const isValid = credentials.password === user.password
+        // Compare password hash using bcrypt
+        const isValid = await bcrypt.compare(credentials.password, user.passwordHash)
         
         if (!isValid) {
-          console.log('Invalid password for user:', credentials.email)
           throw new Error('Invalid email or password')
         }
-
-        console.log('Authentication successful for:', user.email)
         return {
           id: user.id,
           email: user.email,
@@ -75,8 +76,8 @@ const handler = NextAuth({
     strategy: 'jwt',
     maxAge: 24 * 60 * 60, // 24 hours
   },
-  secret: process.env.NEXTAUTH_SECRET,
-  debug: process.env.NODE_ENV === 'development', // Enable debug logs
+  secret: nextAuthSecret,
+  debug: process.env.NODE_ENV === 'development' && process.env.NEXTAUTH_DEBUG === 'true',
 })
 
 export { handler as GET, handler as POST }

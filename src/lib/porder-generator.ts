@@ -261,11 +261,11 @@ export class POrderGenerator {
       this.newSellerMappings.push({ seller: sellerName, code: sellerCode })
       
       // Save to mappings service (IndexedDB)
-      await mappingsService.addSellerAlias({
-        seller_name: sellerName,
-        seller_alias: sellerCode,
-        has_package_insert: false
-      })
+      await mappingsService.addSellerAlias(
+        sellerName,
+        sellerCode,
+        false
+      )
       
       console.log(`💾 Saved new seller mapping: ${sellerName} → ${sellerCode}`)
       
@@ -636,10 +636,10 @@ export class POrderGenerator {
     }
 
     // Calculate total items (excluding stickers)
-    for (const group of groups.values()) {
+    Array.from(groups.values()).forEach(group => {
       group.totalItems = group.nonStickerItems.length
       group.totalHfchItems = group.hfchItems.length
-    }
+    })
 
     return Array.from(groups.values())
   }

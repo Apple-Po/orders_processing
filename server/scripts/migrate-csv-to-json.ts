@@ -147,7 +147,7 @@ async function convertCsvToJson(sourcePath: string, targetPath: string): Promise
           // Keep first seller with original code, generate new codes for others
           for (let i = 1; i < sellers.length; i++) {
             const seller = sellers[i];
-            const sellerData = processedData.find((item: any) => item.seller_name === seller);
+            const sellerData = processedData.find((item: any) => item.seller_name === seller) as any;
             if (sellerData) {
               // Generate alternative code based on seller name
               const sellerUpper = seller.toUpperCase();

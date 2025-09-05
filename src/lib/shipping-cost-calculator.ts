@@ -423,9 +423,11 @@ export class ShippingCostCalculator {
       
       if (isPOBox) {
         // Handle both boolean and string formats for po_box field
-        const supportsPOBox = priceEntry.po_box === 'TRUE' ||
+        const supportsPOBox = priceEntry.po_box === true ||
+                              priceEntry.po_box === 'TRUE' ||
                               priceEntry.po_box === 'true' ||
-                              priceEntry.po_box === true
+                              priceEntry.po_box === 'True' ||
+                              priceEntry.po_box === '1'
         
         console.log(`[DEBUG] ${carrierName} ${method}: PO Box address, supports PO Box: ${supportsPOBox}`)
         

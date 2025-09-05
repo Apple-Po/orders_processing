@@ -5,7 +5,10 @@ export interface ParseResult<T> {
 }
 
 export function parseCSV<T>(csvText: string): ParseResult<T> {
-  const lines = csvText.split('\n').map(line => line.trim()).filter(line => line);
+  // First, sanitize the CSV content to prevent injection attacks
+  const sanitizedCsvText = sanitizeCSVContent(csvText);
+  
+  const lines = sanitizedCsvText.split('\n').map(line => line.trim()).filter(line => line);
   const errors: string[] = [];
   const warnings: string[] = [];
   const data: T[] = [];
@@ -21,6 +24,9 @@ export function parseCSV<T>(csvText: string): ParseResult<T> {
     return { data, errors, warnings };
   }
 
+  // Sanitize headers to prevent injection
+  const sanitizedHeaders = headers.map(header => sanitizeCSVValue(header));
+
   for (let i = 1; i < lines.length; i++) {
     const values = parseCSVLine(lines[i]);
     
@@ -29,14 +35,64 @@ export function parseCSV<T>(csvText: string): ParseResult<T> {
     }
 
     const row: any = {};
-    headers.forEach((header, index) => {
-      row[header] = values[index] || '';
+    sanitizedHeaders.forEach((header, index) => {
+      const rawValue = values[index] || '';
+      const sanitizedValue = sanitizeCSVValue(rawValue);
+      row[header] = sanitizedValue;
     });
 
     data.push(row as T);
   }
 
   return { data, errors, warnings };
+}
+
+// Sanitize CSV content to prevent formula injection
+function sanitizeCSVContent(csvText: string): string {
+  // Remove any potential script injection attempts
+  return csvText
+    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
+    .replace(/javascript:/gi, '')
+    .replace(/data:/gi, '')
+    .replace(/vbscript:/gi, '');
+}
+
+// Sanitize individual CSV cell values to prevent formula injection
+function sanitizeCSVValue(value: string): string {
+  if (typeof value !== 'string') {
+    return value;
+  }
+
+  // Remove leading/trailing whitespace
+  let sanitized = value.trim();
+
+  // Check for formula injection patterns
+  const formulaPatterns = [
+    /^=/, // Excel formulas
+    /^\+/, // Alternative formula start
+    /^-/, // Alternative formula start  
+    /^@/, // Alternative formula start
+    /^\|/, // Alternative formula start
+  ];
+
+  for (const pattern of formulaPatterns) {
+    if (pattern.test(sanitized)) {
+      // Prefix with single quote to neutralize formula
+      sanitized = `'${sanitized}`;
+      break;
+    }
+  }
+
+  // Additional security sanitization
+  sanitized = sanitized
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '') // Remove control characters except tab and newline
+    .replace(/javascript:/gi, '') // Remove javascript: URLs
+    .replace(/data:/gi, '') // Remove data: URLs
+    .replace(/vbscript:/gi, '') // Remove vbscript: URLs
+    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '') // Remove script tags
+    .replace(/on\w+\s*=\s*["']?[^"']*["']?/gi, ''); // Remove event handlers
+
+  return sanitized;
 }
 
 export function parseTSV<T>(tsvText: string): ParseResult<T> {

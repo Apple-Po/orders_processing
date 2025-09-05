@@ -536,6 +536,23 @@ export class DynamicShippingEngine {
   }
 
   /**
+   * Check if address is a P.O. Box
+   */
+  private isPOBoxAddress(address: string): boolean {
+    if (!address) return false
+    
+    const poBoxPatterns = [
+      /p\.?o\.?\s*box/i,
+      /post\s*office\s*box/i,
+      /postal\s*box/i,
+      /po\s*box/i,
+      /p\s*o\s*box/i
+    ]
+
+    return poBoxPatterns.some(pattern => pattern.test(address))
+  }
+
+  /**
    * Get statistics about loaded carriers
    */
   getStats(): {
