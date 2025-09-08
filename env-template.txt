@@ -1,0 +1,86 @@
+# ===================================
+# Order Processing System - Environment Variables
+# ===================================
+# Copy this file to .env.local and fill in your actual values
+
+# ===================================
+# AUTHENTICATION & SECURITY
+# ===================================
+
+# NextAuth Secret - MUST be at least 32 characters long
+# Generate with: node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+NEXTAUTH_SECRET=your-super-secret-nextauth-secret-key-change-in-production-at-least-32-chars
+
+# Admin Credentials
+ADMIN_EMAIL=orders@yeswefulfill.com
+# Password hash for "SecurePassword123!" - generate new one for production
+ADMIN_PASSWORD_HASH=$2b$10$yV/BmIxSCaSJ7fsfVAO6sOiNPqEe6tK3dr.oC3.htGA.Rzek2.7CC
+
+# NextAuth URL (Railway will set this automatically)
+NEXTAUTH_URL=https://your-frontend-service-url.railway.app
+
+# ===================================
+# API & CORS CONFIGURATION
+# ===================================
+
+# Backend API URL (set to your Railway backend service URL)
+NEXT_PUBLIC_API_URL=https://your-backend-service-url.railway.app
+
+# CORS Origins (comma-separated list)
+CORS_ORIGIN=https://your-frontend-service-url.railway.app
+
+# ===================================
+# BACKEND CONFIGURATION
+# ===================================
+
+# Backend server port (Railway will override this with $PORT)
+BACKEND_PORT=5000
+
+# Python environment
+PYTHON_ENV=production
+
+# Flask environment
+FLASK_ENV=production
+
+# ===================================
+# RATE LIMITING & SECURITY
+# ===================================
+
+# General API requests per minute
+RATE_LIMIT_GENERAL_REQUESTS=100
+
+# Authentication attempts per minute
+RATE_LIMIT_AUTH_ATTEMPTS=5
+
+# File upload attempts per minute
+RATE_LIMIT_UPLOAD_ATTEMPTS=10
+
+# Maximum file size in MB
+MAX_FILE_SIZE_MB=50
+
+# Allowed file types (comma-separated)
+ALLOWED_FILE_TYPES=text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+
+# ===================================
+# PRODUCTION SETTINGS
+# ===================================
+
+# Node environment
+NODE_ENV=production
+
+# Disable Next.js telemetry
+NEXT_TELEMETRY_DISABLED=1
+
+# ===================================
+# OPTIONAL - REDIS (for production rate limiting)
+# ===================================
+
+# Redis URL for production rate limiting (optional)
+# REDIS_URL=redis://your-redis-instance-url
+
+# ===================================
+# DEVELOPMENT ONLY
+# ===================================
+
+# Enable NextAuth debug in development
+# NEXTAUTH_DEBUG=true

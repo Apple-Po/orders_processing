@@ -1,0 +1,64 @@
+# Railway ignore file - exclude unnecessary files from deployment
+
+# Development files
+.env*
+.env.local
+.env.development
+.env.test
+env-template.txt
+
+# Node modules (will be installed during build)
+node_modules/
+
+# Next.js build artifacts (will be generated during build)
+.next/
+out/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+
+# Virtual environments
+server/python/venv/
+venv/
+env/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Cache directories
+.cache/
+storage/cache/
+
+# User uploaded files (should use persistent storage in production)
+storage/user-data/
+
+# Test files
+coverage/
+.nyc_output/
+*.lcov
+
+# Documentation (optional - remove if you want docs in production)
+documentation/
+*.md
+!README.md
+!RAILWAY_DEPLOYMENT.md
+
+# Git
+.git/
+.gitignore

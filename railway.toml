@@ -1,0 +1,37 @@
+[build]
+builder = "NIXPACKS"
+
+[deploy]
+startCommand = "npm run start"
+healthcheckPath = "/"
+healthcheckTimeout = 300
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 10
+
+[[services]]
+name = "order-processing-frontend"
+source = "."
+
+[services.variables]
+NODE_ENV = "production"
+NEXTAUTH_URL = "${{ RAILWAY_STATIC_URL }}"
+
+[[services]]
+name = "order-processing-backend" 
+source = "./server/python"
+
+[services.variables]
+PYTHON_ENV = "production"
+BACKEND_PORT = "${{ PORT }}"
+FLASK_ENV = "production"
+
+[services.build]
+builder = "NIXPACKS"
+buildCommand = "pip install -r requirements.txt"
+startCommand = "python src/main.py"
+
+[services.deploy]
+healthcheckPath = "/api/health"
+healthcheckTimeout = 300
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 10

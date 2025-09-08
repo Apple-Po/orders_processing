@@ -15,7 +15,10 @@ load_dotenv()
 
 # Create Flask app
 app = Flask(__name__)
-CORS(app)  # Enable CORS for frontend communication
+
+# Configure CORS for production
+cors_origins = os.getenv('CORS_ORIGIN', 'http://localhost:3000').split(',')
+CORS(app, origins=cors_origins, supports_credentials=True)
 
 # Configuration
 app.config['DEBUG'] = os.getenv('PYTHON_ENV', 'development') == 'development'
