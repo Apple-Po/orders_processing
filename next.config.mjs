@@ -16,6 +16,11 @@ const nextConfig = {
   },
   // Enable standalone output for better Railway deployment
   output: process.env.NODE_ENV === 'production' ? 'standalone' : undefined,
+  
+  // Fix standalone build issues
+  experimental: {
+    outputFileTracingRoot: undefined,
+  },
 }
 
 export default nextConfig 
