@@ -373,33 +373,68 @@ export class DianxiaomiExporter {
     const itemsWithAdjustedValues = await this.applyShipmentValueDistribution(allItems)
     console.log(`🔍 After value distribution: ${itemsWithAdjustedValues.length} items`)
 
-    // DIAGNOSTIC: Track final export
-    let finalExportItems = 0
+    // DIAGNOSTIC: Track final export (removed - using simpleExportItems instead)
     
     // Second pass: generate export fields with adjusted values
-    for (const { order, item, adjustedUnitPrice, shipmentNumber } of itemsWithAdjustedValues) {
-      console.log(`🔍 FINAL EXPORT: SKU ${item.sku} → Shipment ${shipmentNumber}`)
+    // CRITICAL FIX: Replace complex value distribution logic with simple approach
+    // The complex logic above loses individual P.Order#s - process each order directly instead
+    console.log(`🔍 CRITICAL FIX: Using simple approach to preserve unique P.Order#s`)
+    
+    exportData.length = 0 // Clear any data from complex logic above
+    let simpleExportItems = 0
+    
+    for (const order of processedOrders) {
+      // Skip orders without P.Order#
+      if (!order.pOrderNumber) {
+        console.error(`❌ Order SKIPPED - Missing P.Order#: "${(order.originalData as any)?.['Order #'] || 'Unknown'}"`)
+        continue
+      }
+
+      console.log(`🔍 Processing order with unique P.Order#: ${order.pOrderNumber}`)
       
-      const exportField = await this.mapOrderToExportField(
-        order,
-        { ...item, unitPrice: adjustedUnitPrice },
-        shopAccount,
-        defaultWarehouse,
-        includeShipping,
-        shipmentNumber,
-        convertRmbToUsd
-      )
+      // Extract the single item from this processed order
+      const orderItems = await this.extractOrderItems(order)
       
-      console.log(`🔍 EXPORT FIELD: shipment_number = ${exportField.shipment_number}`)
-      exportData.push(exportField)
-      finalExportItems++
+      // Each processed order represents ONE item with its unique P.Order#
+      for (const item of orderItems) {
+        // Skip Stickers
+        if (item.productType === 'Stickers') {
+          console.log(`🔍 SKIPPING Stickers item: ${item.sku}`)
+          continue
+        }
+        
+        // Get shipment number from optimization or use P.Order# as fallback
+        const shipmentNumber = order.optimizedShipping?.shipmentNumber || order.pOrderNumber
+        
+        console.log(`🔍 ✅ Creating export record: P.Order# ${order.pOrderNumber}, SKU ${item.sku}, Shipment ${shipmentNumber}`)
+        
+        // Create export field with the unique P.Order#
+        try {
+          const exportField = await this.mapOrderToExportField(
+            order,
+            item,
+            shopAccount,
+            defaultWarehouse,
+            includeShipping,
+            shipmentNumber,
+            convertRmbToUsd
+          )
+          
+          exportData.push(exportField)
+          simpleExportItems++
+        } catch (error) {
+          console.error(`❌ Failed to create export field for P.Order# ${order.pOrderNumber}:`, error)
+        }
+      }
     }
+
+    console.log(`🔍 FIXED: Generated ${exportData.length} export records with unique P.Order#s (${simpleExportItems} items processed)`)
 
     // DIAGNOSTIC: Final summary
     console.log(`🔍 FINAL DIAGNOSTIC SUMMARY:`)
-    console.log(`  Items after value distribution: ${itemsWithAdjustedValues.length}`)
-    console.log(`  Final export items: ${finalExportItems}`)
+    console.log(`  Simple export items processed: ${simpleExportItems}`)
     console.log(`  Export data length: ${exportData.length}`)
+    console.log(`  🎯 Each export record now has a unique P.Order# from P.Order# generation`)
 
     return exportData
   }

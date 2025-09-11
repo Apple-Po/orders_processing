@@ -88,8 +88,8 @@
         "total_digits": 8
       },
       "YUN": {
-        "format_pattern": "XXXX.XX.XX",
-        "separator": ".",
+        "format_pattern": "XXXXXXXX",
+        "separator": "",
         "total_digits": 8
       },
       "SF Express": {
@@ -113,7 +113,7 @@
         "total_digits": 8
       }
     },
-    "updatedAt": "2025-08-25T09:11:39.734Z"
+    "updatedAt": "2025-09-11T19:57:08.239Z"
   },
   {
     "id": "rmb_to_usd_exchange_rate",
